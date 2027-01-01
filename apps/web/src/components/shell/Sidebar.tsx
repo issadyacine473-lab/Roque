@@ -48,7 +48,7 @@ export function Sidebar() {
         <div className="grid gap-0.5">{PRIMARY.map(item)}</div>
         {SOCIAL.length > 0 && <div className="mt-4 grid gap-0.5">{SOCIAL.map(item)}</div>}
         <div className="mt-auto grid gap-0.5 pt-6">
-          <button type="button" onClick={openPalette} aria-label={t.palette.hint} data-tip={t.palette.hint} className={cx(row, idle)}><Search {...line} className="shrink-0" /><span className="side-label flex flex-1 items-center justify-between"><span>{t.common.search}</span><kbd className="font-sans text-meta text-ink-3">{shortcut}</kbd></span></button>
+          <button type="button" onClick={openPalette} aria-label={`${t.common.search} ${shortcut}`.trim()} data-tip={t.palette.hint} className={cx(row, idle)}><Search {...line} className="shrink-0" /><span className="side-label flex flex-1 items-center justify-between"><span>{t.common.search}</span>{' '}<kbd className="font-sans text-meta text-ink-3">{shortcut}</kbd></span></button>
           {features.community && <Item href="/messages" label={t.nav.messages} current={isCurrent(path, '/messages')}><MessageCircle {...line} /></Item>}
           {features.community && <Item href="/notifications" label={t.nav.notifications} current={isCurrent(path, '/notifications')} badge={unread}><Bell {...line} /></Item>}
           <Item href="/settings" label={t.nav.settings} current={isCurrent(path, '/settings')}><Settings {...line} /></Item>

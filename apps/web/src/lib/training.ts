@@ -46,6 +46,8 @@ export interface Progress {
   themes: Map<string, { tried: number; solved: number }>;
   best: Record<string, number>;
 }
+/** Nothing done yet. */
+export const FRESH: Progress = { attempts: [], seen: new Set(), solved: new Set(), due: 0, nextDue: null, rating: START, streak: 0, themes: new Map(), best: {} };
 export async function progress(): Promise<Progress> {
   const db = await database();
   const [attempts, cards, rating, best] = await Promise.all([db.getAll('attempts'), db.getAllFromIndex('cards', 'due'), tacticRating(), db.get('kv', 'rush')]);

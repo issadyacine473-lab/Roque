@@ -75,14 +75,16 @@ let seconds = 0;
 let movedAt = 0;
 const spend = () => { const now = Date.now(); if (movedAt) seconds += Math.min(300, (now - movedAt) / 1000); movedAt = now; };
 
-export function hasSavedGame(): Snapshot | null {
+function saved(): Snapshot | null {
   try {
     const snapshot = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Snapshot | null;
-    return snapshot?.v === 1 && snapshot.moves.length > 0 ? snapshot : null;
+    return snapshot?.v === 1 ? snapshot : null;
   } catch {
     return null;
   }
 }
+/** A game worth offering to resume: one where something was played. */
+export const hasSavedGame = (): Snapshot | null => { const snapshot = saved(); return snapshot?.moves.length ? snapshot : null; };
 
 export const useLocalGame = create<State>()((set, get) => {
   const persist = () => {
@@ -197,14 +199,14 @@ export const useLocalGame = create<State>()((set, get) => {
         clock: initial === null ? null : { w: initial, b: initial, running: null, at: Date.now() },
       }));
       engineNewGame();
-      localStorage.removeItem(KEY);
+      persist();
       play('start');
       void respond();
     },
 
     restore() {
       if (get().game) return true;
-      const snapshot = hasSavedGame();
+      const snapshot = saved();
       if (!snapshot) return false;
       try {
         const game = Game.fromUci(snapshot.moves, { fen: snapshot.config.fen ?? undefined, chess960: snapshot.config.chess960 });

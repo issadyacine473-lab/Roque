@@ -48,6 +48,6 @@ Plusieurs agents travaillent sur ce dépôt à tour de rôle (Claude Code, Codex
 - Textes : `apps/web/src/i18n/messages/fr` fait référence, `en` est typé dessus. Toute chaîne visible existe dans les deux langues.
 - Données locales dans IndexedDB (`lib/storage.ts`), réglages dans `stores/settings.ts`.
 - `useSearchParams` impose une limite `<Suspense>` dans la page.
-- Avant de pousser : `pnpm typecheck` et `pnpm test`. Après un changement visuel, captures en 390×844 et 1440×900, dans les deux thèmes.
+- Avant de pousser : `pnpm check`, et `pnpm build:e2e && pnpm test:e2e` si un parcours change. Après un changement visuel, captures en 390×844 et 1440×900, dans les deux thèmes.
 
 Commandes : voir HANDOFF.md.

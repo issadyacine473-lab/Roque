@@ -1,6 +1,5 @@
 import '@fontsource-variable/space-grotesk';
-import { GeistMono } from 'geist/font/mono';
-import { GeistSans } from 'geist/font/sans';
+import { mono, sans } from '@/lib/fonts';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { I18nProvider } from '@/i18n';
@@ -29,7 +28,7 @@ export const viewport: Viewport = { themeColor: '#09090b', colorScheme: 'dark li
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (
-    <html lang={locale} data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`} style={themeVars(THEMES.original)} suppressHydrationWarning>
+    <html lang={locale} data-theme="dark" className={`${sans.variable} ${mono.variable}`} style={themeVars(THEMES.original)} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: PREPAINT }} /></head>
       <body><I18nProvider locale={isLocale(locale) ? locale : 'fr'}>{children}</I18nProvider></body>
     </html>

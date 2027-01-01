@@ -1,9 +1,6 @@
 import { z } from 'zod';
 import { parseTimeControl, RATING_CATEGORIES } from './time.ts';
 
-/** Bumped on breaking changes; the server refuses older clients with `upgrade`. */
-export const PROTOCOL_VERSION = 1;
-
 const id = z.string().regex(/^[A-Za-z0-9_-]{6,40}$/);
 const uci = z.string().regex(/^[a-h][1-8][a-h][1-8][nbrq]?$/);
 const timeControl = z.string().refine((text) => parseTimeControl(text) !== null, 'time control');

@@ -2,24 +2,25 @@
 
 Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-En cours (Claude Code) : le jeu en ligne. Serveur dans `apps/realtime`, écrans dans `apps/web/src/features/online`. Ne touche pas à ces dossiers tant que cette section est là.
+Rien en cours. Tout ce qui suit est commité.
 
 ## Lancer
 
 ```sh
 pnpm install
-pnpm dev:web      # http://localhost:3000/home
-pnpm typecheck
-pnpm test
+pnpm dev:web      # http://localhost:3000/home, sans jeu en ligne
+pnpm dev          # avec le serveur de jeu, voir README.md
+pnpm check        # types et tests unitaires
+pnpm build:e2e && pnpm test:e2e
 ```
-
-Utilise `dev:web` : `pnpm dev`, `pnpm build` et `pnpm test:e2e` visent aussi un serveur temps réel et des tests de bout en bout qui n'existent pas encore.
 
 ## Fonctionne
 
 - Règles complètes, Chess960 compris (`chess-core`), vérifiées par perft.
 - Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker) et à deux sur le même appareil.
 - Analyse : import PGN, revue de partie, notes, variantes, éditeur de position.
+- Jeu en ligne entre invités : recherche, invitation par lien, pendules serveur, nulle, coupure et reprise, revanche, historique. Visible seulement si `NEXT_PUBLIC_REALTIME_URL` est défini.
+- Hors ligne après une première visite (`public/sw.js`).
 - ROQUE DNA (`/profile/dna`), page de méthode, réglages, quatorze collections d'échiquier, français et anglais.
 
 ## Interface
@@ -34,12 +35,11 @@ Tous les écrans suivent la direction validée par l'utilisateur. Repères dans 
 
 La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c709aa9` et menée en parallèle. Elle touche les mêmes fichiers : ne la fusionne pas sans l'accord de l'utilisateur.
 
-Suite prévue : le côté social (fil, communauté, clubs, messages), qui demande d'abord le serveur et la base.
-
 ## Pas encore là
 
-- `apps/realtime` contient un serveur de parties (invités signés, appariement, invitations, pendules, reconnexion, sauvegarde sur disque). Il compile mais n'a ni tests ni écrans : ne définis pas encore `NEXT_PUBLIC_REALTIME_URL`. `packages/database` et `supabase/` sont vides : pas de comptes ni de fonctions sociales. Prévu : fil, commentaires, réactions, abonnements, clubs, messages, notifications, classements, tournois, blocage et signalement.
-- Service worker (le manifeste existe, `/sw.js` non), CI, tests de bout en bout, configuration de déploiement.
+- **Mise en ligne** : rien n'est déployé. Il faut un hébergeur pour le site et un autre, capable de garder un processus Node ouvert, pour `apps/realtime`. Demande l'accord de l'utilisateur avant toute ressource.
+- **Comptes** : demandent une base (Supabase envisagé). En dépendent : parties classées, pseudos, fil, clubs, messages, classements, tournois, blocage et signalement. `packages/database` et `supabase/` sont vides. Ces entrées restent masquées (`features.community`, `features.accounts`).
+- Détection de triche, parties par correspondance en ligne, mode spectateur présenté à l'écran.
 
 ## Problèmes connus
 
@@ -48,7 +48,8 @@ Suite prévue : le côté social (fil, communauté, clubs, messages), qui demand
 
 ## Vérifié
 
-- `pnpm test` : 137 tests sur 137. Typage sans erreur. Build de production d'`apps/web` réussi.
-- À l'œil : écrans principaux en 360×800, 390×844, 768×1024, 1440×900 et 1920×1080, en sombre ; clair, monochrome et anglais sur les écrans principaux.
-- Au clic : défi, confrontation, partie, abandon, résultat, revanche, historique, sur téléphone et ordinateur, sans erreur de console. 24 liens internes, aucun cassé.
-- Jamais vérifié : 430×932 et 1024×768, lecteur d'écran, audit d'accessibilité complet, mesures de performance.
+- 156 tests unitaires, dont 19 sur le serveur de jeu. Types sans erreur.
+- 10 parcours Playwright sur la version de production : partie contre l'ordinateur, jeu en ligne à deux navigateurs, hors ligne, et 21 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console et sans défaut relevé par axe (WCAG 2.2 AA).
+- Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
+- À l'œil : 360×800 à 1920×1080, sombre, clair, monochrome, français et anglais sur les écrans principaux.
+- Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).

@@ -17,9 +17,12 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "brand": "node packages/ui/brand/build.mjs",
-    "assets": "node scripts/copy-engine.mjs"
+    "assets": "node scripts/copy-engine.mjs",
+    "build:e2e": "NEXT_PUBLIC_REALTIME_URL=ws://localhost:8790 pnpm --filter @roque/web build",
+    "check": "pnpm typecheck && pnpm test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^22.20.8",
     "chess.js": "^1.4.0",

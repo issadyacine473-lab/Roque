@@ -43,7 +43,7 @@ export function PlayHub() {
             <div className="relative p-5 min-[900px]:p-8" role="status"><p className="headline max-w-[9ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{seeking ? <Elapsed since={seeking.since} /> : p.online}</p><p className="mt-1 max-w-[18ch] text-ink-2">{seeking ? t.quick.searching : t.online.note}</p></div>
           </Stage>
         ) : (
-          <Link href="/play/computer" aria-label={`${PERSONAS[opponent].name}, ${p.change}`} className="block rounded-xl">
+          <Link href="/play/computer" className="block rounded-xl">
             <Stage cut={false} className="h-[264px] rounded-xl min-[900px]:h-[440px]">
               <Portrait id={opponent} size="100%" bare relief className="absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
               <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">

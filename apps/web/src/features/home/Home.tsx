@@ -9,6 +9,8 @@ import { Knight } from '@/components/ui/Knight';
 import { Goals } from '@/features/compete/Challenges';
 import { useStart } from '@/features/play/useStart';
 import { useT } from '@/i18n';
+import { cx } from '@/lib/cx';
+import { remember } from '@/lib/known';
 import { personal, type Personal } from '@/lib/personal';
 import { placed, tierOf } from '@/lib/standing';
 import { useStored } from '@/lib/useStored';
@@ -27,12 +29,12 @@ function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
       <Knight className="absolute -z-10 max-[899px]:right-[3%] max-[899px]:top-[var(--hero-top)] max-[899px]:h-[58%] min-[900px]:bottom-[-16%] min-[900px]:right-[5%] min-[900px]:h-[116%]" />
       <span aria-hidden="true" className="hero-fade absolute inset-0 -z-10" />
       <div className="flex h-[calc(min(600px,100svh-150px)+var(--hero-top)-12px)] min-h-[480px] flex-col justify-end gap-7 p-5 min-[900px]:h-[460px] min-[900px]:justify-center min-[900px]:gap-9 min-[900px]:p-14">
-        {!own ? <div className="h-28" aria-busy="true" /> : main ? (
+        {main && own ? (
           <Link href="/compete" className="justify-self-start rounded-md">
             <span className="block font-medium text-ink-2">{t.compete.ratingIn(t.time[main.id])}{placed(main) && `, ${t.compete.tier[tierOf(main.value).id]}`}</span>
             <span className="mt-2 flex items-baseline gap-4"><span className="figure text-[6.25rem] min-[900px]:text-[9rem]">{main.value}</span>{last && <Delta change={own.standing.changes.get(last.id)} className="text-[1.125rem]" />}</span>
           </Link>
-        ) : <h2 className="headline max-w-[9ch] text-[3.25rem] min-[900px]:text-[5.25rem]">{t.front.line}</h2>}
+        ) : <h2 className={cx('headline max-w-[9ch] text-[3.25rem] min-[900px]:text-[5.25rem]', !own && 'first-visit')}>{t.front.line}</h2>}
         <div className="grid gap-4 min-[900px]:flex min-[900px]:items-center min-[900px]:gap-7">
           {resume ? <ButtonLink href="/play/board" variant="primary" size="xl" className="min-[900px]:min-w-64">{t.front.resume}</ButtonLink> : <Button variant="primary" size="xl" className="min-[900px]:min-w-64" onClick={() => start()}>{t.front.play}</Button>}
           <Link href="/play" className="justify-self-center rounded-sm py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[6px] transition-colors duration-100 hover:text-ink">{control} {t.front.versus(PERSONAS[opponent].name)}</Link>
@@ -47,6 +49,7 @@ export function Home() {
   const [resume, setResume] = useState(false);
   const own = useStored(personal);
   useEffect(() => setResume(hasSavedGame() !== null), []);
+  useEffect(() => { if (own?.games.length) remember(); }, [own]);
   return (
     <div className="min-[900px]:pt-6">
       <h1 className="sr-only">{t.nav.home}</h1>

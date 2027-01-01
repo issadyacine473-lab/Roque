@@ -83,7 +83,7 @@ export function Editor() {
   return (
     <div className="mx-auto grid w-full max-w-[1180px] gap-5 pb-16 min-[900px]:gap-10 min-[900px]:grid-cols-[minmax(0,1fr)_360px] min-[900px]:px-8 min-[900px]:pt-10">
       <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-120px))]">
-        <div className="grid aspect-square grid-cols-8 overflow-hidden min-[900px]:rounded-md" role="grid" aria-label={t.board.label}>
+        <div className="grid aspect-square grid-cols-8 overflow-hidden min-[900px]:rounded-md" role="group" aria-label={t.board.label}>
           {Array.from({ length: 64 }, (_, i) => (7 - (i >> 3)) * 8 + (i & 7)).map((sq) => {
             const piece = board[sq];
             return <button key={sq} type="button" aria-label={labels.square(squareName(sq), piece ? `${labels.pieces[piece.type]} ${labels.colors[piece.color]}` : labels.empty)} onClick={() => press(sq)} className="relative outline-offset-[-3px]" style={{ background: squareShade(sq) ? 'var(--sq-light)' : 'var(--sq-dark)' }}>{held === sq && <span className="absolute inset-0" style={{ background: 'var(--sq-select)' }} />}{piece && <span className="absolute inset-0"><PieceGlyph color={piece.color} type={piece.type} look={look} /></span>}</button>;

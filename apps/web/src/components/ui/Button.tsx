@@ -23,8 +23,8 @@ export function Button({ variant = 'secondary', size = 'md', icon, children, cla
   return <button ref={ref} type={type} className={cx(base, variants[variant], sizes[size], className)} {...rest}>{icon}{children}</button>;
 }
 
-export function ButtonLink({ variant = 'secondary', size = 'md', icon, children, className, href, prefetch }: Common & { href: string; prefetch?: boolean }) {
-  return <Link href={href} prefetch={prefetch} className={cx(base, variants[variant], sizes[size], className)}>{icon}{children}</Link>;
+export function ButtonLink({ variant = 'secondary', size = 'md', icon, children, className, href, prefetch, 'aria-label': label }: Common & { href: string; prefetch?: boolean; 'aria-label'?: string }) {
+  return <Link href={href} prefetch={prefetch} aria-label={label} className={cx(base, variants[variant], sizes[size], className)}>{icon}{children}</Link>;
 }
 
 /** Square icon control. `label` names it for assistive technology and the tooltip. */

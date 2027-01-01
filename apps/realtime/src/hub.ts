@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { opposite, Position } from '@roque/chess-core';
 import { assignColors, pair, type Seek } from '@roque/matchmaking';
-import { clientMessage, parseTimeControl, PROTOCOL_VERSION, speedOf, type ChallengeView, type ClientMessage, type ErrorCode, type GameSetup, type PlayerView, type ServerMessage } from '@roque/shared';
+import { parseTimeControl, PROTOCOL_VERSION, speedOf, type ChallengeView, type ClientMessage, type ErrorCode, type GameSetup, type PlayerView, type ServerMessage } from '@roque/shared';
+import { clientMessage } from '@roque/shared/protocol';
 import type { Guests } from './guests.ts';
 import { Room } from './room.ts';
 import type { Store } from './store.ts';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clientMessage, formatTimeControl, isUsernameAllowed, parseTimeControl, speedOf, TIME_CONTROLS } from '../src/index.ts';
+import { formatTimeControl, isUsernameAllowed, parseTimeControl, speedOf, TIME_CONTROLS } from '../src/index.ts';
+import { clientMessage } from '../src/protocol.ts';
 
 describe('time controls', () => {
   it('files every advertised control under its own category', () => {

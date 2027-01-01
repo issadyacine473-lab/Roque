@@ -3,7 +3,7 @@
 import { Icon, type IconName } from '@roque/ui/icons';
 import { Check, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
 import { Relief } from '@/components/ui/Relief';
@@ -11,8 +11,9 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Stage } from '@/components/ui/Stage';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
+import { remember } from '@/lib/known';
 import { dayKey } from '@/lib/puzzles';
-import { progress, type Progress } from '@/lib/training';
+import { FRESH, progress, type Progress } from '@/lib/training';
 import { useStored } from '@/lib/useStored';
 import { ENDGAMES } from './content/endgames';
 import { CLASSICS } from './content/history';
@@ -82,10 +83,11 @@ function Path({ levels }: { levels: Record<Level, Stop[]> }) {
 export function TrainingHub() {
   const t = useT(), l = t.learn;
   const stats = useStored(progress);
+  useEffect(() => { if (stats?.attempts.length) remember(); }, [stats]);
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
       <h1 className="headline mb-5 text-[2.25rem] min-[900px]:mb-8 min-[900px]:text-display">{l.title}</h1>
-      {stats ? <Body stats={stats} /> : <div className="h-[900px]" aria-busy="true" />}
+      <div key={stats ? 'own' : 'fresh'} className={stats ? undefined : 'first-visit'}><Body stats={stats ?? FRESH} /></div>
     </div>
   );
 }

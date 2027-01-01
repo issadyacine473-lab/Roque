@@ -93,7 +93,7 @@
   --color-line-strong: #b4b4bb;
   --color-ink: #09090b;
   --color-ink-2: #5d5d64;
-  --color-ink-3: #66666d;
+  --color-ink-3: #63636a;
   --color-brand: #09090b;
   --color-brand-hover: #2f2f33;
   --color-brand-ink: #fafafa;
@@ -192,6 +192,8 @@
 
 @utility tabular { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero' 0; }
 :root[data-theme='mono'] .hue { filter: grayscale(1); }
+
+:root[data-known] .first-visit { visibility: hidden; }
 
 /* Figures and headlines at poster size. */
 @utility figure { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.045em; line-height: 0.92; font-variant-numeric: proportional-nums; }
