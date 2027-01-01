@@ -21,7 +21,6 @@ export interface Settings {
   autoQueen: boolean;
   confirmResign: boolean;
   reduceMotion: boolean;
-  quality: 'low' | 'medium' | 'high';
   panel: 'right' | 'left';
   chat: boolean;
   reactions: boolean;
@@ -30,14 +29,13 @@ export interface Settings {
   control: string;
   rated: boolean;
   color: 'white' | 'black' | 'random';
-  view: '2d' | '3d';
   opponent: PersonaId;
 }
 
 export const DEFAULTS: Settings = {
   theme: 'original', pieces: 'roque', coordinates: true, targets: true, animation: 'normal', accent: 'theme', sound: true, volume: 0.6, haptics: true,
-  premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, quality: 'medium', panel: 'right', chat: true, reactions: true,
-  sidebar: 'expanded', control: '3+2', rated: false, color: 'random', view: '2d', opponent: 'elena',
+  premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, panel: 'right', chat: true, reactions: true,
+  sidebar: 'expanded', control: '3+2', rated: false, color: 'random', opponent: 'elena',
 };
 
 interface Store extends Settings {

@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^6.0.1",
-    "@react-three/fiber": "^9.8.2",
     "@roque/analysis": "workspace:*",
     "@roque/chess-core": "workspace:*",
     "@roque/chess-engine": "workspace:*",
@@ -30,7 +29,6 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "stockfish": "^19.0.2",
-    "three": "^0.188.0",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
@@ -38,7 +36,6 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.188.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"
   }

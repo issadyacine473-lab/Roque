@@ -19,7 +19,7 @@ export const core: Pick<Messages, 'common' | 'nav' | 'palette' | 'board' | 'time
     label: 'Chessboard', promote: 'Promotion', empty: 'empty', square: (name, content) => `${name}, ${content}`,
     pieces: { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' },
     colors: { w: 'white', b: 'black' },
-    flip: 'Flip the board', view3d: '3D view', view2d: '2D view', resetView: 'Reset view',
+    flip: 'Flip the board',
   },
   time: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', classical: 'Classical', correspondence: 'Correspondence', chess960: 'Chess960', perMove: (n) => `${n} day${n === 1 ? '' : 's'} per move`, unlimited: 'No clock' },
   end: {

@@ -42,5 +42,3 @@ const baseSmall = [[764, 712, 16], [1020, 1150, 18], [1020, 1196, 24], [56, 1196
 
 const p = (points) => roundedPath(points.map(project));
 export const SYMBOL = { head: p(head), base: p(base), headSmall: p(headSmall), baseSmall: p(baseSmall) };
-/** Vertices reused by the 3D scene, so the object and the mark share one geometry. */
-export const SYMBOL_POINTS = { head: head.map(project), base: base.map(project) };

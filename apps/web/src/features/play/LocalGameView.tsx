@@ -2,7 +2,7 @@
 
 import type { Move } from '@roque/chess-core';
 import { PERSONAS } from '@roque/chess-engine';
-import { Box, ChevronsUpDown, Copy, Flag, Handshake, Lightbulb, Maximize2, MoreHorizontal, RotateCcw, Settings2, Square, Undo2 } from 'lucide-react';
+import { ChevronsUpDown, Copy, Flag, Handshake, Lightbulb, Maximize2, MoreHorizontal, RotateCcw, Settings2, Undo2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Premove, Shape } from '@roque/ui/board';
@@ -119,7 +119,6 @@ export function LocalGameView() {
       trigger={(props) => <IconButton label={t.game.options} side="end" {...props}><MoreHorizontal {...icon} /></IconButton>}
       items={[
         { label: t.board.flip, icon: <ChevronsUpDown {...icon} />, onSelect: flip },
-        { label: settings.view === '3d' ? t.board.view2d : t.board.view3d, icon: settings.view === '3d' ? <Square {...icon} /> : <Box {...icon} />, onSelect: () => settings.set({ view: settings.view === '3d' ? '2d' : '3d' }) },
         { label: focus ? t.game.leaveFocus : t.game.focus, icon: <Maximize2 {...icon} />, onSelect: toggleFocus },
         { label: t.game.fullscreen, icon: <Maximize2 {...icon} />, onSelect: toggleFullscreen },
         { label: t.game.copyFen, icon: <Copy {...icon} />, onSelect: () => void copy(position.toFen()), separated: true },
@@ -164,7 +163,6 @@ export function LocalGameView() {
         bottom={strip(sides[1])}
         board={
           <PlayBoard
-            allow3d
             position={position}
             orientation={orientation}
             movable={outcome || !live ? null : (you ?? 'both')}

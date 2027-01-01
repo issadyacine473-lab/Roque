@@ -17,7 +17,7 @@ export const core = {
     label: 'Échiquier', promote: 'Promotion', empty: 'vide', square: (name: string, content: string) => `${name}, ${content}`,
     pieces: { p: 'pion', n: 'cavalier', b: 'fou', r: 'tour', q: 'dame', k: 'roi' },
     colors: { w: 'blanc', b: 'noir' },
-    flip: 'Retourner l’échiquier', view3d: 'Vue 3D', view2d: 'Vue 2D', resetView: 'Réinitialiser la vue',
+    flip: 'Retourner l’échiquier',
   },
   time: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapide', classical: 'Classique', correspondence: 'Correspondance', chess960: 'Chess960', perMove: (n: number) => `${n} jour${n > 1 ? 's' : ''} par coup`, unlimited: 'Sans pendule' },
   end: {

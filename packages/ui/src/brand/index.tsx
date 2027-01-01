@@ -1,6 +1,6 @@
 import { SYMBOL, WORDMARK } from './paths.ts';
 
-export { SYMBOL, SYMBOL_POINTS, WORDMARK } from './paths.ts';
+export { SYMBOL, WORDMARK } from './paths.ts';
 
 interface MarkProps {
   size?: number;

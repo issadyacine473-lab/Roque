@@ -83,7 +83,6 @@ export function SettingsView() {
               <Row label={l.pieces}><Segmented label={l.pieces} value={s.pieces} onChange={(pieces) => s.set({ pieces })} options={PIECE_STYLES.map((value) => ({ value, label: l.pieceStyles[value] }))} /></Row>
               <Row label={l.accent}><Segmented label={l.accent} value={s.accent} onChange={(accent) => s.set({ accent })} options={(['theme', 'emerald', 'gold', 'blue'] as const).map((value) => ({ value, label: l.accents[value] }))} /></Row>
               <Row label={l.animation}><Segmented label={l.animation} value={s.animation} onChange={(animation) => s.set({ animation })} options={(['none', 'fast', 'normal'] as const).map((value) => ({ value, label: l.animations[value] }))} /></Row>
-              <Row label={l.quality}><Segmented label={l.quality} value={s.quality} onChange={(quality) => s.set({ quality })} options={(['low', 'medium', 'high'] as const).map((value) => ({ value, label: l.qualities[value] }))} /></Row>
               <Switch label={l.coordinates} checked={s.coordinates} onChange={(coordinates) => s.set({ coordinates })} />
               <Switch label={l.targets} checked={s.targets} onChange={(targets) => s.set({ targets })} />
             </div>
