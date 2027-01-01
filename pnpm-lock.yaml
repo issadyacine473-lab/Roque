@@ -38,6 +38,9 @@ importers:
 
   apps/realtime:
     dependencies:
+      '@netlify/server':
+        specifier: ^0.2.4
+        version: 0.2.4
       '@roque/chess-core':
         specifier: workspace:*
         version: link:../../packages/chess-core
@@ -567,6 +570,14 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@netlify/server@0.2.4':
+    resolution: {integrity: sha512-J1CWyoslflxwIbZ4vYU1IT3lpWH9qIMt2e9cZCpBo0z95GVy9CX478ZCRKtSun1s6TVCPPfQbOknYWWXUMO8Nw==}
+    engines: {node: '>=22.12.0'}
+
+  '@netlify/types@4.1.0':
+    resolution: {integrity: sha512-7ZEBvOy3HeOLXfEyFRv22+OZEWXH6AzPckPt6W9chKDKIchOlwgDwdWDbP+SwomRMa6tuu8b1y+mrKCf1C34/Q==}
+    engines: {node: '>=22.12.0'}
 
   '@next/env@16.5.3':
     resolution: {integrity: sha512-nbG6LWUHzmaOmclRdHMWDlSUXqnCcYGlnDjSWCWt5YeuKNsRec3GQaBuG6mdK1lDYPnGTm6eurl7qbI4rwadwA==}
@@ -1863,6 +1874,16 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@netlify/server@0.2.4':
+    dependencies:
+      '@netlify/types': 4.1.0
+      ws: 8.23.4
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
+  '@netlify/types@4.1.0': {}
 
   '@next/env@16.5.3': {}
 

@@ -24,4 +24,6 @@ Comptes et parties classées : optionnels, activables avec Postgres/Supabase (mi
 
 Documentation : [architecture](docs/ARCHITECTURE.md), [sécurité](docs/SECURITY.md), [variables](.env.example), [état du projet](HANDOFF.md), [consignes aux agents](AGENTS.md).
 
+Déploiement Netlify : `netlify.toml` / `apps/web/netlify.toml` pour le site Next.js (`roque-chess`) et `apps/realtime/netlify.toml` + `apps/realtime/netlify/server/index.ts` pour le serveur WebSocket via Netlify Server (`roque-realtime`).
+
 L’analyse utilise Stockfish, sous licence GPL-3. Sources et licences : page `/licences`.

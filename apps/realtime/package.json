@@ -9,6 +9,7 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@netlify/server": "^0.2.4",
     "@roque/chess-core": "workspace:*",
     "@roque/database": "workspace:*",
     "@roque/matchmaking": "workspace:*",

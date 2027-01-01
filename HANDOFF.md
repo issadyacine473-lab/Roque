@@ -40,7 +40,11 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 
 ## Pas encore là
 
-- **Mise en ligne** : rien n'est déployé. Il faut un hébergeur pour le site, un processus Node pour `apps/realtime`, et un projet Supabase si les comptes sont activés. Demande l'accord de l'utilisateur avant toute ressource.
+- **Mise en ligne (prête côté code et projets Netlify)** : deux projets Netlify gratuits sont créés et configurés dans l'équipe `yacine-issad` :
+  - `roque-chess` (`https://roque-chess.netlify.app`, Next.js via `netlify.toml` / `apps/web/netlify.toml`, `NEXT_PUBLIC_REALTIME_URL` configuré).
+  - `roque-realtime` (`https://roque-realtime.netlify.app`, Netlify Server WebSocket via `apps/realtime/netlify.toml` et `apps/realtime/netlify/server/index.ts`, `ALLOWED_ORIGINS`, `NODE_ENV` et `GUEST_SECRET` configurés).
+  - Il reste à connecter le dépôt `issadyacine473-lab/Roque` dans chaque projet Netlify (ou fournir `NETLIFY_AUTH_TOKEN` pour déployer via CLI) et à passer la visibilité en public quand souhaité (privé par défaut sur Netlify Free).
+- **Base Supabase** : le plan gratuit limite à 2 projets actifs (`pi-bank` et `PulseJournal` sont déjà actifs) ; rien n'a été mis en pause. La migration `supabase/migrations/20270101000000_initial.sql` et `@roque/database` sont prêts dès qu'une place est libérée.
 - **Social et communauté** : fil, clubs, messages privés, classements globaux, tournois, signalement et modération. Ces entrées restent masquées (`features.community`).
 - **Détection de triche** : analyse serveur a posteriori non encore implémentée.
 

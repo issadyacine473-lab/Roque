@@ -102,7 +102,7 @@ export class PostgresDatabase implements Database {
   private readonly pool: pg.Pool;
 
   constructor(connectionString: string, private readonly now: () => number = Date.now) {
-    this.pool = new pg.Pool({ connectionString, max: 10 });
+    this.pool = new pg.Pool({ connectionString, max: 10, idleTimeoutMillis: 30_000 });
   }
 
   async getProfile(id: string): Promise<Profile | null> {
