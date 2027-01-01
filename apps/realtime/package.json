@@ -1,0 +1,20 @@
+{
+  "name": "@roque/realtime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "esbuild src/server.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/server.js --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@roque/chess-core": "workspace:*",
+    "@roque/matchmaking": "workspace:*",
+    "@roque/shared": "workspace:*",
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.0"
+  }
+}
