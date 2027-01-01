@@ -19,13 +19,19 @@ import { PlayBoard } from '@/features/game/PlayBoard';
 import { PlayerStrip } from '@/features/game/PlayerStrip';
 import { QuickSettings } from '@/features/game/QuickSettings';
 import { resultText } from '@/features/game/result';
-import { ResultBanner } from '@/features/game/ResultBanner';
+import { ResultSheet } from '@/features/game/ResultSheet';
+import { Versus } from '@/features/game/Versus';
 import { toggleFullscreen, useFocusMode } from '@/features/game/useFocusMode';
 import { useHistoryKeys } from '@/features/game/useHistoryKeys';
 import { useT } from '@/i18n';
+import { cx } from '@/lib/cx';
 import { resetEngine, engine } from '@/lib/engine';
+import { personal } from '@/lib/personal';
+import { rivalry } from '@/lib/standing';
+import { useStored } from '@/lib/useStored';
 import { useLocalGame } from '@/stores/localGame';
 import { useSettings } from '@/stores/settings';
+import { strength } from './strength';
 
 const icon = { size: 20, strokeWidth: 1.9 } as const;
 const big = { size: 23, strokeWidth: 2 } as const;
@@ -43,7 +49,11 @@ export function LocalGameView() {
   const [confirming, setConfirming] = useState(false);
   const [quick, setQuick] = useState(false);
   const [hint, setHint] = useState<{ revision: number; shape: Shape } | null>(null);
+  const [sheet, setSheet] = useState(false);
+  /** The confrontation is shown once per game, before its first move. */
+  const [intro, setIntro] = useState<string | null>(null);
   const [focus, toggleFocus] = useFocusMode();
+  const own = useStored(personal);
 
   useEffect(() => {
     const store = useLocalGame.getState();
@@ -54,6 +64,12 @@ export function LocalGameView() {
     addEventListener('pagehide', onLeave);
     return () => { removeEventListener('pagehide', onLeave); onLeave(); };
   }, [router]);
+
+  const gameId = state.id, fresh = Boolean(ready && config?.persona && game && game.ply === 0 && !outcome);
+  useEffect(() => { if (!fresh) return; setIntro(gameId); const id = setTimeout(() => setIntro(null), 1350); return () => clearTimeout(id); }, [gameId, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The last move is seen first, then the result.
+  const ended = Boolean(ready && outcome);
+  useEffect(() => { if (!ended) { setSheet(false); return; } const id = setTimeout(() => setSheet(true), 700); return () => clearTimeout(id); }, [ended]);
 
   const last = game?.ply ?? 0;
   const ply = viewPly === null ? last : Math.min(viewPly, last);
@@ -130,11 +146,12 @@ export function LocalGameView() {
       ]}
     />
   );
+  const openSetup = () => { state.close(); router.push(persona ? '/play/computer' : '/play/local'); };
   const actions = outcome ? (
     <div className="flex flex-1 flex-wrap items-center gap-2">
       <Button variant="primary" onClick={again}>{t.game.rematch}</Button>
       {game.ply >= 2 && <ButtonLink href={`/analysis/game?id=${state.id}`}>{t.game.analyse}</ButtonLink>}
-      <Button variant="quiet" onClick={() => { state.close(); router.push(persona ? '/play/computer' : '/play/local'); }}>{t.game.newGame}</Button>
+      <Button variant="quiet" onClick={openSetup}>{t.game.newGame}</Button>
       <span className="ml-auto">{menu}</span>
     </div>
   ) : (
@@ -148,7 +165,7 @@ export function LocalGameView() {
     </div>
   );
   // Phones: named actions, wide enough for a thumb.
-  const act = (label: string, glyph: ReactNode, onClick: () => void, disabled = false) => <button key={label} type="button" disabled={disabled} onClick={onClick} className="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] font-medium leading-none text-ink-2 transition-colors duration-100 active:bg-raised disabled:opacity-40">{glyph}<span className="max-w-full truncate px-1">{label}</span></button>;
+  const act = (label: string, glyph: ReactNode, onClick: () => void, disabled = false) => <button key={label} type="button" disabled={disabled} onClick={onClick} className="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-[11px] font-medium leading-none text-ink-2 transition-colors duration-100 active:bg-raised disabled:opacity-40">{glyph}<span className="max-w-full truncate px-1">{label}</span></button>;
   const thumb = outcome ? <div className="flex gap-2 p-1"><Button variant="primary" size="bar" className="flex-1" onClick={again}>{t.game.rematch}</Button>{game.ply >= 2 && <ButtonLink size="bar" className="flex-1" href={`/analysis/game?id=${state.id}`}>{t.game.analyse}</ButtonLink>}</div> : (
     <div className="flex">
       {act(t.computer.takeback, <Undo2 {...big} />, state.takeBack, !canTakeBack)}
@@ -159,7 +176,7 @@ export function LocalGameView() {
   );
   const head = (
     <div className="flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
-      <Link href="/home" aria-label={t.common.close} className="grid size-11 place-items-center rounded-full active:bg-hover"><ChevronLeft size={26} strokeWidth={2.2} /></Link>
+      <Link href="/home" aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={26} strokeWidth={2.2} /></Link>
       <h1 className="min-w-0 flex-1 truncate text-center text-section">{persona ? t.hub.against(persona.name) : t.local.title}</h1>
       <span className="grid size-11 place-items-center">{menu}</span>
     </div>
@@ -172,7 +189,8 @@ export function LocalGameView() {
   ) : canClaim ? (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-raised p-3"><span className="text-body">{t.end[game.claimableDraw()!]}</span><Button size="sm" onClick={state.claimDraw}>{t.game.claimDraw}</Button></div>
   ) : null;
-  const result = verdict && <ResultBanner title={verdict.title} detail={verdict.detail} persona={config.persona} won={Boolean(you && outcome?.winner === you)} />;
+  const won = Boolean(you && outcome?.winner === you);
+  const result = verdict && <button type="button" onClick={() => setSheet(true)} className="flex w-full items-center gap-3 rounded-md bg-raised px-4 py-3 text-left transition-colors duration-100 hover:bg-hover"><span className="grid flex-1"><span className={cx('headline text-[1.375rem]', won && 'text-emerald')}>{verdict.title}</span><span className="text-small text-ink-2">{verdict.detail}</span></span><span className="text-small font-semibold">{t.after.open}</span></button>;
 
   return (
     <>
@@ -208,6 +226,15 @@ export function LocalGameView() {
           </div>
         }
       />
+      {intro && intro === gameId && persona && (
+        <Versus
+          label={t.versus.label(settings.name || t.common.you, persona.name)}
+          you={{ name: settings.name || t.common.you, avatar: settings.avatar, note: own?.standing.main ? String(own.standing.main.value) : '' }}
+          them={{ name: persona.name, persona: persona.id, note: strength(t, persona.id) }}
+          control={config.control ?? t.versus.noClock} meeting={own ? t.versus.meetings(rivalry(own.games, persona.id).games) : ''}
+        />
+      )}
+      {verdict && <ResultSheet open={sheet} onClose={() => setSheet(false)} id={game.ply >= 2 ? state.id : null} title={verdict.title} detail={verdict.detail} won={won} persona={config.persona} onRematch={() => { setSheet(false); again(); }} onNew={openSetup} />}
       <Dialog open={confirming} onClose={() => setConfirming(false)} title={t.game.resignTitle} footer={<><Button onClick={() => setConfirming(false)}>{t.common.cancel}</Button><Button variant="danger" onClick={() => { setConfirming(false); state.resign(); }}>{t.game.resign}</Button></>}>
         <p className="text-body text-ink-2">{t.game.resignText}</p>
       </Dialog>

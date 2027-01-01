@@ -7,7 +7,7 @@ export const core = {
     ago: { now: 'à l’instant', minutes: (n: number) => `il y a ${n} min`, hours: (n: number) => `il y a ${n} h`, days: (n: number) => (n === 1 ? 'hier' : `il y a ${n} jours`) },
   },
   nav: {
-    main: 'Navigation principale', home: 'Accueil', play: 'Jouer', training: 'Entraînement', analysis: 'Analyse', openings: 'Ouvertures', tournaments: 'Tournois', community: 'Communauté', rankings: 'Classements', notifications: 'Notifications', settings: 'Réglages', profile: 'Toi', feed: 'Fil', messages: 'Messages', signIn: 'Se connecter', guest: 'Invité', collapse: 'Réduire le menu', expand: 'Développer le menu', local: 'Sur cet appareil',
+    main: 'Navigation principale', home: 'Accueil', play: 'Jouer', training: 'Apprendre', analysis: 'Analyse', openings: 'Ouvertures', tournaments: 'Tournois', community: 'Communauté', compete: 'Compétition', rankings: 'Classements', notifications: 'Notifications', settings: 'Réglages', profile: 'Profil', feed: 'Fil', messages: 'Messages', signIn: 'Se connecter', guest: 'Invité', collapse: 'Réduire le menu', expand: 'Développer le menu', local: 'Sur cet appareil',
   },
   palette: {
     placeholder: 'Rechercher une page ou une action', empty: 'Aucun résultat', pages: 'Pages', actions: 'Actions', hint: 'Rechercher',

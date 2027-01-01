@@ -1,4 +1,4 @@
-import '@fontsource/instrument-serif/400.css';
+import '@fontsource-variable/space-grotesk';
 import { GeistMono } from 'geist/font/mono';
 import { GeistSans } from 'geist/font/sans';
 import type { Metadata, Viewport } from 'next';
@@ -24,12 +24,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     formatDetection: { telephone: false },
   };
 }
-export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#ededed' }, { media: '(prefers-color-scheme: dark)', color: '#0e1110' }], colorScheme: 'light dark', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+export const viewport: Viewport = { themeColor: '#09090b', colorScheme: 'dark light', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (
-    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`} style={themeVars(THEMES.original)} suppressHydrationWarning>
+    <html lang={locale} data-theme="dark" className={`${GeistSans.variable} ${GeistMono.variable}`} style={themeVars(THEMES.original)} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: PREPAINT }} /></head>
       <body><I18nProvider locale={isLocale(locale) ? locale : 'fr'}>{children}</I18nProvider></body>
     </html>

@@ -19,8 +19,8 @@ export function Radar({ dna, other, active, onActive }: { dna: Dna; other?: Dna 
     <svg viewBox="-186 -132 372 264" className="mx-auto w-full max-w-[480px]" role="img" aria-label={DIMENSIONS.map((d) => `${t.dna.dimensions[d]} ${dna.scores[d].value ?? '–'}`).join(', ')}>
       {[0.25, 0.5, 0.75, 1].map((v) => <polygon key={v} points={ring(v)} fill="none" stroke="var(--color-line)" strokeWidth="1" />)}
       {DIMENSIONS.map((d, i) => { const [x, y] = point(i, 1); return <line key={d} x2={x} y2={y} stroke="var(--color-line)" />; })}
-      {other && <polygon points={shape(other)} fill="rgb(161 161 170 / 0.10)" stroke="var(--color-ink-2)" strokeWidth="1.5" strokeDasharray="4 3" strokeLinejoin="round" />}
-      {known >= 3 && <polygon points={shape(dna)} fill="rgb(62 207 142 / 0.13)" stroke="var(--color-emerald)" strokeWidth="2" strokeLinejoin="round" />}
+      {other && <polygon points={shape(other)} fill="none" stroke="var(--color-ink-2)" strokeWidth="1.5" strokeDasharray="4 3" strokeLinejoin="round" />}
+      {known >= 3 && <polygon points={shape(dna)} fill="color-mix(in srgb, var(--color-emerald) 16%, transparent)" stroke="var(--color-emerald)" strokeWidth="2" strokeLinejoin="round" />}
       {DIMENSIONS.map((d, i) => {
         const value = dna.scores[d].value;
         const [lx, ly] = point(i, 1.14);

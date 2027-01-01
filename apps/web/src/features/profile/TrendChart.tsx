@@ -5,13 +5,13 @@ import { useRef, useState, type ReactNode } from 'react';
 export interface TrendPoint { at: number; value: number; label: string; href?: string }
 
 /** One measure over time, evenly spaced by game. A short moving average carries the trend; points stay readable one by one. */
-export function TrendChart({ points, label, format, smooth = 5, footer }: { points: TrendPoint[]; label: string; format: (v: number) => string; smooth?: number; footer?: ReactNode }) {
+export function TrendChart({ points, label, format, smooth = 5, footer, max = Infinity }: { points: TrendPoint[]; label: string; format: (v: number) => string; smooth?: number; max?: number; footer?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   if (points.length < 2) return null;
   const values = points.map((p) => p.value);
   const low = Math.floor((Math.min(...values) - 2) / 5) * 5;
-  const high = Math.ceil((Math.max(...values) + 2) / 5) * 5;
+  const high = Math.min(max, Math.ceil((Math.max(...values) + 2) / 5) * 5);
   const x = (i: number) => (i / (points.length - 1)) * 100;
   const y = (v: number) => 100 - ((v - low) / (high - low || 1)) * 100;
   const trend = values.map((_, i) => { const part = values.slice(Math.max(0, i - smooth + 1), i + 1); return part.reduce((a, b) => a + b, 0) / part.length; });

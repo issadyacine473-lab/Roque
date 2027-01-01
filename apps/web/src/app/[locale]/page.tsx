@@ -1,52 +1,55 @@
 import { PERSONA_ORDER, PERSONAS } from '@roque/chess-engine';
-import { Logo } from '@roque/ui/brand';
+import { Symbol, Wordmark } from '@roque/ui/brand';
 import { Portrait } from '@roque/ui/portraits';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { ButtonLink } from '@/components/ui/Button';
-import { cardClass } from '@/components/ui/Card';
-import { BigPiece, Cover, type ToneName } from '@/components/ui/Cover';
+import { BigPiece, Stage } from '@/components/ui/Stage';
 import { HeroPuzzle } from '@/features/landing/HeroPuzzle';
+import { strength } from '@/features/play/strength';
 import { messagesFor } from '@/i18n/config';
-import { cx } from '@/lib/cx';
-
-function Feature({ tone, title, text, href, children }: { tone: ToneName; title: string; text: string; href: string; children: ReactNode }) {
-  return (
-    <Link href={href} className={cx(cardClass, 'block overflow-hidden transition-transform duration-100 active:scale-[0.99]')}>
-      <Cover tone={tone} className="h-52">{children}</Cover>
-      <span className="grid gap-1.5 p-5"><span className="text-[1.25rem] font-semibold leading-7 tracking-[-0.01em]">{title}</span><span className="text-ink-2">{text}</span></span>
-    </Link>
-  );
-}
 
 export default async function Landing({ params }: { params: Promise<{ locale: string }> }) {
   const t = await messagesFor((await params).locale);
   const l = t.landing;
+  const features = [
+    { href: '/analysis', title: l.analysis, text: l.analysisText, piece: 'q' },
+    { href: '/profile/dna', title: l.dna, text: l.dnaText, piece: 'b' },
+    { href: '/training/history', title: t.training.history, text: t.training.historyNote, piece: 'k' },
+  ] as const;
   return (
-    <div className="mx-auto w-full max-w-[1160px] px-4 pb-10 min-[900px]:px-8">
-      <header className="flex h-[72px] items-center justify-between min-[900px]:h-24"><Logo height={32} className="text-ink" /><ButtonLink href="/home" variant="secondary">{l.enter}</ButtonLink></header>
-      <main className="grid grid-cols-[minmax(0,1fr)] gap-16 min-[900px]:gap-24">
-        <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 pt-4 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[900px]:gap-16 min-[900px]:pt-2">
-          <div className="grid justify-items-start gap-5">
-            <h1 className="max-w-[11ch] text-display min-[900px]:text-[4rem] min-[900px]:leading-[1.04] min-[900px]:tracking-[-0.03em]">{l.slogan}</h1>
-            <p className="max-w-[34ch] text-[1.1875rem] leading-7 text-ink-2">{l.text}</p>
-            <ButtonLink href="/play" variant="primary" size="xl" className="mt-2 max-sm:w-full min-[900px]:min-w-64">{l.play}</ButtonLink>
+    <>
+      <Stage as="section">
+        <div className="mx-auto w-full max-w-[1320px] px-4 min-[900px]:px-10">
+          <header className="flex h-[72px] items-center justify-between min-[900px]:h-24"><span role="img" aria-label="ROQUE" className="flex items-center gap-2.5"><Symbol size={32} tone="mono" /><Wordmark height={17} /></span><ButtonLink href="/home" variant="secondary">{l.enter}</ButtonLink></header>
+          <div className="relative grid gap-10 pb-12 pt-6 min-[900px]:min-h-[calc(100dvh-96px)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,460px)] min-[900px]:items-center min-[900px]:gap-16 min-[900px]:pb-20">
+            <div className="relative grid justify-items-start gap-6">
+              <h1 className="headline max-w-[9ch] text-[3.5rem] min-[560px]:text-[5rem] min-[1100px]:text-[7rem]">{l.slogan}</h1>
+              <p className="max-w-[34ch] text-[1.125rem] leading-7 text-ink-2">{l.text}</p>
+              <ButtonLink href="/play" variant="primary" size="xl" className="max-sm:w-full min-[900px]:min-w-64">{l.play}</ButtonLink>
+            </div>
+            <HeroPuzzle />
           </div>
-          <HeroPuzzle />
-        </section>
+        </div>
+      </Stage>
+      <main className="mx-auto grid w-full max-w-[1320px] gap-16 px-4 py-14 min-[900px]:gap-24 min-[900px]:px-10 min-[900px]:py-24">
         <section>
-          <h2 className="mb-5 text-page min-[900px]:text-[2rem] min-[900px]:leading-10">{t.computer.lead.replace(/\.$/, '')}</h2>
-          <ul className="grid grid-cols-4 gap-2 min-[900px]:grid-cols-8 min-[900px]:gap-3">
-            {PERSONA_ORDER.map((id) => <li key={id}><Link href={`/play/computer?opponent=${id}`} className="block text-center transition-transform duration-100 active:scale-95"><Cover persona={id} className="aspect-square rounded-lg min-[900px]:rounded-xl"><Portrait id={id} size="100%" bare className="absolute inset-0" /></Cover><span className="mt-2 block truncate text-small font-semibold min-[900px]:text-body">{PERSONAS[id].name.replace('The ', '')}</span></Link></li>)}
+          <h2 className="headline mb-6 max-w-[18ch] text-[2rem] min-[900px]:text-display">{t.rivals.lead.replace(/\.$/, '')}</h2>
+          <ul className="grid grid-cols-4 gap-x-2 gap-y-5 min-[900px]:grid-cols-8 min-[900px]:gap-3">
+            {PERSONA_ORDER.map((id) => <li key={id}><Link href={`/play/computer?opponent=${id}`} className="group block"><Portrait id={id} size="100%" /><span className="mt-2 block truncate text-small font-semibold group-hover:underline min-[900px]:text-body">{PERSONAS[id].name.replace('The ', '')}</span><span className="figure text-[1rem] text-ink-2 min-[900px]:text-[1.25rem]">{strength(t, id).replace('≈ ', '')}</span></Link></li>)}
           </ul>
         </section>
-        <section className="grid grid-cols-[minmax(0,1fr)] gap-3 min-[900px]:grid-cols-3">
-          <Feature tone="sky" title={l.analysis} text={l.analysisText} href="/analysis"><BigPiece color="w" type="q" className="-bottom-6 right-3 w-52" /><BigPiece color="b" type="b" className="-bottom-4 left-3 w-40" /></Feature>
-          <Feature tone="forest" title={l.dna} text={l.dnaText} href="/profile/dna"><BigPiece color="b" type="n" className="-bottom-8 left-1/2 w-64 -translate-x-1/2" /></Feature>
-          <Feature tone="sun" title={t.training.history} text={t.training.historyNote} href="/training/history"><BigPiece color="b" type="r" className="-bottom-4 right-4 w-40" /><BigPiece color="w" type="k" className="-bottom-8 left-4 w-52" /></Feature>
+        <section className="grid gap-4 min-[900px]:grid-cols-3">
+          {features.map((f) => (
+            <Link key={f.href} href={f.href} className="group block"><Stage className="h-64 rounded-lg min-[900px]:h-96 min-[900px]:rounded-xl">
+              <BigPiece type={f.piece} className="-bottom-[14%] -right-[12%] h-[82%] min-[900px]:h-[88%]" />
+              <span className="relative grid gap-2 p-5 min-[900px]:max-w-[80%]"><span className="headline text-[1.75rem]">{f.title}</span><span className="text-small text-ink-2">{f.text}</span></span>
+              <ArrowRight size={22} className="absolute bottom-5 left-5 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
+            </Stage></Link>
+          ))}
         </section>
       </main>
-      <footer className="mt-16 flex flex-wrap gap-x-6 gap-y-2 text-small text-ink-2"><Link href="/licences" className="hover:text-ink">{l.source}</Link><Link href="/method" className="hover:text-ink">{t.method.title}</Link></footer>
-    </div>
+      <footer className="mx-auto flex w-full max-w-[1320px] flex-wrap gap-x-6 gap-y-2 border-t border-line px-4 py-8 text-small text-ink-2 min-[900px]:px-10"><Link href="/licences" className="hover:text-ink">{l.source}</Link><Link href="/method" className="hover:text-ink">{t.method.title}</Link></footer>
+    </>
   );
 }

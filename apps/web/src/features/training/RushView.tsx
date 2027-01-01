@@ -1,10 +1,11 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { useT } from '@/i18n';
-import { Cover } from '@/components/ui/Cover';
+import { Stage } from '@/components/ui/Stage';
 import { cx } from '@/lib/cx';
 import { pickPuzzle, type Puzzle } from '@/lib/puzzles';
 import { play as playSound } from '@/lib/sound';
@@ -20,11 +21,12 @@ const LIVES = 3;
 const targetFor = (n: number) => 650 + n * 42;
 
 /** Before the clock starts there is nothing to solve yet, only the promise of speed. */
-const Poster = () => <Cover tone="sun" className="aspect-[4/3] min-[900px]:aspect-square min-[900px]:rounded-xl"><svg viewBox="0 0 96 96" className="absolute left-1/2 top-1/2 h-[86%] -translate-x-1/2 -translate-y-1/2"><path d="M58 8 20 55h23l-7 34 41-50H53Z" fill="#3b2a00" /><path d="M58 8 53 39 20 55Z" fill="#6b4e05" /></svg></Cover>;
+const Poster = () => <Stage className="aspect-square min-[900px]:rounded-lg"><svg viewBox="0 0 96 96" aria-hidden="true" className="absolute -right-[12%] top-[4%] h-[104%]"><path d="M58 8 20 55h23l-7 34 41-50H53Z" fill="#f7f7f8" /><path d="M58 8 53 39 20 55Z" fill="#c4c4cb" /><path d="m43 55-7 34 15-25Z" fill="#85858d" /></svg></Stage>;
 
 export function RushView() {
   const t = useT();
-  const [mode, setMode] = useState<Mode>('3');
+  const asked = useSearchParams().get('mode');
+  const [mode, setMode] = useState<Mode>(asked === '5' || asked === 'survival' ? asked : '3');
   const [phase, setPhase] = useState<'ready' | 'running' | 'over'>('ready');
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
   const [results, setResults] = useState<{ puzzle: Puzzle; ok: boolean }[]>([]);
@@ -67,13 +69,13 @@ export function RushView() {
         <>
           {phase === 'running' ? (
             <>
-              <div><p className="text-small text-ink-3">{t.training.score}</p><p className="tabular text-[4rem] font-bold leading-none tracking-[-0.03em]">{score}</p></div>
+              <div><p className="text-small text-ink-3">{t.training.score}</p><p className="figure text-[5rem]">{score}</p></div>
               <p className="text-body text-ink-2">{t.training.attemptsLeft(LIVES - lost)}</p>
               <div><Button size="sm" variant="quiet" onClick={() => finish(score)} className="-ml-3">{t.analysis.stop}</Button></div>
             </>
           ) : (
             <>
-              {phase === 'over' && <div><p className="text-small text-ink-3">{t.training.score}</p><p className="flex items-baseline gap-3"><span className="tabular text-[4rem] font-bold leading-none tracking-[-0.03em]">{score}</span>{record && <span className="font-semibold text-gold">{t.training.newBest}</span>}</p></div>}
+              {phase === 'over' && <div><p className="text-small text-ink-3">{t.training.score}</p><p className="flex items-baseline gap-3"><span className="figure text-[5rem]">{score}</span>{record && <span className="font-semibold text-apricot-text">{t.training.newBest}</span>}</p></div>}
               <Segmented label={t.training.rush} value={mode} onChange={setMode} options={(['3', '5', 'survival'] as const).map((value) => ({ value, label: value === 'survival' ? '∞' : `${value} min`, title: t.training.rushModes[value] }))} />
               <p className="text-small text-ink-3">{t.training.rushRule} {stats?.best[mode] ? `${t.training.best} : ${stats.best[mode]}.` : ''}</p>
               <div className="grid"><Button variant="primary" size="lg" onClick={begin}>{phase === 'over' ? t.training.again : t.training.start}</Button></div>

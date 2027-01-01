@@ -35,9 +35,9 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource/instrument-serif':
-        specifier: ^6.0.1
-        version: 6.0.1
+      '@fontsource-variable/space-grotesk':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@roque/analysis':
         specifier: workspace:*
         version: link:../../packages/analysis
@@ -365,8 +365,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/instrument-serif@6.0.1':
-    resolution: {integrity: sha512-cOXtS8K2nRXzTGoC5HCwDumAmkHs5jNpnuTx438hl/kAT02CV9JEc4TOq2iw20uMM/Td6SY8QbCjSbzbvSB0Rw==}
+  '@fontsource-variable/space-grotesk@6.0.2':
+    resolution: {integrity: sha512-B/2qx6F1pzgXU4BMWgTbX/dM9Na5NVTta/TjmTIKgRxkKZ883tGG2FhjIWxUQzii2hbRK8pWeqRAhk0RDEif6w==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1672,7 +1672,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/instrument-serif@6.0.1': {}
+  '@fontsource-variable/space-grotesk@6.0.2': {}
 
   '@img/colour@1.1.0': {}
 

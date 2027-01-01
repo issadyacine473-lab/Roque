@@ -53,7 +53,7 @@ export function Menu({ trigger, items, align = 'end', side = 'bottom', label }: 
               >
                 {item.icon && <span className="text-ink-3">{item.icon}</span>}
                 <span className="flex-1">{item.label}</span>
-                {item.checked && <span className="size-1.5 rounded-full bg-emerald" />}
+                {item.checked && <span className="size-1.5 rounded-full bg-ink" />}
               </button>
             </div>
           ))}

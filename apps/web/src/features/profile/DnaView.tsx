@@ -2,21 +2,24 @@
 
 import { DIMENSIONS, DNA_MINIMUM, type Dimension } from '@roque/analysis';
 import { FOR_DIMENSION, OPENINGS_FOR } from '@roque/coaching';
-import { ChevronRight } from 'lucide-react';
+import { Symbol } from '@roque/ui/brand';
+import { PieceGlyph } from '@roque/ui/pieces';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { cardClass } from '@/components/ui/Card';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Heading } from '@/components/ui/Card';
 import { Page, RowLink, Section } from '@/components/ui/Page';
 import { Segmented } from '@/components/ui/Segmented';
+import { Bar } from '@/components/ui/Spark';
+import { Stage } from '@/components/ui/Stage';
 import { useLocale, useT } from '@/i18n';
 import { cx } from '@/lib/cx';
-import { accuracyOf, dnaFrom, insights } from '@/lib/insights';
+import { accuracyOf, dnaFrom, insights, type Insight } from '@/lib/insights';
 import { openingBook, openingName } from '@/lib/openings';
 import { useStored } from '@/lib/useStored';
 import { Radar } from './Radar';
 import { TrendChart } from './TrendChart';
-import { useBatchReview } from './useBatchReview';
+import { useBatchReview, type BatchReview } from './useBatchReview';
 import { CoachList } from './CoachList';
 
 type Period = 'all' | '90' | '30';
@@ -40,53 +43,123 @@ export function DnaView() {
   if (!data) return <Page title={t.dna.title} lead={t.dna.lead} width="lg"><div className="h-96" /></Page>;
 
   const ranked = DIMENSIONS.filter((d) => dna.scores[d].value !== null).sort((a, b) => dna.scores[b].value! - dna.scores[a].value!);
-  const strong = new Set<Dimension>(ranked.length >= 4 ? ranked.slice(0, 2) : []);
-  const weak = new Set<Dimension>(ranked.length >= 4 ? ranked.slice(-2) : []);
+  const strong = new Set<Dimension>(ranked.slice(0, 2).filter((d) => dna.scores[d].value! >= 60));
+  const weak = new Set<Dimension>(ranked.slice(-2).filter((d) => dna.scores[d].value! < 60));
   const openings = dna.profile ? OPENINGS_FOR[dna.profile] : null;
   const lineOf = (name: string) => book?.list.find((o) => o.name === name)?.moves.join(' ') ?? book?.list.find((o) => o.name.startsWith(name))?.moves.join(' ');
   const trend = [...list].reverse().flatMap((i) => { const v = accuracyOf(i); return v === null ? [] : [{ at: i.record.playedAt, value: v, label: new Date(i.record.playedAt).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) }]; });
 
+  const ready = data.analysed.length >= DNA_MINIMUM;
+  if (!ready) return <Locked analysed={data.analysed.length} pending={data.pending.length} batch={batch} />;
+  const since = period === 'all' ? 0 : Date.now() - Number(period) * 86_400_000;
+  // The dashed shape: what came before the period, or the older half of everything.
+  const before = period === 'all' ? (list.length >= DNA_MINIMUM * 2 ? list.slice(Math.ceil(list.length / 2)) : []) : data.analysed.filter((i) => i.record.playedAt < since && (category === 'all' || i.record.category === category));
+  const other = before.length >= DNA_MINIMUM ? dnaFrom(before) : null;
   return (
     <Page title={t.dna.title} lead={t.dna.lead} width="lg">
       {(data.pending.length > 0 || batch.running) && (
-        <div className={cx(cardClass, 'mb-6 flex flex-wrap items-center justify-between gap-3 py-3 pl-5 pr-3')}>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
           <p className="text-body text-ink-2" role="status">{batch.running ? t.dna.analysing(batch.running.done, batch.running.total) : t.dna.pending(data.pending.length)}</p>
-          {batch.running ? <Button size="sm" variant="quiet" onClick={batch.stop}>{t.analysis.stop}</Button> : <Button size="sm" variant={data.analysed.length < DNA_MINIMUM ? 'primary' : 'secondary'} onClick={() => void batch.start()}>{t.dna.analyse}</Button>}
+          {batch.running ? <Button size="sm" variant="quiet" onClick={batch.stop}>{t.analysis.stop}</Button> : <Button size="sm" onClick={() => void batch.start()}>{t.dna.analyse}</Button>}
         </div>
       )}
-      {data.analysed.length < DNA_MINIMUM ? (
-        <div className={cx(cardClass, 'mb-6 grid gap-1 p-5')}><p className="text-section font-semibold">{t.dna.need(DNA_MINIMUM - data.analysed.length)}</p><p className="max-w-prose text-body text-ink-3">{t.dna.needHint}</p></div>
-      ) : (
-        <div className="mb-8 flex flex-wrap gap-3">
-          <Segmented size="sm" label={t.dna.evolution} value={period} onChange={setPeriod} options={(['all', '90', '30'] as const).map((value) => ({ value, label: t.dna.periods[value] }))} />
-          {categories.length > 1 && <Segmented size="sm" label={t.dna.categories} value={category} onChange={setCategory} options={[{ value: 'all', label: t.common.all }, ...categories.map((c) => ({ value: c as string, label: t.time[c as 'blitz'] }))]} />}
-        </div>
-      )}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className={cx(cardClass, 'self-start p-5')}>
-          <Radar dna={dna} active={active} onActive={setActive} />
-          {dna.profile && <div className="mt-4 text-center"><p className="text-page font-bold">{t.dna.profiles[dna.profile]}</p><p className="mx-auto mt-1 max-w-sm text-body text-ink-2">{t.dna.profileText[dna.profile]}</p></div>}
-          <p className="mt-4 text-center text-small text-ink-3">{t.dna.games(dna.games)}{dna.games > 0 && `, ${t.dna.confidence[dna.confidence].toLowerCase()}`}. <Link href="/method" className="underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p>
-        </div>
-        <dl className={cx(cardClass, 'px-5 py-2')}>
+      <div className="mb-6 flex flex-wrap gap-3">
+        <Segmented size="sm" label={t.dna.evolution} value={period} onChange={setPeriod} options={(['all', '90', '30'] as const).map((value) => ({ value, label: t.dna.periods[value] }))} />
+        {categories.length > 1 && <Segmented size="sm" label={t.dna.categories} value={category} onChange={setCategory} options={[{ value: 'all', label: t.common.all }, ...categories.map((c) => ({ value: c as string, label: t.time[c as 'blitz'] }))]} />}
+      </div>
+      <div className="grid gap-10 min-[1000px]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] min-[1000px]:gap-14">
+        <Stage cut={false} as="section" className="-mx-4 self-start px-4 py-7 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:rounded-xl min-[900px]:p-8 min-[1000px]:sticky min-[1000px]:top-8">
+          {dna.profile && <div className="mb-5"><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{t.dna.profiles[dna.profile]}</p><p className="mt-2 max-w-[44ch] text-ink-2">{t.dna.profileText[dna.profile]}</p></div>}
+          <Radar dna={dna} other={other} active={active} onActive={setActive} />
+          <p className="mt-4 text-small text-ink-2">{t.dna.games(dna.games)}{dna.games > 0 && `, ${t.dna.confidence[dna.confidence].toLowerCase()}`}. {other && `${t.dnaLock.compareHint} `}<Link href="/method" className="underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p>
+        </Stage>
+        <dl className="lines border-y border-line">
           {DIMENSIONS.map((d, i) => {
-            const { value, evidence } = dna.scores[d];
+            const { value, evidence } = dna.scores[d], past = other?.scores[d].value ?? null, change = value !== null && past !== null ? value - past : 0;
             return (
-              <div key={d} onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)} className="grid grid-cols-[1fr_2.5rem] items-baseline gap-x-4 py-3">
-                <dt className={cx('font-semibold', value === null && 'text-ink-3')}>{t.dna.dimensions[d]}{strong.has(d) && <span className="ml-3 text-small text-emerald">{t.dna.strengths}</span>}{weak.has(d) && <span className="ml-3 text-small text-warn">{t.dna.weaknesses}</span>}</dt>
-                <dd className="tabular text-right text-section font-bold">{value ?? '–'}</dd>
-                <dd className="col-span-2 text-small text-ink-3">{value === null ? t.dna.missing : t.dna.evidence[d]!(evidence)}</dd>
+              <div key={d} onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)} className={cx('grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 py-3.5 transition-colors duration-100 min-[900px]:px-2', active === i && 'bg-raised')}>
+                <dt className={cx('font-semibold', value === null && 'text-ink-3')}>{t.dna.dimensions[d]}{strong.has(d) && <span className="ml-3 text-small text-emerald">{t.dnaLock.strong}</span>}{weak.has(d) && <span className="ml-3 text-small text-apricot-text">{t.dnaLock.weak}</span>}</dt>
+                <dd className="flex items-baseline gap-2">{change !== 0 && <span className={cx('tabular font-mono text-small', change > 0 ? 'text-emerald' : 'text-ink-2')}>{change > 0 ? '+' : '−'}{Math.abs(change)}</span>}<span className="figure w-10 text-right text-[1.5rem]">{value ?? '–'}</span></dd>
+                {value !== null && <dd aria-hidden="true" className="col-span-2"><Bar value={value / 100} tone={strong.has(d) ? 'emerald' : 'ink'} /></dd>}
+                <dd className="col-span-2 text-small text-ink-2">{value === null ? t.dna.missing : t.dna.evidence[d]!(evidence)}</dd>
               </div>
             );
           })}
         </dl>
       </div>
-      {trend.length >= 3 && <Section title={t.dna.evolution} className="mt-8"><div className="px-3 pb-3 pt-6"><TrendChart points={trend} label={t.dna.evolution} format={(v) => `${Math.round(v)}`} footer={t.dna.evolutionHint} /></div></Section>}
-      <div className="mt-8 grid gap-x-6 gap-y-8 lg:grid-cols-2">
+      <div className="mt-14 grid gap-x-14 gap-y-12 min-[1000px]:grid-cols-2">
+        <ErrorMap list={list} />
+        {trend.length >= 3 && <section><Heading>{t.dna.evolution}</Heading><TrendChart max={100} points={trend} label={t.dna.evolution} format={(v) => `${Math.round(v)}`} footer={t.dna.evolutionHint} /></section>}
         <CoachList insights={list} />
-        {weak.size > 0 && <Section title={t.dna.exercises}>{[...weak].reverse().map((d) => <RowLink key={d} href={FOR_DIMENSION[d]}><span className="flex-1">{t.dna.dimensions[d]}</span><ChevronRight size={18} strokeWidth={1.8} className="text-ink-3" /></RowLink>)}</Section>}
-        {openings && book && <Section title={t.dna.openings}>{([['w', openings.white], ['b', openings.black]] as const).flatMap(([color, names]) => names.map((name) => { const line = lineOf(name); return line && <RowLink key={name} href={`/openings?line=${encodeURIComponent(line)}&side=${color}`}><span className="flex-1">{openingName(name, locale)}</span><span className="text-small text-ink-3">{color === 'w' ? t.common.white : t.common.black}</span></RowLink>; }))}</Section>}
+        {weak.size > 0 && <Section title={t.dna.exercises}>{[...weak].reverse().map((d) => <RowLink key={d} href={FOR_DIMENSION[d]} chevron><span className="flex-1">{t.dna.dimensions[d]}</span></RowLink>)}</Section>}
+        {openings && book && <Section title={t.dna.openings}>{([['w', openings.white], ['b', openings.black]] as const).flatMap(([color, names]) => names.map((name) => { const line = lineOf(name); return line && <RowLink key={name} href={`/openings?line=${encodeURIComponent(line)}&side=${color}`} chevron><span className="flex-1">{openingName(name, locale)}</span><span className="text-small text-ink-2">{color === 'w' ? t.common.white : t.common.black}</span></RowLink>; }))}</Section>}
       </div>
     </Page>
+  );
+}
+
+const SIDES = DIMENSIONS.length;
+/** The mark inside its dimensions, one facet lit for each reviewed game. */
+function Seal({ lit }: { lit: number }) {
+  const at = (i: number, r: number) => { const a = (i / SIDES) * 2 * Math.PI - Math.PI / 2; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; };
+  return (
+    <span aria-hidden="true" className="relative mx-auto block aspect-square w-full max-w-[420px]">
+      <svg viewBox="-110 -110 220 220" className="absolute inset-0">
+        {[1, 0.78, 0.56].map((k) => <polygon key={k} points={Array.from({ length: SIDES }, (_, i) => at(i, 100 * k)).join(' ')} fill="none" stroke="#2a2a2d" />)}
+        {Array.from({ length: SIDES }, (_, i) => <line key={i} x1={at(i, 56).split(',')[0]} y1={at(i, 56).split(',')[1]} x2={at(i, 100).split(',')[0]} y2={at(i, 100).split(',')[1]} stroke="#2a2a2d" />)}
+        {Array.from({ length: DNA_MINIMUM }, (_, n) => { const step = SIDES / DNA_MINIMUM, a = n * step, b = a + step; const arc = Array.from({ length: 5 }, (_, k) => a + ((b - a) * k) / 4); return <polygon key={n} points={[...arc.map((i) => at(i, 100)), ...arc.reverse().map((i) => at(i, 80))].join(' ')} fill={n < lit ? '#3dce98' : '#171719'} stroke="#09090b" strokeWidth="2" />; })}
+      </svg>
+      <span className="absolute inset-[24%]"><Symbol size={200} tone="mono" className="size-full text-ink" /></span>
+    </span>
+  );
+}
+
+/** Before there is enough to say anything: what it will be, how far along, and the one thing to do. */
+function Locked({ analysed, pending, batch }: { analysed: number; pending: number; batch: BatchReview }) {
+  const t = useT(), l = t.dnaLock;
+  return (
+    <div className="page min-[900px]:pt-6">
+      <Stage as="section" className="-mx-4 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:rounded-xl">
+        <div className="grid items-center gap-8 p-5 py-8 min-[900px]:grid-cols-2 min-[900px]:p-12">
+          <div className="grid justify-items-start gap-4 max-[899px]:order-2">
+            <h1 className="text-body font-semibold text-ink-2">{t.dna.title}</h1>
+            <p className="headline max-w-[13ch] text-[2.5rem] min-[900px]:text-[4rem]">{l.title}</p>
+            <p className="max-w-[46ch] text-ink-2">{l.text}</p>
+            <p className="tabular font-semibold" role="status">{batch.running ? t.dna.analysing(batch.running.done, batch.running.total) : l.progress(analysed, DNA_MINIMUM)}</p>
+            <div className="flex flex-wrap gap-2">{batch.running ? <Button variant="secondary" size="xl" onClick={batch.stop}>{t.analysis.stop}</Button> : pending > 0 ? <Button variant="primary" size="xl" onClick={() => void batch.start()}>{l.review(pending)}</Button> : null}<ButtonLink href="/play" variant={pending > 0 || batch.running ? 'secondary' : 'primary'} size="xl">{l.play}</ButtonLink></div>
+          </div>
+          <Seal lit={analysed} />
+        </div>
+      </Stage>
+      <section className="mt-12"><Heading>{l.what}</Heading><ul className="grid grid-cols-2 border-t border-line min-[700px]:gap-x-12 min-[1000px]:grid-cols-4">{DIMENSIONS.map((d) => <li key={d} className="border-b border-line py-3.5 pr-2 font-medium">{t.dna.dimensions[d]}</li>)}</ul></section>
+    </div>
+  );
+}
+
+const PIECES = ['p', 'n', 'b', 'r', 'q', 'k'] as const, PHASES = ['opening', 'middlegame', 'endgame'] as const;
+/** Where costly moves come from: one cell per phase and piece, as a share of the moves made there. */
+function ErrorMap({ list }: { list: readonly Insight[] }) {
+  const t = useT(), l = t.dnaLock;
+  const cells = useMemo(() => {
+    const out = new Map<string, { moves: number; costly: number }>();
+    for (const { record, review } of list) for (const m of review.moves) {
+      if (m.color !== record.you || m.book) continue;
+      const piece = /^[KQRBN]/.test(m.san) ? m.san[0]!.toLowerCase() : m.san.startsWith('O') ? 'k' : 'p', key = `${m.phase}${piece}`, cell = out.get(key) ?? { moves: 0, costly: 0 };
+      cell.moves++; if (m.before - m.after >= 10) cell.costly++;
+      out.set(key, cell);
+    }
+    return out;
+  }, [list]);
+  const rate = (k: string) => { const c = cells.get(k); return c && c.moves >= 6 ? c.costly / c.moves : null; };
+  const top = Math.max(0.1, ...PHASES.flatMap((ph) => PIECES.map((p) => rate(ph + p) ?? 0)));
+  return (
+    <section>
+      <Heading>{l.map}</Heading>
+      <table className="w-full table-fixed border-separate border-spacing-0.5">
+        <thead><tr><th className="w-[27%]" />{PIECES.map((p) => <th key={p} scope="col" className="pb-1.5 font-normal"><span className="mx-auto block size-7"><PieceGlyph color="w" type={p} simple /></span><span className="sr-only">{t.board.pieces[p]}</span></th>)}</tr></thead>
+        <tbody>{PHASES.map((phase, i) => <tr key={phase}><th scope="row" className="pr-2 text-left text-small font-medium text-ink-2">{l.phases[i]}</th>{PIECES.map((p) => { const r = rate(phase + p), k = r === null ? 0 : r / top; return <td key={p} title={r === null ? l.few : `${Math.round(r * 100)} %`} className="tabular h-12 rounded-sm text-center font-mono text-small font-medium" style={{ background: r === null ? 'transparent' : `color-mix(in srgb, var(--color-ink) ${Math.round(8 + k * 80)}%, var(--color-base))`, color: k > 0.5 ? 'var(--color-base)' : 'var(--color-ink)' }}>{r === null ? <span className="text-ink-3">–</span> : `${Math.round(r * 100)}%`}</td>; })}</tr>)}</tbody>
+      </table>
+      <p className="mt-3 text-small text-ink-2">{l.mapHint}</p>
+    </section>
   );
 }

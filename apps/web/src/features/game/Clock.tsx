@@ -41,9 +41,9 @@ export function Clock({ clock, color, name, warn = false, offset = 0, size = 'lg
       aria-label={t.game.clock(name)}
       suppressHydrationWarning
       className={cx(
-        'tabular rounded-md font-mono font-medium leading-none tracking-[-0.03em] transition-colors duration-150 data-[low=true]:text-danger',
+        'tabular rounded-sm font-mono font-semibold leading-none tracking-[-0.03em] transition-colors duration-150 data-[low=true]:text-danger',
         size === 'lg' ? 'px-3 py-2 text-[24px] min-[900px]:text-[30px]' : 'px-2 py-1 text-[18px]',
-        running ? 'bg-raised text-ink' : 'text-ink-3',
+        running ? 'bg-brand text-brand-ink data-[low=true]:bg-danger data-[low=true]:text-black' : 'bg-raised text-ink-2',
       )}
     />
   );

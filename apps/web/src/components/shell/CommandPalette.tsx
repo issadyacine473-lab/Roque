@@ -2,6 +2,7 @@
 
 import { THEME_IDS } from '@roque/ui/themes';
 import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Symbol } from '@roque/ui/brand';
 import { Icon, type IconName } from '@roque/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -12,7 +13,7 @@ import { useSettings } from '@/stores/settings';
 import { PRIMARY, SOCIAL } from './destinations';
 import { closePalette, openPalette, usePalette } from './palette-store';
 
-interface Command { id: string; group: string; label: string; icon: LucideIcon | IconName; run: () => void; words?: string }
+interface Command { id: string; group: string; label: string; icon: LucideIcon | IconName | 'knight'; run: () => void; words?: string }
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -37,7 +38,7 @@ export function CommandPalette() {
   }, [open]);
   const t = useT();
   return (
-    <dialog ref={dialog} aria-label={t.palette.hint} onClose={closePalette} onPointerDown={(e) => { if (e.target === e.currentTarget) closePalette(); }} className="pop mt-[14vh] w-[calc(100vw-24px)] max-w-lg overflow-hidden rounded-xl bg-surface shadow-pop">
+    <dialog ref={dialog} aria-label={t.palette.hint} onClose={closePalette} onPointerDown={(e) => { if (e.target === e.currentTarget) closePalette(); }} className="pop mt-[14vh] w-[calc(100vw-24px)] max-w-lg overflow-hidden rounded-xl bg-deep shadow-pop">
       {open ? <PaletteBody /> : null}
     </dialog>
   );
@@ -110,7 +111,7 @@ function PaletteBody() {
               const i = ordered.indexOf(command);
               return (
                 <div key={command.id} id={`cmd-${command.id}`} role="option" aria-selected={i === active} data-active={i === active} onPointerMove={() => setIndex(i)} onClick={() => pick(command)} className={cx('flex h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-body', i === active ? 'bg-raised text-ink' : 'text-ink-2')}>
-                  {typeof command.icon === 'string' ? <Icon name={command.icon} size={19} className="text-ink-3" /> : <command.icon size={18} strokeWidth={1.8} className="text-ink-3" />}
+                  {command.icon === 'knight' ? <Symbol size={19} tone="mono" className="text-ink-3" /> : typeof command.icon === 'string' ? <Icon name={command.icon} size={19} className="text-ink-3" /> : <command.icon size={18} strokeWidth={1.8} className="text-ink-3" />}
                   {command.label}
                 </div>
               );

@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const DATA = [['Lichess puzzles', 'CC0', 'https://database.lichess.org/#puzzles'], ['lichess-org/chess-openings', 'CC0', 'https://github.com/lichess-org/chess-openings']] as const;
 const CODE = [
   ['Next.js', 'MIT', 'https://github.com/vercel/next.js'], ['React', 'MIT', 'https://github.com/facebook/react'], ['Tailwind CSS', 'MIT', 'https://github.com/tailwindlabs/tailwindcss'], ['Motion', 'MIT', 'https://github.com/motiondivision/motion'],
-  ['Zustand', 'MIT', 'https://github.com/pmndrs/zustand'], ['idb', 'ISC', 'https://github.com/jakearchibald/idb'], ['Supabase', 'MIT', 'https://github.com/supabase/supabase-js'], ['Lucide', 'ISC', 'https://lucide.dev/license'], ['Geist', 'OFL 1.1', 'https://github.com/vercel/geist-font'],
+  ['Zustand', 'MIT', 'https://github.com/pmndrs/zustand'], ['idb', 'ISC', 'https://github.com/jakearchibald/idb'], ['Supabase', 'MIT', 'https://github.com/supabase/supabase-js'], ['Lucide', 'ISC', 'https://lucide.dev/license'], ['Geist', 'OFL 1.1', 'https://github.com/vercel/geist-font'], ['Space Grotesk', 'OFL 1.1', 'https://github.com/floriankarsten/space-grotesk'],
 ] as const;
 
 function Rows({ items }: { items: readonly (readonly [string, string, string])[] }) {

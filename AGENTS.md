@@ -22,14 +22,14 @@ Plusieurs agents travaillent sur ce dépôt à tour de rôle (Claude Code, Codex
 - **Thèmes** : sombre par défaut, clair, monochrome intégral, ou celui de l'appareil (`appearance`).
 - **Formes** : rayons de 4 à 12 px, filets fins, sections séparées par l'espace et la typographie. Une surface seulement quand un groupe en a besoin. Pas de capsules, pas d'ombres appuyées.
 - **Logo** : le cavalier coupé en diagonale, silhouette et proportions intactes, monochrome dans la navigation. Sa coupe est un motif à employer avec retenue : confrontation, victoire, bannières, emblèmes.
-- **Illustrations** : pièces de l'utilisateur en très grand, monochromes, en léger relief, cadrées serré. Jamais d'aplats multicolores.
-- **Adversaires** : bustes facettés, mats, noir et blanc, éclairés de côté, coupés par la diagonale ; émeraude ou orange pâle en touche.
+- **Illustrations** : pièces de l'utilisateur en très grand, dessinées en vectoriel, monochromes, avec reflets et arêtes lumineuses comme le cavalier en relief de la planche, cadrées serré. Jamais de multicolore ni de modélisation 3D.
+- **Adversaires** : profils vectoriels géométriques, noir, blanc et gris, tournés vers la droite et coupés par la diagonale comme le logo, avec arêtes et reflets dessinés ; émeraude ou orange pâle en touche (`packages/ui/src/portraits-art.ts`). **Provisoires** : l'utilisateur fait réaliser les portraits définitifs par ChatGPT, voir `apps/web/public/opponents/README.md`. Ne les redessine pas.
 - **Typographie** : Geist pour l'interface, Space Grotesk pour les grands titres et les chiffres, Geist Mono pour les pendules et la notation. Les chiffres (classement, précision, séries) sont des éléments graphiques. Capitales rares : catégories et événements.
 - **Navigation** : mobile, barre basse fixe et discrète (Accueil, Apprendre, Jouer, Analyse, Profil), le cavalier sert d'icône à Jouer ; ordinateur, barre latérale rétractable et toute la largeur utile exploitée.
 - **Mouvement** : 150 à 300 ms, jamais bloquant, mouvement réduit respecté.
 - **Ton** : tutoiement en français, phrases courtes et concrètes, aucun slogan artificiel.
 
-À ne pas faire : mode 3D (essayé puis abandonné à la demande de l'utilisateur), néons, halos, verre dépoli, dégradés décoratifs, carrousels systématiques et cartes coupées au bord, graphiques vides, points d'interrogation à la place de statistiques, emojis en guise d'icônes, animations permanentes, esthétique militaire ou futuriste.
+À ne pas faire : **aucune modélisation 3D** (ni échiquier, ni pièces, ni personnages, ni rendus : l'utilisateur l'a refusée deux fois ; les reflets et le relief dessinés sont bienvenus), néons, halos, verre dépoli, dégradés décoratifs, carrousels systématiques et cartes coupées au bord, graphiques vides, points d'interrogation à la place de statistiques, emojis en guise d'icônes, animations permanentes, esthétique militaire ou futuriste.
 
 ## Règles du produit
 

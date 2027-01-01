@@ -2,19 +2,19 @@
 
 import { useT } from '@/i18n';
 import { Button, ButtonLink } from './Button';
-import { Card } from './Card';
-import { BigPiece, Cover } from './Cover';
+import { BigPiece, Stage } from './Stage';
 
 /** A page that does not exist, or one that failed: what happened, and the way out. */
 export function Lost({ retry }: { retry?: () => void }) {
   const t = useT();
   return (
-    <div className="mx-auto grid min-h-[70dvh] w-full max-w-md content-center px-4">
-      <Card tight>
-        <Cover tone={retry ? 'coral' : 'sky'} className="h-48 rounded-lg"><BigPiece color="w" type={retry ? 'r' : 'n'} className="-bottom-6 left-1/2 w-56 -translate-x-1/2" /></Cover>
-        <div className="grid gap-4 p-2 pt-5"><div><h1 className="text-page">{retry ? t.common.failed : t.common.notFound}</h1><p className="mt-1 text-ink-2">{retry ? t.common.failedHint : t.common.notFoundHint}</p></div>
-          <div className="flex gap-2">{retry && <Button variant="primary" size="bar" className="flex-1" onClick={retry}>{t.common.retry}</Button>}<ButtonLink href="/home" variant={retry ? 'secondary' : 'primary'} size="bar" className="flex-1">{t.common.goHome}</ButtonLink></div></div>
-      </Card>
-    </div>
+    <Stage className="grid min-h-[calc(100dvh-var(--tabbar)-56px)] items-end min-[900px]:min-h-dvh">
+      <BigPiece type={retry ? 'r' : 'n'} className="-right-[22%] top-[2%] w-[105%] max-w-[860px] min-[900px]:-right-[4%]" />
+      <div className="relative grid gap-5 p-5 pb-10 min-[900px]:p-14">
+        <h1 className="headline max-w-[12ch] text-[2.75rem] min-[900px]:text-[5rem]">{retry ? t.common.failed : t.common.notFound}</h1>
+        <p className="max-w-[40ch] text-ink-2">{retry ? t.common.failedHint : t.common.notFoundHint}</p>
+        <div className="flex gap-2">{retry && <Button variant="primary" size="xl" onClick={retry}>{t.common.retry}</Button>}<ButtonLink href="/home" variant={retry ? 'secondary' : 'primary'} size="xl">{t.common.goHome}</ButtonLink></div>
+      </div>
+    </Stage>
   );
 }

@@ -30,6 +30,31 @@ export const THEMES = {
     white: { fill: '#ECEEF0', line: '#1D2023', mark: '#1D2023' }, black: { fill: '#191B1D', line: '#08090A', mark: '#A3A9AE' },
     split: { white: split('#F6F7F8', '#CDD2D7', '#98A0A8', '#6B737B', '#0B0D0F', '#FFFFFF', '#C3C9CF'), black: split('#4A4F55', '#2D3135', '#1A1C1F', '#0C0D0F', '#000000', '#8B929A', '#3E4349') },
   },
+  competition: {
+    id: 'competition', light: '#ECECEE', dark: '#77777F', last: 'rgb(61 206 152 / .38)', select: 'rgb(61 206 152 / .58)',
+    white: { fill: '#FFFFFF', line: '#131315', mark: '#131315' }, black: { fill: '#1B1B1E', line: '#000000', mark: '#A1A1A8' },
+    split: { white: split('#FFFFFF', '#E6E6EA', '#B2B2BA', '#84848C', '#0B0B0D', '#FFFFFF', '#D8D8DE'), black: split('#3C3C42', '#1E1E22', '#121214', '#070708', '#000000', '#85858D', '#34343A') },
+  },
+  sage: {
+    id: 'sage', light: '#F1EEE0', dark: '#90A88F', last: 'rgb(242 185 139 / .55)', select: 'rgb(242 185 139 / .78)',
+    white: { fill: '#FFFDF4', line: '#2E3A2F', mark: '#2E3A2F' }, black: { fill: '#2B3A30', line: '#121A15', mark: '#A9BFA9' },
+    split: { white: split('#FFFEF8', '#EEEADA', '#BFC9AE', '#8E9C80', '#1C261E', '#FFFFFF', '#DFE6D2'), black: split('#4C6654', '#30433A', '#1E2C24', '#111A15', '#070C09', '#8BA592', '#3D5345') },
+  },
+  apricot: {
+    id: 'apricot', light: '#FAF2E6', dark: '#E0A87C', last: 'rgb(8 122 80 / .32)', select: 'rgb(8 122 80 / .48)',
+    white: { fill: '#FFFFFF', line: '#3A2618', mark: '#3A2618' }, black: { fill: '#2C211B', line: '#120C08', mark: '#D9B394' },
+    split: { white: split('#FFFFFF', '#F4ECE2', '#D9B18F', '#B0855F', '#2A1A0F', '#FFFFFF', '#F0D6BF'), black: split('#54433A', '#332722', '#211813', '#130D0A', '#090504', '#8F7A6E', '#43342C') },
+  },
+  titanium: {
+    id: 'titanium', light: '#CBCFD2', dark: '#868D93', last: 'rgb(242 185 139 / .5)', select: 'rgb(250 215 186 / .75)',
+    white: { fill: '#F8F9FA', line: '#1E2226', mark: '#1E2226' }, black: { fill: '#25292D', line: '#0C0E10', mark: '#AAB1B7' },
+    split: { white: split('#FFFFFF', '#E0E4E7', '#A6ADB3', '#7A8289', '#101316', '#FFFFFF', '#CDD3D8'), black: split('#4A5157', '#2C3135', '#1A1E21', '#0E1012', '#020303', '#8D969D', '#3C4247') },
+  },
+  walnut: {
+    id: 'walnut', light: '#E3C9A4', dark: '#94643F', last: 'rgb(242 200 110 / .5)', select: 'rgb(246 212 130 / .7)',
+    white: { fill: '#FFF8EA', line: '#38220F', mark: '#38220F' }, black: { fill: '#2F1D12', line: '#120904', mark: '#CDA982' },
+    split: { white: split('#FFFBF0', '#EFE1C6', '#C79C6C', '#956A40', '#261507', '#FFFFFF', '#E6C79F'), black: split('#5E3F29', '#3A2417', '#23140B', '#130A05', '#080301', '#93704F', '#482E1D') },
+  },
   imperial: {
     id: 'imperial', light: '#E9E5DB', dark: '#A79B86', last: 'rgb(201 164 70 / .5)', select: 'rgb(201 164 70 / .7)',
     white: { fill: '#FBF9F3', line: '#5B4A28', mark: '#8A6D33' }, black: { fill: '#2F2A24', line: '#14110D', mark: '#C9A661' },
@@ -68,15 +93,22 @@ export const THEMES = {
 } as const satisfies Record<string, BoardTheme>;
 
 export type ThemeId = keyof typeof THEMES;
-export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+/** The main collections first, then the older ones. */
+export const THEME_IDS: ThemeId[] = ['original', 'competition', 'obsidian', 'sage', 'apricot', 'titanium', 'walnut', 'emerald', 'carbon', 'kyoto', 'imperial', 'nordic', 'royal', 'classic'];
+/** Black, white and grey, for pieces used as pictures rather than on a board. */
+export const INK_SPLIT: { white: Split; black: Split } = {
+  white: split('#FFFFFF', '#CFCFD5', '#8C8C94', '#55555C', '#09090B', '#FFFFFF', '#B6B6BE'),
+  black: split('#4C4C53', '#232327', '#2A2A2E', '#131315', '#000000', '#9A9AA3', '#55555C'),
+};
+export const inkVars = (): Record<string, string> => ({ ...splitVars('--wp', INK_SPLIT.white), ...splitVars('--bp', INK_SPLIT.black) });
 
 /** CSS custom properties consumed by board.css and the piece sprites. */
-export function themeVars(theme: BoardTheme): Record<string, string> {
+export function themeVars(theme: BoardTheme, pieces: BoardTheme = theme): Record<string, string> {
   return {
     '--sq-light': theme.light, '--sq-dark': theme.dark, '--sq-last': theme.last, '--sq-select': theme.select,
-    '--wp-fill': theme.white.fill, '--wp-line': theme.white.line, '--wp-mark': theme.white.mark,
-    '--bp-fill': theme.black.fill, '--bp-line': theme.black.line, '--bp-mark': theme.black.mark,
-    ...splitVars('--wp', theme.split.white), ...splitVars('--bp', theme.split.black),
+    '--wp-fill': pieces.white.fill, '--wp-line': pieces.white.line, '--wp-mark': pieces.white.mark,
+    '--bp-fill': pieces.black.fill, '--bp-line': pieces.black.line, '--bp-mark': pieces.black.mark,
+    ...splitVars('--wp', pieces.split.white), ...splitVars('--bp', pieces.split.black),
   };
 }
 

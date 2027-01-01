@@ -16,7 +16,7 @@ import { useIdentity } from '@/stores/identity';
 import { connect, online, useOnline } from '@/stores/online';
 import { useSettings } from '@/stores/settings';
 
-const cell = 'relative flex h-11 items-center justify-center rounded-md text-body font-medium tabular transition-colors duration-100 has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-emerald';
+const cell = 'relative flex h-11 items-center justify-center rounded-md text-body font-medium tabular transition-colors duration-100 has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-ink';
 
 /** Nine controls on one sheet. */
 export function ControlGrid({ value, onChange }: { value: string; onChange: (control: string) => void }) {
@@ -27,7 +27,7 @@ export function ControlGrid({ value, onChange }: { value: string; onChange: (con
         <div key={speed} className="grid grid-cols-[4.5rem_1fr_1fr_1fr] items-center gap-1.5">
           <span className="text-small text-ink-2">{t.time[speed]}</span>
           {controls.map((control) => (
-            <label key={control} className={cx(cell, value === control ? 'bg-emerald-soft font-semibold text-emerald' : 'bg-control text-ink hover:bg-hover')}>
+            <label key={control} className={cx(cell, value === control ? 'bg-brand font-semibold text-brand-ink' : 'bg-control text-ink hover:bg-hover')}>
               <input type="radio" name="quick-control" className="absolute inset-0 opacity-0" checked={value === control} onChange={() => onChange(control)} aria-label={`${t.time[speed]} ${control}`} />
               {control}
             </label>
@@ -47,7 +47,7 @@ export function ControlDialog({ open, onClose, value, onChange, correspondence, 
   const valid = parseTimeControl(custom) !== null;
   const pick = (control: string | null) => { onChange(control); onClose(); };
   const chip = (control: string, label = control) => (
-    <button key={control} type="button" aria-pressed={value === control} onClick={() => pick(control)} className={cx('h-11 min-w-16 rounded-md px-3.5 text-body font-medium tabular transition-colors duration-100', value === control ? 'bg-emerald-soft font-semibold text-emerald' : 'bg-control text-ink hover:bg-hover')}>{label}</button>
+    <button key={control} type="button" aria-pressed={value === control} onClick={() => pick(control)} className={cx('h-11 min-w-16 rounded-md px-3.5 text-body font-medium tabular transition-colors duration-100', value === control ? 'bg-brand font-semibold text-brand-ink' : 'bg-control text-ink hover:bg-hover')}>{label}</button>
   );
   return (
     <Dialog open={open} onClose={onClose} title={t.quick.control} width={460}>
@@ -64,7 +64,7 @@ export function ControlDialog({ open, onClose, value, onChange, correspondence, 
             <div className="flex flex-wrap gap-2">{CORRESPONDENCE_DAYS.map((d) => chip(`${d}d`, `${d} ${t.time.perMove(d).split(' ')[1]}`))}</div>
           </div>
         )}
-        {unlimited && <button type="button" onClick={() => pick(null)} className={cx('h-11 justify-self-start rounded-md px-4 text-body font-medium', value === null ? 'bg-emerald-soft font-semibold text-emerald' : 'bg-control hover:bg-hover')}>{t.time.unlimited}</button>}
+        {unlimited && <button type="button" onClick={() => pick(null)} className={cx('h-11 justify-self-start rounded-md px-4 text-body font-medium', value === null ? 'bg-brand font-semibold text-brand-ink' : 'bg-control hover:bg-hover')}>{t.time.unlimited}</button>}
         <div className="border-t border-line pt-4">
           <p className="mb-1 text-body">{t.quick.customControl}</p>
           <Slider label={t.quick.minutes} value={minutes} min={0} max={60} step={minutes < 2 ? 0.5 : 1} onChange={setMinutes} />
@@ -132,7 +132,7 @@ export function QuickPlay() {
     return (
       <div className="grid gap-4" role="status">
         <div className="flex items-baseline justify-between"><p className="text-section">{t.quick.searching}</p><Elapsed since={seeking.since} /></div>
-        <div className="h-px overflow-hidden bg-line"><div className="seek-bar h-full w-1/3 bg-emerald" /></div>
+        <div className="h-px overflow-hidden bg-line"><div className="seek-bar h-full w-1/3 bg-ink" /></div>
         <p className="text-small text-ink-3"><span className="font-mono text-ink-2">{seeking.setup.timeControl}</span> {seeking.setup.rated ? t.quick.rated : t.quick.casual}. {t.quick.searchingHint}</p>
         <Button onClick={online.unseek}>{t.quick.searchStop}</Button>
       </div>

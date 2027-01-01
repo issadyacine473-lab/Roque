@@ -1,13 +1,11 @@
 'use client';
 
 import { Game, parseSan, toUci, type Move, type PieceType } from '@roque/chess-core';
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { cardClass } from '@/components/ui/Card';
-import { BigPiece, Cover, type ToneName } from '@/components/ui/Cover';
+import { BigPiece, Stage } from '@/components/ui/Stage';
 import { Page } from '@/components/ui/Page';
 import { HistoryNav } from '@/features/game/HistoryNav';
 import { PlayBoard } from '@/features/game/PlayBoard';
@@ -27,7 +25,6 @@ export function HistoryGames() {
   return classic ? <Reenact key={classic.id} classic={classic} /> : <List />;
 }
 
-const COVERS: ToneName[] = ['coral', 'sky', 'forest', 'sun', 'rose', 'lime', 'emerald', 'mint'];
 /** The piece that plays the last moment of the game. */
 const hero = (c: Classic) => (/^[KQRBN]/.test(c.moments.at(-1)!.san) ? c.moments.at(-1)!.san[0]!.toLowerCase() : 'p') as PieceType;
 
@@ -36,14 +33,11 @@ function List() {
   const text = useText();
   const stats = useStored(progress);
   return (
-    <Page title={t.training.history} lead={t.training.historyNote}>
-      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 min-[1100px]:grid-cols-3">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c, i) => (
-        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className={cx(cardClass, 'group block h-full overflow-hidden transition-transform duration-100 active:scale-[0.98]')}>
-          <Cover tone={COVERS[i % COVERS.length]} className="h-36"><BigPiece color={c.side} type={hero(c)} className="-bottom-4 right-3 w-40" /><span className={cx('tabular absolute bottom-3 left-4 text-[2.25rem] font-semibold leading-none tracking-[-0.03em]', COVERS[i % COVERS.length] === 'forest' ? 'text-white' : 'text-[#15201b]')}>{c.year}</span></Cover>
-          <span className="flex items-center gap-3 p-4">
-            <span className="min-w-0 flex-1"><span className="block truncate text-section font-semibold">{text(c.title)}</span><span className="block truncate text-body text-ink-2">{c.white}, {c.black}</span></span>
-            {stats?.solved.has(`history:${c.id}`) ? <Done done /> : <ChevronRight size={22} strokeWidth={2} className="shrink-0" />}
-          </span>
+    <Page width="lg" title={t.training.history} lead={t.training.historyNote}>
+      <ul className="grid gap-4 sm:grid-cols-2 min-[1100px]:grid-cols-3">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
+        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className="group block">
+          <Stage className="h-52 rounded-lg"><BigPiece color={c.side} type={hero(c)} className="-bottom-[16%] -right-[6%] h-[112%]" /><span className="figure absolute left-4 top-4 text-[3.25rem]">{c.year}</span><span className="absolute bottom-4 left-4">{stats?.solved.has(`history:${c.id}`) && <Done done />}</span></Stage>
+          <span className="block pt-3"><span className="block truncate text-section font-semibold group-hover:underline">{text(c.title)}</span><span className="block truncate text-body text-ink-2">{c.white}, {c.black}</span></span>
         </Link></li>
       ))}</ul>
     </Page>
@@ -91,7 +85,7 @@ function Reenact({ classic }: { classic: Classic }) {
       }
       panel={<>
         <div><p className="text-body">{classic.white}</p><p className="text-body">{classic.black}</p><p className="mt-1 text-small text-ink-3">{text(classic.place)}, {classic.year}</p></div>
-        <p className="font-serif text-[1.1875rem] leading-[1.45] text-ink-2">{told ? text(told.note) : text(classic.story)}</p>
+        <p className="text-[1.0625rem] leading-[1.55] text-ink-2">{told ? text(told.note) : text(classic.story)}</p>
         {stage === 'guess' && <p className="text-small text-ink-3">{t.training.guessHint}</p>}
         {found.length > 0 && <div className="flex gap-1" role="img" aria-label={t.training.found(found.filter(Boolean).length, classic.moments.length)}>{classic.moments.map((m, i) => <span key={m.ply} className={cx('h-1 flex-1 rounded-full', i < found.length ? (found[i] ? 'bg-emerald' : 'bg-ink-3') : 'bg-line')} />)}</div>}
         {stage === 'end' && <div className="grid justify-items-start gap-3"><p className="text-body">{t.training.found(found.filter(Boolean).length, classic.moments.length)}</p><ButtonLink size="sm" href={`/analysis?classic=${classic.id}`}>{t.training.replay}</ButtonLink></div>}

@@ -2,25 +2,23 @@
 
 import { Icon } from '@roque/ui/icons';
 import { useId, useState } from 'react';
-import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
+import { Bar } from '@/components/ui/Spark';
 import { ChevronRight } from 'lucide-react';
 import { useT } from '@/i18n';
 import type { Medal } from '@/lib/personal';
 
-/** A faceted disc cut by the brand diagonal; one notch per step reached. */
+/** A plate parted by the brand cut. Its edge gains a tone with each step reached; an unearned one is only outlined. */
 export function MedalArt({ medal, size = 64 }: { medal: Medal; size?: number }) {
-  const id = useId();
-  const got = medal.level > 0;
+  const id = useId(), got = medal.level > 0;
+  const [hi, lo, foot, ink] = [['', '', '', ''], ['#85858d', '#5a5a62', '#35353a', '#f7f7f8'], ['#ffffff', '#c4c4cb', '#7d7d85', '#18181a'], ['#6fe6b8', '#1f9a6b', '#064a31', '#04170f']][medal.level]!;
+  const shape = 'M10 4h44l6 6v44l-6 6H10l-6-6V10Z';
   return (
     <span aria-hidden="true" className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg viewBox="0 0 64 64" className="absolute inset-0">
-        <clipPath id={id}><path d="M0 50 64 30V64H0Z" /></clipPath>
-        <path d="M20.1 3h23.8L61 20.1v23.8L43.9 61H20.1L3 43.9V20.1Z" fill={got ? '#d8b866' : 'var(--color-raised)'} />
-        <path d="M20.1 3h23.8L61 20.1v23.8L43.9 61H20.1L3 43.9V20.1Z" fill={got ? '#b28f3c' : 'var(--color-hover)'} clipPath={`url(#${id})`} />
-        {got && [0, 1, 2].map((i) => <circle key={i} cx={24 + i * 8} cy="53" r="2.4" fill={i < medal.level ? '#3a2c08' : '#3a2c0840'} />)}
+        {got ? <><defs><linearGradient id={`${id}g`} x1="8" y1="4" x2="48" y2="52" gradientUnits="userSpaceOnUse"><stop stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient><clipPath id={`${id}a`}><path d="M0 0h64v38L0 54Z" /></clipPath><clipPath id={`${id}b`}><path d="M0 57 64 41v23H0Z" /></clipPath></defs><path d={shape} fill={`url(#${id}g)`} clipPath={`url(#${id}a)`} /><path d={shape} fill={foot} clipPath={`url(#${id}b)`} /></> : <path d={shape} fill="none" stroke="var(--color-line-strong)" strokeWidth="1.5" strokeDasharray="3 3" />}
       </svg>
-      <span className={got ? 'relative -mt-[8%] text-[#3a2c08]' : 'relative text-ink-3'}><Icon name={medal.icon} size={Math.round(size * 0.42)} /></span>
+      <span className={got ? 'relative -mt-[14%]' : 'relative text-ink-3'} style={got ? { color: ink } : undefined}><Icon name={medal.icon} size={Math.round(size * 0.42)} /></span>
     </span>
   );
 }
@@ -35,7 +33,7 @@ function AllMedals({ medals }: { medals: Medal[] }) {
           <span className="grid min-w-0 flex-1 gap-1">
             <span className="flex items-baseline justify-between gap-3"><span className="font-semibold">{t.you.medalNames[m.id]}</span><span className="tabular text-small text-ink-2">{m.next === null ? t.you.medalDone : t.you.medalProgress(m.value, m.next)}</span></span>
             <span className="text-small text-ink-2">{t.you.medalText[m.id]}</span>
-            <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-raised"><span className="block h-full rounded-full bg-[#c9a548]" style={{ width: `${m.next === null ? 100 : Math.min(100, (m.value / m.next) * 100)}%` }} /></span>
+            <Bar value={m.next === null ? 1 : m.value / m.next} tone="emerald" />
           </span>
         </li>
       ))}
@@ -48,20 +46,16 @@ export function MedalStrip({ medals }: { medals: Medal[] }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const earned = medals.filter((m) => m.level > 0).sort((a, b) => b.level - a.level);
-  // The row is completed with the medals closest to being won.
   const ahead = medals.filter((m) => !m.level).sort((a, b) => b.value / b.next! - a.value / a.next!);
-  const shown = [...earned, ...ahead].slice(0, earned.length > 3 ? 6 : 3);
+  const next = ahead[0] ?? [...earned].filter((m) => m.next !== null).sort((a, b) => b.value / b.next! - a.value / a.next!)[0];
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between pl-1">
-        <h2 className="text-[1.3125rem] leading-7">{t.you.medals}</h2>
-        <button type="button" onClick={() => setOpen(true)} className="flex h-9 items-center gap-0.5 rounded-md pl-2.5 pr-1 text-ink-2 transition-colors duration-100 hover:text-ink">{t.hub.all}<ChevronRight size={18} strokeWidth={1.8} /></button>
+      <div className="mb-3 flex items-end justify-between"><h2 className="headline text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{t.me.distinctions}</h2><button type="button" onClick={() => setOpen(true)} className="-mr-1 flex h-8 items-center gap-0.5 rounded-sm pl-2 text-small font-medium text-ink-2 transition-colors duration-100 hover:text-ink">{t.hub.all}<ChevronRight size={16} strokeWidth={2} /></button></div>
+      <div className="border-y border-line py-4">
+        {earned.length > 0 && <ul className="mb-4 grid grid-cols-4 gap-x-2 gap-y-4 min-[480px]:grid-cols-5 min-[1000px]:grid-cols-4">{earned.slice(0, 8).map((m) => <li key={m.id} className="grid min-w-0 justify-items-center gap-1.5 text-center"><MedalArt medal={m} size={60} /><span className="w-full truncate text-small font-medium">{t.you.medalNames[m.id]}</span></li>)}</ul>}
+        {next && <div className="flex items-center gap-3"><MedalArt medal={{ ...next, level: 0 }} size={44} /><span className="grid min-w-0 flex-1 gap-1.5"><span className="flex justify-between gap-3 text-small"><span className="truncate"><span className="text-ink-2">{t.me.distinctionsNext} </span><span className="font-semibold">{t.you.medalNames[next.id]}</span></span><span className="tabular font-mono text-ink-2">{next.value}/{next.next}</span></span><Bar value={next.value / next.next!} tone="emerald" /></span></div>}
       </div>
-      <Card>
-        {earned.length ? <ul className="grid grid-cols-3 gap-x-2 gap-y-5">{shown.map((m) => <li key={m.id} className="grid justify-items-center gap-2 text-center"><MedalArt medal={m} size={72} /><span className="w-full"><span className="block truncate font-medium">{t.you.medalNames[m.id]}</span><span className="tabular block text-small text-ink-2">{m.next === null ? t.you.medalDone : t.you.medalProgress(m.value, m.next)}</span></span></li>)}</ul>
-          : <div className="flex items-center gap-4"><MedalArt medal={medals[0]!} /><div><p className="font-semibold">{t.you.medalsNone}</p><p className="text-small text-ink-2">{t.you.medalsNoneHint}</p></div></div>}
-      </Card>
-      <Dialog open={open} onClose={() => setOpen(false)} title={t.you.medals} width={480}><AllMedals medals={medals} /></Dialog>
+      <Dialog open={open} onClose={() => setOpen(false)} title={t.me.distinctions} width={480}><AllMedals medals={medals} /></Dialog>
     </section>
   );
 }

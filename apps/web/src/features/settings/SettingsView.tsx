@@ -6,9 +6,8 @@ import { THEME_IDS, THEMES } from '@roque/ui/themes';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
-import { Slider, Switch } from '@/components/ui/Field';
+import { Select, Slider, Switch } from '@/components/ui/Field';
 import { Page } from '@/components/ui/Page';
 import { Segmented } from '@/components/ui/Segmented';
 import { toast } from '@/components/ui/Toast';
@@ -26,7 +25,7 @@ const SAMPLE = Position.fromFen('r1bq1rk1/pp2bppp/2n1pn2/3p4/3P1B2/2NBPN2/PP3PPP
 const LANGUAGES = { fr: 'Français', en: 'English' } as const;
 
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="mb-3 px-1 text-[1.3125rem] leading-7">{title}</h2><Card className="grid gap-1">{children}</Card></section>;
+  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{title}</h2><div className="lines border-y border-line">{children}</div></section>;
 }
 const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex min-h-11 items-center justify-between gap-x-6 gap-y-2 py-2 max-sm:flex-col max-sm:items-stretch"><span className="text-body">{label}</span>{children}</div>;
 
@@ -61,17 +60,16 @@ export function SettingsView() {
     <Page title={l.title} width="lg">
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-8 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
         <div className="order-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 min-[1100px]:order-1">
-          <section aria-labelledby="board-title">
-            <h2 id="board-title" className="mb-3 px-1 text-[1.3125rem] leading-7">{l.board}</h2>
-            <Card>
+          <section id="board" aria-labelledby="board-title" className="scroll-mt-20">
+            <h2 id="board-title" className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{l.board}</h2>
             <div role="radiogroup" aria-label={l.theme} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
               {THEME_IDS.map((id) => {
                 const theme = THEMES[id];
                 const tones = theme.split;
                 return (
-                  <label key={id} className="group relative grid content-start gap-2 rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-emerald">
+                  <label key={id} className="group relative grid content-start gap-2 rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink">
                     <input type="radio" name="theme" className="absolute inset-0 z-10 opacity-0" checked={s.theme === id} onChange={() => s.set({ theme: id })} aria-label={t.themes[id]} />
-                    <span className={cx('grid grid-cols-4 overflow-hidden rounded-md outline-2 outline-offset-2 transition-[outline-color] duration-150', s.theme === id ? 'outline-emerald' : 'outline-transparent group-hover:outline-line-strong')}>
+                    <span className={cx('grid grid-cols-4 overflow-hidden rounded-md outline-2 outline-offset-2 transition-[outline-color] duration-150', s.theme === id ? 'outline-ink' : 'outline-transparent group-hover:outline-line-strong')}>
                       {(['n', 'q', 'k', 'r'] as const).flatMap((type, i) => (['b', 'w'] as const).map((color, row) => (
                         <span key={type + color} style={{ gridRow: row + 1, gridColumn: i + 1, background: (i + row) % 2 ? theme.dark : theme.light, ...pieceVars(color, tones[color === 'w' ? 'white' : 'black'], color === 'w' ? theme.white : theme.black) }} className="aspect-square p-[4%]"><PieceGlyph color={color} type={type} look={s.pieces} /></span>
                       )))}
@@ -81,17 +79,17 @@ export function SettingsView() {
                 );
               })}
             </div>
-            <div className="mt-8">
+            <div className="lines mt-8 border-y border-line">
+              <Row label={l.tones}><Select value={s.tones} className="w-full sm:w-56 [&>select]:w-full" aria-label={l.tones} onChange={(e) => s.set({ tones: e.target.value as typeof s.tones })}><option value="board">{l.tonesBoard}</option>{THEME_IDS.map((id) => <option key={id} value={id}>{t.themes[id]}</option>)}</Select></Row>
               <Row label={l.pieces}><Segmented label={l.pieces} value={s.pieces} onChange={(pieces) => s.set({ pieces })} options={PIECE_STYLES.map((value) => ({ value, label: l.pieceStyles[value] }))} /></Row>
               <Row label={l.accent}><Segmented label={l.accent} value={s.accent} onChange={(accent) => s.set({ accent })} options={(['theme', 'emerald', 'gold', 'blue'] as const).map((value) => ({ value, label: l.accents[value] }))} /></Row>
               <Row label={l.animation}><Segmented label={l.animation} value={s.animation} onChange={(animation) => s.set({ animation })} options={(['none', 'fast', 'normal'] as const).map((value) => ({ value, label: l.animations[value] }))} /></Row>
               <Switch label={l.coordinates} checked={s.coordinates} onChange={(coordinates) => s.set({ coordinates })} />
               <Switch label={l.targets} checked={s.targets} onChange={(targets) => s.set({ targets })} />
             </div>
-            </Card>
           </section>
           <Group id="display" title={l.display}>
-            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set({ appearance })} options={(['system', 'light', 'dark'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
+            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set({ appearance })} options={(['dark', 'light', 'mono', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
             <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
             <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
           </Group>
@@ -109,13 +107,13 @@ export function SettingsView() {
             {can.haptics && <Switch label={l.haptics} checked={s.haptics} onChange={(haptics) => s.set({ haptics })} />}
           </Group>
           <Group id="data" title={l.data}>
-            <p className="mb-4 max-w-prose text-small text-ink-3">{l.exportHint}</p>
-            <div className="flex flex-wrap gap-2"><Button onClick={() => void download()}>{l.exportData}</Button><Button variant="danger" onClick={() => setClearing(true)}>{l.clearData}</Button></div>
-            <p className="mt-8 text-small"><Link href="/licences" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{l.licences}</Link></p>
+            <p className="max-w-prose py-4 text-small text-ink-2">{l.exportHint}</p>
+            <div className="flex flex-wrap gap-2 py-4"><Button onClick={() => void download()}>{l.exportData}</Button><Button variant="danger" onClick={() => setClearing(true)}>{l.clearData}</Button></div>
+            <p className="py-4 text-small"><Link href="/licences" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{l.licences}</Link></p>
           </Group>
         </div>
         <div className="order-1 min-[1100px]:sticky min-[1100px]:top-10 min-[1100px]:order-2 min-[1100px]:self-start">
-          <div className="mx-auto w-full max-w-[380px] [--board-radius:16px]"><PlayBoard position={SAMPLE} lastMove={{ from: 2, to: 29 }} /></div>
+          <div className="mx-auto w-full max-w-[380px] [--board-radius:6px]"><PlayBoard position={SAMPLE} lastMove={{ from: 2, to: 29 }} /></div>
         </div>
       </div>
       <Dialog open={clearing} onClose={() => setClearing(false)} title={l.clearTitle} footer={<><Button onClick={() => setClearing(false)}>{t.common.cancel}</Button><Button variant="danger" onClick={() => void erase()}>{t.common.delete}</Button></>}>

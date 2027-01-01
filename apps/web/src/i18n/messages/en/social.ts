@@ -2,7 +2,7 @@ import type { Messages } from '../index';
 
 const s = (n: number) => (n === 1 ? '' : 's');
 export const social: Pick<Messages, 'tabs' | 'hub' | 'licences' | 'playSheet' | 'you'> = {
-  tabs: { home: 'Home', feed: 'Feed', play: 'Play', community: 'Community', you: 'You', training: 'Train', analysis: 'Analysis' },
+  tabs: { home: 'Home', feed: 'Feed', play: 'Play', community: 'Community', you: 'Profile', training: 'Learn', analysis: 'Analysis' },
   hub: {
     today: 'Today', find: 'Find the best move', solved: 'Well played', missed: 'Try again tomorrow', dailyLabel: 'Daily puzzle', dailyGo: 'Solve', nextOpponent: 'Next opponent', rematchOpponent: 'Rematch', legend: 'Legendary game', relive: 'Relive the game', lesson: 'Next lesson', lessonGo: 'Start',
     yourGames: 'Your latest games', opponents: 'Opponents', opponentsMore: 'All', challenge: 'Challenge', all: 'All', explore: 'Explore', dailyTitle: 'Daily puzzle', dailyAfter: 'Keep training', accuracy: (v) => `${v}% accuracy`, toAnalyse: 'To analyse', streakLabel: (n) => `${n} day${s(n)} in a row`, medalsLabel: (n) => `${n} medal${s(n)}`, resume: 'Your game in progress', against: (name) => `Against ${name}`, solo: 'Two players on this device',

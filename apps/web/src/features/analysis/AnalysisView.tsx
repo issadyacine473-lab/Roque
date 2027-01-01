@@ -177,7 +177,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const reviewPanel = game && (running ? (
     <div className="grid gap-2 py-3" role="status">
       <div className="flex items-center justify-between text-small"><span>{t.analysis.running} <span className="tabular ml-1 font-mono text-ink-3">{t.analysis.progress(running.done, running.total)}</span></span><Button size="sm" variant="quiet" onClick={analysis.stop}>{t.analysis.stop}</Button></div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-emerald transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
+      <div className="h-1 overflow-hidden rounded-[2px] bg-hover"><div className="h-full bg-emerald transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
     </div>
   ) : review ? (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 py-3">
@@ -282,7 +282,7 @@ function EngineLine({ position, score, pv, onPick }: { position: Position; score
   const first = (position.fullmoves - 1) * 2 + (position.turn === 'w' ? 0 : 1);
   return (
     <li className="flex h-7 items-center gap-2">
-      <span className={cx('tabular w-12 shrink-0 rounded-sm px-1.5 py-0.5 text-center font-mono text-meta', score.value >= 0 ? 'bg-ink/90 text-base' : 'bg-raised text-ink')}>{formatScore(score)}</span>
+      <span className={cx('tabular w-12 shrink-0 rounded-sm px-1.5 py-0.5 text-center font-mono text-meta', score.value >= 0 ? 'bg-brand text-brand-ink' : 'bg-raised text-ink')}>{formatScore(score)}</span>
       <span className="no-scrollbar flex min-w-0 items-center overflow-x-auto whitespace-nowrap text-small text-ink-2">
         {played.moves.map((m, i) => <button key={i} type="button" tabIndex={i ? -1 : 0} onClick={() => onPick(i)} className="rounded-sm px-1 hover:bg-raised hover:text-ink">{(i === 0 || (first + i) % 2 === 0) && <span className="tabular mr-0.5 font-mono text-[11px] text-ink-3">{Math.floor((first + i) / 2) + 1}{(first + i) % 2 ? '…' : '.'}</span>}{localSan(toSan(i ? played.positions[i - 1]! : position, m), locale)}</button>)}
       </span>
@@ -335,7 +335,7 @@ function Turning({ review, go }: { review: Review; go: (ply: number) => void }) 
   const phase = (v: { accuracy: number | null }) => (v.accuracy === null ? '–' : Math.round(v.accuracy));
   return (
     <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 pt-6 min-[900px]:grid-cols-2 min-[900px]:px-8">
-      <section aria-labelledby="turning"><h2 id="turning" className="mb-3 px-1 text-[1.3125rem] leading-7">{t.analysis.turning}</h2><div className={cx(cardClass, 'p-2')}>
+      <section aria-labelledby="turning"><h2 id="turning" className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{t.analysis.turning}</h2><div className={cx(cardClass, 'p-2')}>
         {moments.length === 0 && <p className="p-3 text-ink-2">{t.analysis.turningNone}</p>}
         <ol>{moments.map((m) => (
           <li key={m.ply}><button type="button" onClick={() => go(m.ply)} className="grid w-full grid-cols-[24px_6rem_1fr] items-start gap-3 rounded-md px-3 py-3 text-left transition-colors duration-100 hover:bg-raised">
@@ -345,7 +345,7 @@ function Turning({ review, go }: { review: Review; go: (ply: number) => void }) 
           </button></li>
         ))}</ol></div>
       </section>
-      <section aria-labelledby="tally"><h2 id="tally" className="mb-3 px-1 text-[1.3125rem] leading-7">{t.analysis.moves}</h2><div className={cx(cardClass, 'px-5 py-3')}>
+      <section aria-labelledby="tally"><h2 id="tally" className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{t.analysis.moves}</h2><div className={cx(cardClass, 'px-5 py-3')}>
         <table className="w-full text-body">
           <thead className="text-small text-ink-3"><tr><th className="py-2 text-left font-normal" /><th className="w-20 py-2 text-right font-normal">{t.common.white}</th><th className="w-20 py-2 text-right font-normal">{t.common.black}</th></tr></thead>
           <tbody className="[&_td]:text-right [&_td]:font-semibold [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">

@@ -6,8 +6,9 @@ import { insights } from '@/lib/insights';
 import { useOnline } from '@/stores/online';
 import { useSettings } from '@/stores/settings';
 
+export interface BatchReview { running: { done: number; total: number } | null; start: () => Promise<void>; stop: () => void }
 /** Reviews every waiting game, one after the other. Survives leaving the page; stops when a live game starts. */
-export const useBatchReview = create<{ running: { done: number; total: number } | null; start: () => Promise<void>; stop: () => void }>((set, get) => {
+export const useBatchReview = create<BatchReview>((set, get) => {
   let stop: (() => void) | null = null;
   let token = 0;
   return {

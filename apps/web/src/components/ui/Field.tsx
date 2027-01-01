@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cx } from '@/lib/cx';
 
-const control = 'w-full rounded-md border border-transparent bg-control text-ink placeholder:text-ink-3 transition-colors duration-100 hover:bg-hover focus:border-line-strong disabled:opacity-50 aria-invalid:border-danger/60';
+const control = 'w-full rounded-md border border-line bg-control text-ink placeholder:text-ink-3 transition-colors duration-100 hover:bg-hover focus:border-ink disabled:opacity-50 aria-invalid:border-danger/60';
 
 export function Field({ label, hint, error, children, className }: { label: string; hint?: ReactNode; error?: string | null; children: (ids: { id: string; describedBy?: string; invalid: boolean }) => ReactNode; className?: string }) {
   const id = useId();
@@ -44,8 +44,8 @@ export function Switch({ checked, onChange, label, description, disabled }: { ch
       </span>
       <span className="relative inline-flex shrink-0">
         <input type="checkbox" role="switch" className="peer absolute inset-0 opacity-0" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
-        <span className={cx('h-7 w-12 rounded-full border transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald', checked ? 'border-emerald bg-emerald' : 'border-transparent bg-line-strong')} />
-        <span className={cx('pointer-events-none absolute top-1 size-5 rounded-full transition-[left,background-color] duration-150', checked ? 'left-6 bg-emerald-ink' : 'left-1 bg-surface')} />
+        <span className={cx('h-7 w-12 rounded-full border transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink', checked ? 'border-ink bg-ink' : 'border-line-strong bg-hover')} />
+        <span className={cx('pointer-events-none absolute top-1 size-5 rounded-full transition-[left,background-color] duration-150', checked ? 'left-6 bg-base' : 'left-1 bg-white')} />
       </span>
     </label>
   );

@@ -2,9 +2,9 @@
 
 Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-**Nouvelle refonte en cours (Claude Code), démarrée le 1er janvier 2027 au soir** : direction monochrome et compétitive, voir AGENTS.md. L'utilisateur a écarté la version colorée à cartes arrondies. Ne repars pas de celle-ci.
+**Refonte en cours (Claude Code)** : direction monochrome et compétitive, voir AGENTS.md. La version colorée à cartes arrondies est écartée, ne repars pas de celle-ci.
 
-En cours : tout `apps/web/src` (jetons, navigation, accueil, jeu, adversaires, apprentissage, DNA, profil), `packages/ui`. Ne touche pas à ces fichiers tant que cette section est là.
+En cours : finitions visuelles dans `apps/web/src` et `packages/ui`. Ne touche pas à ces dossiers tant que cette section est là.
 
 ## Lancer
 
@@ -22,13 +22,20 @@ Utilise `dev:web` : `pnpm dev`, `pnpm build` et `pnpm test:e2e` visent aussi un 
 - Règles complètes, Chess960 compris (`chess-core`), vérifiées par perft.
 - Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker) et à deux sur le même appareil.
 - Analyse : import PGN, revue de partie, notes, variantes, éditeur de position.
-- ROQUE DNA (`/profile/dna`), page de méthode, réglages, neuf collections d'échiquier, français et anglais.
+- ROQUE DNA (`/profile/dna`), page de méthode, réglages, quatorze collections d'échiquier, français et anglais.
 
 ## Refonte UI/UX (Claude Code)
 
-Fait : émeraude vif, couvertures illustrées, portraits en couleur, accueil en carrousels, `/play` en tuiles, choix des adversaires, profil « Toi », entraînement, « Revivre l'histoire », écran de partie plein écran sur téléphone, bannière de fin de partie, ouvertures et répertoire, page publique `/` avec le problème du jour jouable, `/licences`, pages 404 et d'erreur, manifeste.
+Fait : thèmes sombre, clair et monochrome ; navigation ; accueil ; `/play` ; adversaires ; écran de confrontation ; partie ; écran de résultat ; `/compete` ; apprentissage ; ROQUE DNA (verrouillé et complet) ; profil avec bannières et distinctions ; page publique ; 404 et erreurs ; quatorze collections, couleurs des pièces et des cases indépendantes.
 
-Reste à soigner : panneaux d'analyse sur téléphone, éditeur de position, ROQUE DNA avec un vrai profil.
+Repères dans le code :
+
+- `components/ui/Stage.tsx` : fond noir coupé par la diagonale, et `BigPiece`, la pièce en grand. `Emblem`, `Spark`, `Banner` à côté.
+- `globals.css` : `figure` (grands chiffres), `headline` (titres), `lines` (filets entre lignes), `page` (colonne).
+- `lib/standing.ts` : classement local, estimé contre les adversaires mesurés. Parties à la pendule et position normale seulement ; paliers après cinq parties. Toujours présenté comme une estimation.
+- `lib/challenges.ts` : défis de la semaine, objectifs du jour, premiers pas, calculés sur l'historique réel.
+
+Portraits des adversaires : provisoires. L'utilisateur les fait réaliser par ChatGPT, format et emplacement dans `apps/web/public/opponents/README.md`.
 
 La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c709aa9` et menée en parallèle. Elle touche les mêmes fichiers : ne la fusionne pas sans l'accord de l'utilisateur.
 
@@ -46,8 +53,7 @@ Suite prévue : le côté social (fil, communauté, clubs, messages), qui demand
 
 ## Vérifié
 
-- `pnpm test` : 128 tests sur 128. Typage sans erreur. Build de production d'`apps/web` réussi.
-- À l'œil : principaux écrans en 390×844 et 1440×900, en clair ; accueil, `/play` et fin de partie en sombre ; quelques écrans en 360×800, 768×1024 et 1920×1080 ; accueil et `/play` en anglais.
-- Au clic : accueil, défi d'un adversaire, partie, reprise ; page publique, solution du problème, `/play` ; coup joué puis abandon.
-- Contrastes des couleurs de texte calculés : 4,5:1 ou plus dans les deux thèmes.
+- `pnpm test` : 137 tests sur 137. Typage sans erreur. Build de production d'`apps/web` réussi.
+- À l'œil, après la refonte : principaux écrans en 390×844 et 1440×900, joueur neuf et joueur avec 26 parties analysées, en sombre et en clair.
+- Au clic : défi, confrontation, partie, abandon, résultat, revanche, historique, sur téléphone et ordinateur, sans erreur de console.
 - Jamais vérifié : 430×932 et 1024×768, éditeur, DNA avec un profil complet, lecteur d'écran, audit d'accessibilité, mesures de performance.

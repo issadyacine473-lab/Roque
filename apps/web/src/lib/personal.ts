@@ -2,6 +2,7 @@ import { PERSONA_ORDER } from '@roque/chess-engine';
 import type { IconName } from '@roque/ui/icons';
 import { accuracyOf, insights } from './insights';
 import { database, type Attempt, type GameRecord } from './storage';
+import { standing, type Standing } from './standing';
 import { progress, type Progress } from './training';
 
 export type MedalId = 'streak' | 'puzzles' | 'rush' | 'opponents' | 'wins' | 'lessons' | 'endgames' | 'history' | 'analyst' | 'accuracy' | 'brilliant';
@@ -21,13 +22,20 @@ export interface Personal {
   time: Map<number, number>;
   averageAccuracy: number | null;
   analysed: number;
+  standing: Standing;
+  /** Your accuracy in each reviewed game, by game id. */
+  accuracy: Map<string, number>;
+  /** Everything challenges and goals are measured on. */
+  history: { games: GameRecord[]; attempts: Attempt[]; reviewed: Set<string> };
+  /** First game or exercise on this device. */
+  since: number | null;
 }
 const dayStart = (at: number) => new Date(at).setHours(0, 0, 0, 0);
 
 /** Everything the personal pages show, computed from what is stored on this device. */
 export async function personal(): Promise<Personal> {
   const db = await database();
-  const [stats, games, { analysed }] = await Promise.all([progress(), db.getAllFromIndex('games', 'playedAt'), insights()]);
+  const [stats, games, { analysed }, reviews] = await Promise.all([progress(), db.getAllFromIndex('games', 'playedAt'), insights(), db.getAllKeys('analyses')]);
   games.reverse();
   const own = games.filter((g) => g.you !== null && g.result !== '*');
   const won = own.filter((g) => (g.result === '1-0') === (g.you === 'w') && g.result !== '1/2-1/2');
@@ -44,7 +52,11 @@ export async function personal(): Promise<Personal> {
   const add = (at: number, seconds: number | undefined) => { if (seconds) { const day = dayStart(at); time.set(day, (time.get(day) ?? 0) + seconds); } };
   for (const g of games) add(g.playedAt, g.seconds);
   for (const a of stats.attempts) add(a.at, Math.min(a.seconds, 600));
+  const first = Math.min(games.at(-1)?.playedAt ?? Infinity, ...stats.attempts.slice(0, 1).map((a) => a.at));
   return {
+    standing: standing(games), since: Number.isFinite(first) ? first : null,
+    accuracy: new Map(analysed.flatMap((i) => { const v = accuracyOf(i); return v === null ? [] : [[i.record.id, v] as const]; })),
+    history: { games, attempts: stats.attempts, reviewed: new Set(reviews.map(String)) },
     progress: stats, games, time, analysed: analysed.length, averageAccuracy: accuracies.length ? accuracies.reduce((a, b) => a + b, 0) / accuracies.length : null,
     medals: MEDALS.map(({ id, icon, steps }) => { const level = steps.filter((s) => values[id] >= s).length; return { id, icon, value: values[id], level, next: steps[level] ?? null }; }),
   };

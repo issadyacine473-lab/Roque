@@ -20,8 +20,8 @@ export function HeroPuzzle() {
   const solver = useSolver(puzzle, (solved) => { void recordDaily(puzzle!, solved, Math.round((Date.now() - since.current) / 1000)); });
   return (
     <Card tight className="mx-auto w-full max-w-[520px]">
-      <p className="flex items-center gap-1.5 px-2 pb-3 pt-1 font-semibold text-emerald"><Icon name="puzzle" size={21} />{t.hub.dailyLabel}</p>
-      <div className="[--board-radius:16px]"><SolverBoard solver={solver} /></div>
+      <p className="flex items-center gap-1.5 px-2 pb-3 pt-1 font-semibold text-ink"><Icon name="puzzle" size={21} />{t.hub.dailyLabel}</p>
+      <div className="[--board-radius:4px]"><SolverBoard solver={solver} /></div>
       <div className="flex min-h-14 items-center gap-2 pl-2 pt-3" aria-live="polite">{failed ? <p role="alert" className="text-danger">{t.training.loadFailed}</p> : <SolverStatus solver={solver}><ButtonLink href="/training/tactics" variant="soft">{t.hub.dailyAfter}</ButtonLink></SolverStatus>}</div>
     </Card>
   );

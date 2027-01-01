@@ -1,7 +1,7 @@
 'use client';
 
 import { RowLink, Section } from '@/components/ui/Page';
-import { GameRows } from '@/features/home/GameRows';
+import { GameRows } from '@/features/home/games';
 import { useLocale, useT } from '@/i18n';
 import { database, recentGames } from '@/lib/storage';
 import { ago } from '@/lib/time';
