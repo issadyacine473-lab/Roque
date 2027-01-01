@@ -1,0 +1,54 @@
+{
+  "scale": "Stockfish 19 UCI_Elo, 25k nodes per move",
+  "rounds": 20,
+  "opponents": {
+    "arthur": {
+      "elo": 970,
+      "margin": 130,
+      "games": 100,
+      "points": 8
+    },
+    "noa": {
+      "elo": 1200,
+      "margin": 90,
+      "games": 140,
+      "points": 28
+    },
+    "viktor": {
+      "elo": 1680,
+      "margin": 70,
+      "games": 180,
+      "points": 91
+    },
+    "elena": {
+      "elo": 1850,
+      "margin": 70,
+      "games": 220,
+      "points": 120
+    },
+    "elias": {
+      "elo": 2190,
+      "margin": 80,
+      "games": 200,
+      "points": 133.5
+    },
+    "akira": {
+      "elo": 2580,
+      "margin": 90,
+      "games": 180,
+      "points": 144.5
+    },
+    "sofia": {
+      "elo": 2900,
+      "margin": 140,
+      "games": 144,
+      "points": 133
+    },
+    "architect": {
+      "elo": 6040,
+      "margin": 340490,
+      "games": 8,
+      "points": 8
+    }
+  }
+}

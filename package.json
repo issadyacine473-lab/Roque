@@ -1,0 +1,35 @@
+{
+  "name": "roque",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @roque/web --filter @roque/realtime dev",
+    "dev:web": "pnpm --filter @roque/web dev",
+    "dev:realtime": "pnpm --filter @roque/realtime dev",
+    "build": "pnpm --filter @roque/realtime build && pnpm --filter @roque/web build",
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @roque/web typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "brand": "node packages/ui/brand/build.mjs",
+    "assets": "node scripts/copy-engine.mjs",
+    "build:e2e": "NEXT_PUBLIC_REALTIME_URL=ws://localhost:8790 pnpm --filter @roque/web build",
+    "check": "pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
+    "chess.js": "^1.4.0",
+    "chessops": "^0.15.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@roque/chess-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./node": "./src/node.ts", "./calibration": "./src/calibration.json" },
+  "dependencies": { "@roque/chess-core": "workspace:*" },
+  "devDependencies": { "stockfish": "^19.0.2" }
+}
