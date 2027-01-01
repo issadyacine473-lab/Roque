@@ -28,7 +28,7 @@ export function Menu({ trigger, items, align = 'end', side = 'bottom', label }: 
           ref={list}
           role="menu"
           aria-label={label}
-          className={cx('pop absolute z-50 min-w-48 rounded-lg bg-surface p-1.5 shadow-pop', align === 'end' ? 'right-0' : 'left-0', side === 'bottom' ? 'top-[calc(100%+6px)]' : 'bottom-[calc(100%+6px)]')}
+          className={cx('pop absolute z-50 min-w-48 rounded-lg bg-raised p-1.5 shadow-pop', align === 'end' ? 'right-0' : 'left-0', side === 'bottom' ? 'top-[calc(100%+6px)]' : 'bottom-[calc(100%+6px)]')}
           onKeyDown={(e) => {
             const buttons = [...list.current!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
             const index = buttons.indexOf(document.activeElement as HTMLButtonElement);

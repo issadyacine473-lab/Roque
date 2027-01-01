@@ -41,11 +41,11 @@ export function ProfileView() {
   const medal = (id: string) => own?.medals.find((m) => m.id === id)?.value ?? 0;
   return (
     <div className="page min-[900px]:pt-6">
-      <Banner id={banner} className="-mx-4 h-60 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:h-72 min-[900px]:rounded-xl">
+      <Banner id={banner} className="mt-2 h-60 rounded-xl min-[900px]:mt-0 min-[900px]:h-72">
         <div className="flex h-full flex-col justify-between p-4 min-[700px]:p-7">
           <div className="flex justify-end gap-2"><Button variant="secondary" icon={<Pencil size={16} />} onClick={() => setEditing(true)}>{t.you.edit}</Button><ButtonLink href="/settings" variant="secondary" aria-label={t.you.settings} className="px-3"><Settings size={19} /></ButtonLink></div>
           <div className="flex items-end gap-4 min-[900px]:gap-6">
-            <PlayerAvatar name={shown} avatar={avatar} size={96} className="ring-1 ring-line-strong rounded-lg" />
+            <PlayerAvatar name={shown} avatar={avatar} size={96} className="rounded-[16px] shadow-[0_18px_30px_-12px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.2)]" />
             <div className="min-w-0 pb-1"><h1 className="headline line-clamp-2 break-words text-[2rem] min-[900px]:text-[3.5rem]">{shown}</h1><p className="mt-1 text-small text-ink-2">{own?.since ? t.me.since(new Date(own.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' })) : t.me.fresh}</p></div>
             {tier && <span className="ml-auto hidden items-center gap-3 min-[700px]:flex"><Emblem tier={tier.id} size={72} /></span>}
           </div>
@@ -73,22 +73,22 @@ function Body({ own }: { own: Personal }) {
   ];
   return (
     <div className="grid gap-12">
-      {figures.length > 0 && <ul className="flex flex-wrap border-b border-line">{figures.map((f) => <li key={f.label} className="min-w-[33.33%] flex-1 min-[700px]:min-w-0"><Link href={f.href} className="grid gap-1.5 px-1 py-5 transition-colors duration-100 hover:bg-raised min-[900px]:px-4"><span className="figure text-[2rem] min-[900px]:text-[2.5rem]">{f.value}</span><span className="text-small text-ink-2">{f.label}</span></Link></li>)}</ul>}
+      {figures.length > 0 && <ul className="sheet mt-4 flex flex-wrap">{figures.map((f) => <li key={f.label} className="min-w-[33.33%] flex-1 min-[700px]:min-w-0"><Link href={f.href} className="grid gap-1.5 py-4 transition-colors duration-100 hover:bg-raised"><span className="figure text-[2rem] min-[900px]:text-[2.5rem]">{f.value}</span><span className="text-small text-ink-2">{f.label}</span></Link></li>)}</ul>}
       <div className={figures.length ? 'grid gap-12 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-14' : 'grid gap-12 pt-10 min-[1000px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1000px]:gap-x-14'}>
         <div className="grid content-start gap-12">
           {ladders.some((l) => l.points.length >= 3) && <Evolution own={own} />}
           {played.games > 0 ? <Summary own={own} /> : <Goals own={own} />}
           <section>
             <Heading href={own.games.length > 6 ? '/profile/games' : undefined} more={t.hub.all}>{t.me.history}</Heading>
-            {own.games.length ? <GameRows boards games={own.games.slice(0, 6)} changes={own.standing.changes} accuracy={own.accuracy} /> : <div className="border-y border-line"><Empty title={t.you.none} action={<ButtonLink href="/play" variant="primary">{t.nav.play}</ButtonLink>}>{t.you.noneHint}</Empty></div>}
+            {own.games.length ? <GameRows boards games={own.games.slice(0, 6)} changes={own.standing.changes} accuracy={own.accuracy} /> : <div className="sheet !px-5"><Empty title={t.you.none} action={<ButtonLink href="/play" variant="primary">{t.nav.play}</ButtonLink>}>{t.you.noneHint}</Empty></div>}
           </section>
           {own.time.size > 0 && <PlayTime time={own.time} />}
         </div>
         <div className="grid content-start gap-12">
           <section>
             <Heading href="/profile/dna" more={t.you.dnaOpen}>{t.me.dna}</Heading>
-            {dna ? <><Radar dna={dna} />{dna.profile && <p className="headline mt-3 text-center text-[1.375rem]">{t.dna.profiles[dna.profile]}</p>}</>
-              : <Link href="/profile/dna" className="grid gap-3 border-y border-line py-4 hover:bg-raised"><span className="flex items-center justify-between font-semibold">{t.dnaLock.progress(reviewed?.analysed.length ?? 0, DNA_MINIMUM)}<ChevronRight size={18} className="text-ink-3" /></span><Bar value={(reviewed?.analysed.length ?? 0) / DNA_MINIMUM} tone="emerald" /></Link>}
+            {dna ? <div className="sheet !p-4"><Radar dna={dna} />{dna.profile && <p className="headline mt-3 text-center text-[1.375rem]">{t.dna.profiles[dna.profile]}</p>}</div>
+              : <Link href="/profile/dna" className="sheet grid gap-3 !p-5"><span className="flex items-center justify-between font-semibold">{t.dnaLock.progress(reviewed?.analysed.length ?? 0, DNA_MINIMUM)}<ChevronRight size={18} className="text-ink-3" /></span><Bar value={(reviewed?.analysed.length ?? 0) / DNA_MINIMUM} tone="emerald" /></Link>}
           </section>
           <MedalStrip medals={own.medals} />
           <Openings own={own} />
@@ -107,7 +107,7 @@ function Evolution({ own }: { own: Personal }) {
     <section>
       <Heading href="/compete" more={t.nav.compete}>{t.compete.rating}</Heading>
       {ids.length > 1 && <div className="mb-5"><Segmented size="sm" label={t.compete.ladders} value={picked} onChange={pick} options={ids.map((value) => ({ value, label: t.time[value] }))} /></div>}
-      <TrendChart label={t.compete.evolution} format={(v) => String(Math.round(v))} smooth={1} points={settled(ladder).map((p) => ({ at: p.at, value: p.value, label: new Date(p.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) }))} footer={t.compete.estimated} />
+      <TrendChart framed label={t.compete.evolution} format={(v) => String(Math.round(v))} smooth={1} points={settled(ladder).map((p) => ({ at: p.at, value: p.value, label: new Date(p.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) }))} footer={t.compete.estimated} />
     </section>
   );
 }
@@ -121,9 +121,11 @@ function Summary({ own }: { own: Personal }) {
   return (
     <section>
       <Heading>{t.me.summary}</Heading>
-      <div role="img" aria-label={parts.map(([label, n]) => `${label} ${n}`).join(', ')} className="flex h-3 gap-0.5">{parts.map(([label, n, tone]) => n > 0 && <span key={label} className={`${tone} first:rounded-l-sm last:rounded-r-sm`} style={{ flexGrow: n }} />)}</div>
-      <dl className="mt-3 flex justify-between">{parts.map(([label, n, tone]) => <div key={label} className="grid gap-1"><dd className="figure order-first text-[1.75rem]">{n}</dd><dt className="flex items-center gap-1.5 text-small text-ink-2"><span aria-hidden="true" className={`size-2 rounded-[1px] ${tone}`} />{label}</dt></div>)}</dl>
-      <dl className="lines mt-5 border-y border-line">{facts.map(([label, value]) => <div key={label} className="flex min-h-12 items-center justify-between gap-4"><dt className="text-ink-2">{label}</dt><dd className="figure text-[1.25rem]">{value}</dd></div>)}</dl>
+      <div className="sheet !px-2 !py-5">
+      <div role="img" aria-label={parts.map(([label, n]) => `${label} ${n}`).join(', ')} className="mx-3 flex h-3 gap-1 !px-0">{parts.map(([label, n, tone]) => n > 0 && <span key={label} className={`${tone} rounded-full`} style={{ flexGrow: n }} />)}</div>
+      <dl className="mt-4 flex justify-between px-3">{parts.map(([label, n, tone]) => <div key={label} className="grid gap-1"><dd className="figure order-first text-[1.75rem]">{n}</dd><dt className="flex items-center gap-1.5 text-small text-ink-2"><span aria-hidden="true" className={`size-2 rounded-full ${tone}`} />{label}</dt></div>)}</dl>
+      <dl className="mt-4 grid px-3 min-[700px]:grid-cols-2 min-[700px]:gap-x-10">{facts.map(([label, value]) => <div key={label} className="flex min-h-12 items-center justify-between gap-4"><dt className="text-ink-2">{label}</dt><dd className="figure text-[1.25rem]">{value}</dd></div>)}</dl>
+      </div>
     </section>
   );
 }
@@ -149,7 +151,7 @@ function Openings({ own }: { own: Personal }) {
   return (
     <section>
       <Heading href="/openings" more={t.hub.all}>{t.me.favourites}</Heading>
-      <ul className="lines border-y border-line">{rows.map(([name, r]) => <li key={name}><Link href={`/openings?line=${encodeURIComponent(r.line)}&side=${r.side}`} className="flex min-h-14 items-center gap-3 py-2 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><Icon name="openings" size={20} className="shrink-0 text-ink-2" /><span className="grid min-w-0 flex-1"><span className="truncate font-medium">{openingName(name, locale)}</span><span className="text-small text-ink-2">{t.me.favouriteRow(r.games, Math.round((r.points / r.games) * 100))}</span></span><ChevronRight size={17} className="text-ink-3" /></Link></li>)}</ul>
+      <ul className="sheet lines">{rows.map(([name, r]) => <li key={name}><Link href={`/openings?line=${encodeURIComponent(r.line)}&side=${r.side}`} className="flex min-h-14 items-center gap-3 py-2 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><Icon name="openings" size={20} className="shrink-0 text-ink-2" /><span className="grid min-w-0 flex-1"><span className="truncate font-medium">{openingName(name, locale)}</span><span className="text-small text-ink-2">{t.me.favouriteRow(r.games, Math.round((r.points / r.games) * 100))}</span></span><ChevronRight size={17} className="text-ink-3" /></Link></li>)}</ul>
     </section>
   );
 }

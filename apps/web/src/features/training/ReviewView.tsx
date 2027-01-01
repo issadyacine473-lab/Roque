@@ -42,7 +42,7 @@ export function ReviewView() {
   if (!queue) return <Page title={t.training.review}><div className="h-64" /></Page>;
   if (!card) return (
     <Page title={t.training.review} lead={t.training.reviewNote} width="sm">
-      <div className={`${cardClass} p-3`}><Empty title={results.length ? t.training.allDone : t.training.nothingDue} action={<div className="flex gap-2"><ButtonLink href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink><ButtonLink href="/profile/dna">{t.dna.analyse}</ButtonLink></div>}>{stats?.nextDue ? `${t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))}.` : t.training.allDoneHint}</Empty></div>
+      <div className={`${cardClass} !p-4`}><Empty title={results.length ? t.training.allDone : t.training.nothingDue} action={<div className="flex gap-2"><ButtonLink href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink><ButtonLink href="/profile/dna">{t.dna.analyse}</ButtonLink></div>}>{stats?.nextDue ? `${t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))}.` : t.training.allDoneHint}</Empty></div>
       <div className="mt-6"><Marks results={results} /></div>
     </Page>
   );

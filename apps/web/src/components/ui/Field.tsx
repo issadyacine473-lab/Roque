@@ -4,7 +4,7 @@ import { ChevronDown } from 'lucide-react';
 import { useId, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cx } from '@/lib/cx';
 
-const control = 'w-full rounded-md border border-line bg-control text-ink placeholder:text-ink-3 transition-colors duration-100 hover:bg-hover focus:border-ink disabled:opacity-50 aria-invalid:border-danger/60';
+const control = 'w-full rounded-md border border-transparent bg-control shadow-[inset_0_1px_2px_rgb(0_0_0/0.22)] text-ink placeholder:text-ink-3 transition-colors duration-100 hover:bg-hover focus:border-ink disabled:opacity-50 aria-invalid:border-danger/60';
 
 export function Field({ label, hint, error, children, className }: { label: string; hint?: ReactNode; error?: string | null; children: (ids: { id: string; describedBy?: string; invalid: boolean }) => ReactNode; className?: string }) {
   const id = useId();

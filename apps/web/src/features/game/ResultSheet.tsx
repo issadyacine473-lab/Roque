@@ -114,12 +114,12 @@ function Facts({ id }: { id: string }) {
           <span className="max-w-[17ch] text-right text-small text-ink-2">{tier ? tier.next && t.compete.toNext(tier.next.from - ladder.value, t.compete.tier[tier.next.id]) : t.compete.placement(PLACEMENT - ladder.games)}</span>
         </div>
       )}
-      <dl className="grid grid-cols-3 border-y border-line py-3.5">
+      <dl className="sheet grid grid-cols-3 !py-4">
         {([[a.moves, Math.ceil(game.moves.length / 2)], [a.time, formatClock((game.seconds ?? 0) * 1000, false)], [a.accuracy, accuracy === null ? (reviewing ? '…' : '–') : `${Math.round(accuracy)} %`]] as const).map(([label, value]) => <div key={label} className="grid gap-1"><dt className="text-small text-ink-2">{label}</dt><dd className="figure text-[1.5rem]">{value}</dd></div>)}
       </dl>
       {reviewing && !review && <div className="grid gap-2" role="status"><span className="text-small text-ink-2">{a.analysing}</span><Bar value={progress} /></div>}
       {keys.length > 0 && (
-        <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="lines border-y border-line">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&ply=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
+        <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="sheet lines">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&ply=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
       )}
       <p className="text-small text-ink-2">{a.saved}</p>
     </>

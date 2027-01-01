@@ -14,5 +14,5 @@ export function Spark({ values, className, tone = 'ink' }: { values: readonly nu
 }
 /** Share of something done, as one thin bar. */
 export function Bar({ value, tone = 'ink', className }: { value: number; tone?: 'ink' | 'emerald' | 'apricot'; className?: string }) {
-  return <span aria-hidden="true" className={cx('block h-1 overflow-hidden rounded-[2px] bg-hover', className)}><span className={cx('grow-x block h-full', tone === 'ink' ? 'bg-ink' : tone === 'emerald' ? 'bg-emerald' : 'bg-apricot')} style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }} /></span>;
+  return <span aria-hidden="true" className={cx('block h-1.5 overflow-hidden rounded-full bg-hover shadow-[inset_0_1px_2px_rgb(0_0_0/0.3)]', className)}><span className={cx('grow-x block h-full rounded-full', tone === 'ink' ? 'bg-ink' : tone === 'emerald' ? 'bg-emerald' : 'bg-apricot')} style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }} /></span>;
 }

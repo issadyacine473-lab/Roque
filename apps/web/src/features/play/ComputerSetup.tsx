@@ -78,13 +78,12 @@ export function ComputerSetup() {
     <div className="page pt-5 min-[900px]:pt-10">
       <header className="mb-6 grid gap-2"><h1 className="headline text-[2rem] min-[900px]:text-display">{r.title}</h1><p className="text-ink-2">{r.lead}</p></header>
       <div className="grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1160px]:grid-cols-[300px_minmax(0,1fr)_320px] min-[1160px]:gap-10">
-        <div role="radiogroup" aria-label={t.computer.choose} className="max-[899px]:order-2 min-[900px]:lines min-[900px]:self-start min-[900px]:border-y min-[900px]:border-line max-[899px]:grid max-[899px]:grid-cols-4 max-[899px]:gap-2">
+        <div role="radiogroup" aria-label={t.computer.choose} className="max-[899px]:order-2 min-[900px]:self-start min-[900px]:rounded-[22px] min-[900px]:bg-(image:--sheet) min-[900px]:p-1.5 min-[900px]:shadow-(--sheet-shadow) max-[899px]:grid max-[899px]:grid-cols-4 max-[899px]:gap-2">
           {PERSONA_ORDER.map((key) => {
             const on = key === id;
             return (
-              <label key={key} className={cx('relative flex items-center gap-3 transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-ink max-[899px]:flex-col max-[899px]:gap-1 max-[899px]:rounded-md max-[899px]:border max-[899px]:p-1.5 min-[900px]:px-3 min-[900px]:py-2', on ? 'bg-raised max-[899px]:border-ink' : 'hover:bg-raised max-[899px]:border-line')}>
+              <label key={key} data-on={on} className={cx('relative flex items-center gap-3 transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-ink max-[899px]:flex-col max-[899px]:gap-1 rounded-lg max-[899px]:p-1.5 min-[900px]:px-3 min-[900px]:py-2', on ? 'tile min-[900px]:!shadow-(--tile-shadow)' : 'hover:bg-raised max-[899px]:bg-deep')}>
                 <input type="radio" name="persona" className="absolute inset-0 z-10 opacity-0" checked={on} onChange={() => set({ opponent: key })} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}`} />
-                {on && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-ink max-[899px]:hidden" />}
                 <span className="relative max-[899px]:w-full"><Portrait id={key} size="100%" className="min-[900px]:!size-12" />{beaten.has(key) && <span title={r.beaten} className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-sm bg-emerald text-emerald-ink"><Check size={13} strokeWidth={3.4} /></span>}</span>
                 <span className="grid min-w-0 flex-1 max-[899px]:justify-items-center"><span className="max-w-full truncate font-semibold max-[899px]:text-small">{PERSONAS[key].name.replace('The ', '')}</span><span className="text-small text-ink-2 max-[899px]:hidden">{key === next ? r.next : beaten.has(key) ? r.beaten : t.personas[key].style}</span></span>
                 <span className="figure text-[1.25rem] max-[899px]:text-[0.9375rem] max-[899px]:text-ink-2">{strength(t, key).replace('≈ ', '')}</span>
@@ -93,7 +92,7 @@ export function ComputerSetup() {
           })}
         </div>
         <div className="grid content-start gap-6 max-[899px]:contents">
-          <Stage className="-mx-4 max-[899px]:order-1 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:rounded-xl">
+          <Stage className="rounded-xl max-[899px]:order-1">
             <Portrait key={id} id={id} size="100%" bare className="cut-in absolute bottom-0 right-[-6%] !h-[94%] !w-auto min-[900px]:right-[-15%]" />
             <div className="relative grid h-[340px] content-between p-4 min-[700px]:p-7 min-[900px]:h-[440px]">
               <div className="grid gap-1.5"><p className="text-small text-ink-2">{r.step(step, PERSONA_ORDER.length)}</p><h2 className="headline max-w-[7ch] text-[2.75rem] min-[900px]:text-[3.5rem]">{persona.name}</h2><p className="max-w-[18ch] font-medium">{t.personas[id].style}</p></div>
@@ -102,10 +101,10 @@ export function ComputerSetup() {
           </Stage>
           <div className="grid gap-6 max-[899px]:order-4">
             <p className="max-w-prose text-[1.0625rem] leading-6">{t.personas[id].text}</p>
-            <div className="grid gap-6 border-t border-line pt-5 min-[500px]:grid-cols-2">
+            <div className="sheet grid gap-6 !p-5 min-[500px]:grid-cols-2">
               {([[r.strengths, r.good[id]!, Plus, 'text-emerald'], [r.weaknesses, r.bad[id]!, Minus, 'text-ink-3']] as const).map(([title, list, Sign, tone]) => <div key={title}><h3 className="mb-2 text-small text-ink-2">{title}</h3><ul className="grid gap-1.5">{list.map((x) => <li key={x} className="flex gap-2.5 leading-5"><Sign size={16} strokeWidth={2.6} className={cx('mt-0.5 shrink-0', tone)} />{x}</li>)}</ul></div>)}
             </div>
-            <dl className="lines border-y border-line">
+            <dl className="sheet lines">
               <div className="grid gap-0.5 py-3"><dt className="text-small text-ink-2">{r.openings}</dt><dd className="font-medium">{t.personas[id].openings}</dd></div>
               <div className="grid gap-0.5 py-3"><dt className="text-small text-ink-2">{r.history}</dt><dd className="font-medium">{past?.games ? <>{t.front.headToHead(past.wins, past.draws, past.losses)}{past.last && <span className="block text-small font-normal text-ink-2">{r.lastOne} {ago(t, locale, past.last.at)}{past.quickest ? `. ${r.quickest(past.quickest)}` : ''}</span>}</> : r.none}</dd></div>
             </dl>

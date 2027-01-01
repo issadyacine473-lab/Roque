@@ -25,7 +25,7 @@ const SAMPLE = Position.fromFen('r1bq1rk1/pp2bppp/2n1pn2/3p4/3P1B2/2NBPN2/PP3PPP
 const LANGUAGES = { fr: 'Français', en: 'English' } as const;
 
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{title}</h2><div className="lines border-y border-line">{children}</div></section>;
+  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{title}</h2><div className="sheet lines">{children}</div></section>;
 }
 const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex min-h-11 items-center justify-between gap-x-6 gap-y-2 py-2 max-sm:flex-col max-sm:items-stretch"><span className="text-body">{label}</span>{children}</div>;
 
@@ -79,7 +79,7 @@ export function SettingsView() {
                 );
               })}
             </div>
-            <div className="lines mt-8 border-y border-line">
+            <div className="sheet mt-8 !px-2 !py-2">
               <Row label={l.tones}><Select value={s.tones} className="w-full sm:w-56 [&>select]:w-full" aria-label={l.tones} onChange={(e) => s.set({ tones: e.target.value as typeof s.tones })}><option value="board">{l.tonesBoard}</option>{THEME_IDS.map((id) => <option key={id} value={id}>{t.themes[id]}</option>)}</Select></Row>
               <Row label={l.pieces}><Segmented label={l.pieces} value={s.pieces} onChange={(pieces) => s.set({ pieces })} options={PIECE_STYLES.map((value) => ({ value, label: l.pieceStyles[value] }))} /></Row>
               <Row label={l.accent}><Segmented label={l.accent} value={s.accent} onChange={(accent) => s.set({ accent })} options={(['theme', 'emerald', 'gold', 'blue'] as const).map((value) => ({ value, label: l.accents[value] }))} /></Row>

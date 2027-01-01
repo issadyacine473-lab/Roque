@@ -49,7 +49,7 @@ function Now({ stats, next }: { stats: Progress; next: Stop | undefined }) {
   useEffect(() => { if (!today) dailyPuzzle().then((p) => setFen(p.fen), () => undefined); }, [today]);
   const now = !today ? { title: t.training.daily, note: l.dailyNote, href: '/training/daily', go: t.hub.dailyGo, fen } : stats.due ? { title: l.mistakes, note: t.training.due(stats.due), href: '/training/review', go: l.go, fen: null } : next ? { title: next.title, note: t.front.lesson, href: next.href, go: stats.solved.size ? l.continue : l.go, fen: next.fen || null } : { title: l.tactics, note: l.tacticsNote, href: '/training/tactics', go: l.go, fen: null };
   return (
-    <Stage as="section" className="-mx-4 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:rounded-xl">
+    <Stage as="section" className="rounded-xl">
       <div className={cx('grid items-center gap-6 p-4 py-6 min-[700px]:p-7 min-[900px]:p-10', Boolean(now.fen) && 'grid-cols-[minmax(0,1fr)_minmax(0,42%)] min-[700px]:grid-cols-[minmax(0,1fr)_280px]')}>
         <div className="grid justify-items-start gap-2"><p className="text-small font-medium text-ink-2">{l.now}</p><h2 className="headline text-[2rem] min-[700px]:text-[3.25rem]">{now.title}</h2><p className="text-ink-2">{now.note}</p><ButtonLink href={now.href} variant="primary" size="xl" className="mt-4">{now.go}</ButtonLink></div>
         {now.fen && <MiniBoard fen={now.fen} look={look} orientation="w" className="rounded-sm" />}
@@ -59,7 +59,7 @@ function Now({ stats, next }: { stats: Progress; next: Stop | undefined }) {
 }
 
 function Mode({ href, icon, title, note, value, tone }: { href: string; icon: IconName; title: string; note: string; value?: string | number | null; tone?: 'apricot' }) {
-  return <li className="border-b border-line"><Link href={href} className="flex min-h-[76px] items-center gap-4 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><Icon name={icon} size={26} className={cx('shrink-0', tone && 'text-apricot-text')} /><span className="grid min-w-0 flex-1"><span className="text-section font-semibold leading-6">{title}</span><span className="text-small text-ink-2">{note}</span></span>{value !== undefined && value !== null && <span className="figure text-[1.375rem]">{value}</span>}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link></li>;
+  return <li><Link href={href} className="flex min-h-[76px] items-center gap-4 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className={cx('tile grid size-12 shrink-0 place-items-center rounded-full', tone && 'text-apricot-text')}><Icon name={icon} size={23} /></span><span className="grid min-w-0 flex-1"><span className="text-section font-semibold leading-6">{title}</span><span className="text-small text-ink-2">{note}</span></span>{value !== undefined && value !== null && <span className="figure text-[1.375rem]">{value}</span>}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link></li>;
 }
 
 function Path({ id, steps }: { id: Level; steps: Stop[] }) {
@@ -68,7 +68,7 @@ function Path({ id, steps }: { id: Level; steps: Stop[] }) {
   const [all, setAll] = useState(false);
   const from = all ? 0 : Math.max(0, Math.min((current < 0 ? steps.length : current) - 1, steps.length - 5));
   return (
-    <div>
+    <div className="sheet !p-5">
       <div className="flex items-end justify-between gap-3"><h3 className="headline text-[1.375rem]">{l.levels[id]}</h3><span className="tabular font-mono text-small text-ink-2">{l.done(done, steps.length)}</span></div>
       <p className="mb-3 mt-1 text-small text-ink-2">{l.levelText[id]}</p>
       <Bar value={done / steps.length} tone="emerald" />
@@ -106,25 +106,25 @@ function Body({ stats }: { stats: Progress }) {
   return (
     <div className="grid gap-12 min-[900px]:gap-16">
       <Now stats={stats} next={next} />
-      <ul className="-mt-4 grid border-t border-line min-[800px]:grid-cols-2 min-[800px]:gap-x-12">
+      <ul className="sheet -mt-4 grid min-[800px]:grid-cols-2 min-[800px]:gap-x-4">
         <Mode href="/training/tactics" icon="puzzle" title={l.tactics} note={rated ? `${l.level}${isProvisional(stats.rating) ? `, ${t.compete.provisional.toLowerCase()}` : ''}` : l.tacticsNote} value={rated ? Math.round(stats.rating.rating) : null} />
         <Mode href="/training/review" icon="coach" title={l.mistakes} note={stats.due ? t.training.due(stats.due) : stats.nextDue ? t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) : t.training.nothingDue} value={stats.due || null} />
-        <li className="border-b border-line py-3 min-[900px]:px-2">
-          <div className="flex items-center gap-4"><Icon name="blitz" size={26} className="shrink-0 text-apricot-text" /><span className="grid flex-1"><span className="text-section font-semibold leading-6">{l.rush}</span><span className="text-small text-ink-2">{l.rushNote}</span></span>{best > 0 && <span className="figure text-[1.375rem]">{best}</span>}</div>
-          <div className="mt-3 grid grid-cols-3 gap-2">{([['3', 'three'], ['5', 'five'], ['survival', 'survival']] as const).map(([mode, label]) => <Link key={mode} href={`/training/rush?mode=${mode}`} className="grid h-11 place-items-center rounded-md border border-line text-small font-semibold transition-colors duration-100 hover:border-ink hover:bg-raised">{l.rushModes[label]}</Link>)}</div>
+        <li className="px-3 py-3">
+          <div className="flex items-center gap-4"><span className="tile grid size-12 shrink-0 place-items-center rounded-full text-apricot-text"><Icon name="blitz" size={23} /></span><span className="grid flex-1"><span className="text-section font-semibold leading-6">{l.rush}</span><span className="text-small text-ink-2">{l.rushNote}</span></span>{best > 0 && <span className="figure text-[1.375rem]">{best}</span>}</div>
+          <div className="mt-3 grid grid-cols-3 gap-2">{([['3', 'three'], ['5', 'five'], ['survival', 'survival']] as const).map(([mode, label]) => <Link key={mode} href={`/training/rush?mode=${mode}`} className="tile grid h-11 place-items-center rounded-full text-small font-semibold">{l.rushModes[label]}</Link>)}</div>
         </li>
         <Mode href="/openings" icon="openings" title={l.repertoire} note={l.repertoireNote} />
         <Mode href="/training/endgames" icon="training" title={l.endgames} note={l.endgamesNote} value={`${count('endgame')}/${ENDGAMES.length}`} />
         <Mode href="/training/history" icon="classical" title={l.famous} note={l.famousNote} value={`${count('history')}/${CLASSICS.length}`} />
       </ul>
-      <section><Heading>{l.paths}</Heading><div className="grid gap-10 border-t border-line pt-5 min-[900px]:grid-cols-3 min-[900px]:gap-x-12">{(['beginner', 'intermediate', 'advanced'] as const).map((id) => <Path key={id} id={id} steps={levels[id]} />)}</div></section>
+      <section><Heading>{l.paths}</Heading><div className="grid gap-4 min-[900px]:grid-cols-3">{(['beginner', 'intermediate', 'advanced'] as const).map((id) => <Path key={id} id={id} steps={levels[id]} />)}</div></section>
       <div className="grid gap-12 min-[900px]:grid-cols-2 min-[900px]:gap-x-14">
         <section>
           <Heading>{l.themes}</Heading>
-          <ul className="flex flex-wrap gap-2">{THEMES.map((theme) => <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="grid h-11 place-items-center rounded-md border border-line px-3.5 text-small font-medium transition-colors duration-100 hover:border-ink hover:bg-raised">{t.puzzleThemes[theme]}</Link></li>)}</ul>
+          <ul className="flex flex-wrap gap-2">{THEMES.map((theme) => <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="tile grid h-11 place-items-center rounded-full px-4 text-small font-medium">{t.puzzleThemes[theme]}</Link></li>)}</ul>
         </section>
         <div className="grid content-start gap-12">
-          {skills.length > 0 && <section><Heading>{l.skills}</Heading><ul className="lines border-y border-line">{skills.map(([theme, r]) => { const rate = r.solved / r.tried; return <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className="font-medium">{t.puzzleThemes[theme]}</span><span className="tabular text-small text-ink-2">{l.success(Math.round(rate * 100))}</span><Bar value={rate} tone={rate >= 0.7 ? 'emerald' : 'ink'} className="col-span-2" /></Link></li>; })}</ul></section>}
+          {skills.length > 0 && <section><Heading>{l.skills}</Heading><ul className="sheet lines">{skills.map(([theme, r]) => { const rate = r.solved / r.tried; return <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className="font-medium">{t.puzzleThemes[theme]}</span><span className="tabular text-small text-ink-2">{l.success(Math.round(rate * 100))}</span><Bar value={rate} tone={rate >= 0.7 ? 'emerald' : 'ink'} className="col-span-2" /></Link></li>; })}</ul></section>}
           {reviewed && reviewed.analysed.length > 0 && <CoachList insights={reviewed.analysed} />}
         </div>
       </div>

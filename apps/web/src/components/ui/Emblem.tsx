@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { TIERS, type TierId } from '@/lib/standing';
 
 /** Lit face, turned face, foot, mark: each tier is a material. */
-const MATERIAL: Record<TierId, [string, string, string, string]> = {
+export const MATERIAL: Record<TierId, [string, string, string, string]> = {
   slate: ['#6c6c74', '#4a4a50', '#2c2c30', '#d2d2d8'], basalt: ['#4a4a50', '#2f2f33', '#1a1a1d', '#a1a1a8'], graphite: ['#85858d', '#5a5a62', '#35353a', '#f7f7f8'],
   steel: ['#b9bec4', '#868d93', '#4f555b', '#17191b'], titanium: ['#d3cfca', '#9d9892', '#5f5a55', '#1b1917'], silver: ['#ffffff', '#c4c4cb', '#7d7d85', '#1b1b1e'],
   ivory: ['#fffdf4', '#e6dfc9', '#a79f86', '#2b2719'], emerald: ['#6fe6b8', '#1f9a6b', '#064a31', '#04170f'], obsidian: ['#34343a', '#0e0e10', '#000000', '#3dce98'],

@@ -18,7 +18,7 @@ export function WeeklyChallenges({ own, more }: { own: Personal; more?: boolean 
   return (
     <section>
       <Heading href={more ? '/compete' : undefined} more={t.hub.all} note={t.challenges.ends(Math.ceil((ends - Date.now()) / 86_400_000))}>{t.challenges.title}</Heading>
-      <ul className="lines border-y border-line">
+      <ul className="sheet lines">
         {list.map((c) => (
           <li key={c.id}>
             <Link href={c.href} className="grid grid-cols-[40px_1fr_auto] items-center gap-x-3 gap-y-2 py-3.5 transition-colors duration-100 hover:bg-raised min-[900px]:px-2">
@@ -45,7 +45,7 @@ export function Goals({ own }: { own: Personal }) {
     return (
       <section>
         <Heading note={t.goals.firstCount(steps.length - open.length, steps.length)}>{t.goals.first}</Heading>
-        <ul className="lines border-y border-line">
+        <ul className="sheet lines">
           {steps.map((s) => (
             <li key={s.id}><Link href={s.href} className="flex items-center gap-3 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><Mark done={s.done} /><span className="grid min-w-0 flex-1"><span className={cx('font-semibold', s.done && 'text-ink-3')}>{t.goals.step[s.id]}</span>{!s.done && <span className="text-small text-ink-2">{t.goals.stepText[s.id]}</span>}</span>{!s.done && <ChevronRight size={17} className="shrink-0 text-ink-3" />}</Link></li>
           ))}
@@ -57,7 +57,7 @@ export function Goals({ own }: { own: Personal }) {
   return (
     <section>
       <Heading note={count === goals.length ? t.goals.all : t.goals.firstCount(count, goals.length)}>{t.goals.title}</Heading>
-      <ul className="lines border-y border-line">
+      <ul className="sheet lines">
         {goals.map((g) => <li key={g.id}><Link href={g.href} className="flex min-h-13 items-center gap-3 py-2.5 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><Mark done={g.done} /><span className={cx('flex-1 font-semibold', g.done && 'text-ink-3')}>{t.goals.name[g.id]}</span>{g.goal > 1 && !g.done && <span className="tabular font-mono text-small text-ink-2">{g.value}/{g.goal}</span>}{!g.done && <ChevronRight size={17} className="shrink-0 text-ink-3" />}</Link></li>)}
       </ul>
     </section>

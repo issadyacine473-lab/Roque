@@ -4,7 +4,7 @@ Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique
 
 **Refonte en cours (Claude Code)** : direction monochrome et compétitive, voir AGENTS.md. La version colorée à cartes arrondies est écartée, ne repars pas de celle-ci.
 
-En cours : finitions visuelles dans `apps/web/src` et `packages/ui`. Ne touche pas à ces dossiers tant que cette section est là.
+En cours : simplification de tous les écrans. Accueil et Jouer sont refaits et attendent l'avis de l'utilisateur ; Compétition, Apprendre, Profil, Adversaires et les écrans de partie sont encore trop chargés. Finitions dans `apps/web/src` et `packages/ui`. Ne touche pas à ces dossiers tant que cette section est là.
 
 ## Lancer
 
@@ -43,7 +43,7 @@ Suite prévue : le côté social (fil, communauté, clubs, messages), qui demand
 
 ## Pas encore là
 
-- `apps/realtime`, `packages/database` et `supabase/` sont vides : pas de jeu en ligne, de comptes ni de fonctions sociales. Prévu : fil, commentaires, réactions, abonnements, clubs, messages, notifications, classements, tournois, blocage et signalement.
+- `apps/realtime` contient un serveur de parties (invités signés, appariement, invitations, pendules, reconnexion, sauvegarde sur disque). Il compile mais n'a ni tests ni écrans : ne définis pas encore `NEXT_PUBLIC_REALTIME_URL`. `packages/database` et `supabase/` sont vides : pas de comptes ni de fonctions sociales. Prévu : fil, commentaires, réactions, abonnements, clubs, messages, notifications, classements, tournois, blocage et signalement.
 - Service worker (le manifeste existe, `/sw.js` non), CI, tests de bout en bout, configuration de déploiement.
 
 ## Problèmes connus
@@ -54,6 +54,7 @@ Suite prévue : le côté social (fil, communauté, clubs, messages), qui demand
 ## Vérifié
 
 - `pnpm test` : 137 tests sur 137. Typage sans erreur. Build de production d'`apps/web` réussi.
+- Ces deux vérifications datent d'avant la simplification, seuls `/home` et `/play` ont été revus depuis.
 - À l'œil, après la refonte : principaux écrans en 390×844 et 1440×900, joueur neuf et joueur avec 26 parties analysées, en sombre et en clair.
 - Au clic : défi, confrontation, partie, abandon, résultat, revanche, historique, sur téléphone et ordinateur, sans erreur de console.
 - Jamais vérifié : 430×932 et 1024×768, éditeur, DNA avec un profil complet, lecteur d'écran, audit d'accessibilité, mesures de performance.

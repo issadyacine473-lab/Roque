@@ -5,10 +5,10 @@
 @theme {
   --color-*: initial;
   --color-base: #09090b;
-  --color-deep: #101012;
-  --color-surface: #171719;
-  --color-raised: #202023;
-  --color-hover: #2a2a2d;
+  --color-deep: #141416;
+  --color-surface: #1c1c1f;
+  --color-raised: #26262a;
+  --color-hover: #313136;
   --color-line: #2a2a2d;
   --color-line-strong: #4a4a50;
   --color-ink: #f7f7f8;
@@ -32,9 +32,9 @@
   --color-danger: #f08a84;
   --color-warn: #f2b98b;
   --color-bar: #09090b;
-  --color-control: #171719;
-  --color-track: #171719;
-  --color-thumb: #2f2f33;
+  --color-control: #232327;
+  --color-track: #1a1a1d;
+  --color-thumb: #3a3a40;
   --color-tip: #f7f7f8;
   --color-tip-ink: #09090b;
   --color-eval-w: #f7f7f8;
@@ -71,10 +71,10 @@
   --text-display: 2.75rem;
   --text-display--line-height: 2.75rem;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
   /* Tailwind copies shadow values into the class, so the theme switch goes through a second variable. */
@@ -84,12 +84,12 @@
 /* Daylight. Same roles, other values: components never ask which theme is on. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-base: #fafafa;
+  --color-base: #f0f0f2;
   --color-deep: #ffffff;
   --color-surface: #ffffff;
-  --color-raised: #f1f1f2;
-  --color-hover: #e7e7e9;
-  --color-line: #e2e2e5;
+  --color-raised: #ebebee;
+  --color-hover: #dfdfe3;
+  --color-line: #d8d8dd;
   --color-line-strong: #b4b4bb;
   --color-ink: #09090b;
   --color-ink-2: #5d5d64;
@@ -106,15 +106,21 @@
   --color-apricot-text: #8f4f1b;
   --color-danger: #b3302b;
   --color-warn: #8f4f1b;
-  --color-bar: #fafafa;
-  --color-control: #f1f1f2;
-  --color-track: #ececee;
+  --color-bar: #f0f0f2;
+  --color-control: #e4e4e8;
+  --color-track: #e2e2e6;
   --color-thumb: #ffffff;
   --color-tip: #09090b;
   --color-tip-ink: #fafafa;
   --color-eval-w: #ffffff;
   --color-eval-b: #2f2f33;
-  --pop-shadow: 0 16px 48px rgb(9 9 11 / 0.14), 0 0 0 1px var(--color-line);
+  --pop-shadow: 0 24px 64px rgb(9 9 11 / 0.18), 0 2px 6px rgb(9 9 11 / 0.08);
+  --sheet: #ffffff;
+  --sheet-shadow: 0 1px 2px rgb(9 9 11 / 0.05);
+  --tile: #e4e4e8;
+  --tile-hover: #d8d8dd;
+  --ambient: transparent;
+  --glass: rgb(240 240 242 / 0.78);
 }
 
 /* Black and white alone: states are told by weight, fill and words. */
@@ -152,12 +158,22 @@
 
 :root {
   color-scheme: dark;
-  --pop-shadow: 0 16px 48px rgb(0 0 0 / 0.6), 0 0 0 1px var(--color-line);
+  --pop-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 28px 72px rgb(0 0 0 / 0.72), 0 4px 12px rgb(0 0 0 / 0.5);
+  /* Depth: every surface is lit from above, catches the light on its top edge and casts a shadow. */
+  --sheet: #161618;
+  --sheet-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --tile: rgb(255 255 255 / 0.09);
+  --tile-hover: rgb(255 255 255 / 0.15);
+  --tile-shadow: none;
+  --brand-face: none;
+  --brand-shadow: none;
+  --ambient: transparent;
+  --glass: rgb(22 22 25 / 0.82);
   --sidebar: 224px;
   --tabbar: 0px;
 }
 :root[data-sidebar='collapsed'] { --sidebar: 68px; }
-@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(60px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(80px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
 
 @layer base {
   html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
@@ -249,7 +265,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
   .game-grid-left .game-side { order: -1; }
   .game-board { display: grid; gap: 8px; }
   .game-square { max-width: none; }
-  .game-side { padding: 14px 16px; border: 1px solid var(--color-line); border-radius: var(--radius-xl); background: var(--color-deep); min-height: 0; height: calc(var(--board) + 112px); display: flex; flex-direction: column; }
+  .game-side { padding: 16px 18px; border-radius: 24px; background: var(--sheet); box-shadow: var(--sheet-shadow); min-height: 0; height: calc(var(--board) + 112px); display: flex; flex-direction: column; }
 }
 @media (min-width: 1440px) { .game-grid { --panel: 384px; gap: 36px; } }
 
@@ -257,12 +273,39 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
 
 /* On a stage the roles are those of the dark theme, whatever the page wears. */
-.stage { color-scheme: dark; background: var(--color-stage); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-apricot-text: #f2b98b; }
+.stage { color-scheme: dark; background: radial-gradient(70% 95% at 78% 22%, #3d3d45, transparent 72%), #0f0f11; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-apricot-text: #f2b98b; }
 :root:not([data-theme='mono']) .stage { --color-emerald: #3dce98; --color-emerald-soft: #10281f; --color-emerald-ink: #06160f; --color-danger: #f08a84; }
 .on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
 
+/* A group of rows on one lit surface. Rows are told apart by space; the one under the finger lights up. */
+.sheet { border-radius: 22px; background: var(--sheet); box-shadow: var(--sheet-shadow); padding: 6px; }
+.sheet.lines > * + * { border-top: 0; }
+.sheet > li > a, .sheet > a { border-radius: 16px; padding-inline: 12px; }
+.sheet > :is(div, label, p) { padding-inline: 12px; }
+/* Edge to edge on a phone: its light starts behind the header. By day it is a black card. */
+.hero { --hero-top: 12px; border-radius: 28px; }
+.hero-fade { background: linear-gradient(0deg, #0f0f11 34%, rgb(15 15 17 / 0.7) 46%, transparent 62%); }
+@media (max-width: 899px) {
+  :root:not([data-theme='light']) .hero { --hero-top: 68px; margin-top: -56px; border-radius: 0; background: radial-gradient(90% 56% at 62% 30%, #46464e, transparent 76%), var(--color-base); }
+  :root:not([data-theme='light']) .hero-fade { background: linear-gradient(0deg, var(--color-base) 34%, color-mix(in srgb, var(--color-base) 70%, transparent) 46%, transparent 62%); }
+  :root[data-theme='light'] .hero { margin: 4px 12px 0; }
+}
+@media (min-width: 900px) { .hero-fade { background: linear-gradient(90deg, rgb(15 15 17 / 0.7) 20%, transparent 62%); } }
+/* Something to press. */
+.tile { background: var(--tile); box-shadow: var(--tile-shadow); transition: transform 120ms var(--ease-out), filter 120ms; }
+.tile:is(a, button):hover, a:hover > .tile, button:hover > .tile { background: var(--tile-hover); }
+.tile[data-on='true'] { background: var(--color-brand); color: var(--color-brand-ink); }
+.face { background-image: var(--brand-face); box-shadow: var(--brand-shadow); }
+.face:hover { filter: brightness(0.94); }
+.glass { background: var(--glass); backdrop-filter: blur(22px) saturate(1.5); }
+
 /* Hairlines between rows, none after the last. */
 .lines > * + *, .lines > ul > * + * { border-top: 1px solid var(--color-line); }
+
+/* Light falls on the top of every page. */
+main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), transparent 72%) no-repeat; }
+/* On phones it starts behind the header, which only blurs what slides under it. */
+@media (max-width: 899px) { main:not(:has(.game-full)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--color-base) 80%, transparent), transparent); } }
 
 /* Page column: one on phones, the full useful width on a desk. In a layer, so that utilities can set its top. */
 @layer components {

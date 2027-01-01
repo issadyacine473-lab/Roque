@@ -43,12 +43,11 @@ function Body({ own }: { own: Personal }) {
     <div className="grid gap-12 min-[900px]:gap-16">
       <div>
         <Standing id={picked} ladder={ladder} own={own} />
-        <div role="tablist" aria-label={t.compete.ladders} className="grid grid-cols-2 border-b border-line min-[700px]:grid-cols-4">
+        <div role="tablist" aria-label={t.compete.ladders} className="mt-4 grid grid-cols-2 gap-2 min-[700px]:grid-cols-4 min-[900px]:gap-3">
           {LADDERS.map((id) => {
             const row = own.standing.ladders[id], on = id === picked;
             return (
-              <button key={id} role="tab" type="button" aria-selected={on} onClick={() => pick(id)} className={cx('relative grid gap-1 px-3 py-4 text-left transition-colors duration-100 hover:bg-raised min-[900px]:px-4', !on && 'text-ink-2')}>
-                {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 bg-ink" />}
+              <button key={id} role="tab" type="button" aria-selected={on} data-on={on} onClick={() => pick(id)} className={cx('tile grid gap-1 rounded-lg px-4 py-4 text-left', !on && 'text-ink-2')}>
                 <span className="flex items-center gap-2 text-small font-medium"><Icon name={id} size={17} />{t.time[id]}</span>
                 {row ? <span className="flex items-end justify-between gap-3"><span className="figure text-[1.75rem]">{row.value}</span><Spark values={settled(row).slice(-12).map((p) => p.value)} className="mb-1 h-5 w-14" /></span> : <span className="text-small text-ink-3">{t.compete.noGames}</span>}
               </button>
@@ -73,7 +72,7 @@ function Standing({ id, ladder, own }: { id: LadderId; ladder: Ladder | null; ow
   const tier = placed(ladder) ? tierOf(ladder.value) : null;
   const last = ladder?.points.at(-1);
   return (
-    <Stage as="section" className="-mx-4 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:rounded-t-xl">
+    <Stage as="section" className="rounded-xl">
       <div className="grid gap-8 p-4 py-7 min-[700px]:p-7 min-[900px]:grid-cols-[auto_minmax(0,1fr)] min-[900px]:items-center min-[900px]:gap-14 min-[900px]:p-10">
         <div className="flex items-center gap-5 min-[900px]:gap-8">
           {tier ? <Emblem tier={tier.id} size={112} className="shrink-0 min-[900px]:size-36" /> : <Placement count={ladder?.games ?? 0} />}
@@ -106,8 +105,8 @@ function Tiers({ value }: { value: number | null }) {
   return (
     <section>
       <Heading>{t.compete.tiers}</Heading>
-      <ol className="grid grid-cols-3 gap-y-7 border-t border-line pt-6 min-[900px]:grid-cols-9">
-        {TIERS.map((tier) => <li key={tier.id} aria-current={tier.id === here ? 'true' : undefined} className="grid justify-items-center gap-2 text-center"><Emblem tier={tier.id} size={64} /><span className="grid"><span className="font-semibold">{t.compete.tier[tier.id]}</span><span className={cx('tabular text-small', tier.id === here ? 'font-semibold text-emerald' : 'text-ink-2')}>{tier.id === here ? t.compete.you : tier.from ? t.compete.from(tier.from) : t.compete.below(TIERS[1].from)}</span></span></li>)}
+      <ol className="sheet grid grid-cols-3 gap-y-7 !py-7 min-[900px]:grid-cols-9">
+        {TIERS.map((tier) => <li key={tier.id} aria-current={tier.id === here ? 'true' : undefined} className="grid justify-items-center gap-2 text-center"><Emblem tier={tier.id} size={64} className="drop-shadow-[0_10px_10px_rgb(0_0_0/0.4)]" /><span className="grid"><span className="font-semibold">{t.compete.tier[tier.id]}</span><span className={cx('tabular text-small', tier.id === here ? 'font-semibold text-emerald' : 'text-ink-2')}>{tier.id === here ? t.compete.you : tier.from ? t.compete.from(tier.from) : t.compete.below(TIERS[1].from)}</span></span></li>)}
       </ol>
     </section>
   );
@@ -122,7 +121,7 @@ function Records({ own }: { own: Personal }) {
   return (
     <section>
       <Heading>{t.compete.records}</Heading>
-      <dl className="lines border-y border-line">
+      <dl className="sheet lines">
         {rows.length ? rows.map(([label, value, id]) => <div key={label} className="flex min-h-14 items-center justify-between gap-4 py-2"><dt className="text-ink-2">{label}</dt><dd className="figure text-right text-[1.375rem]">{id ? <Link href={`/analysis/game?id=${id}`} className="flex items-center gap-1 hover:underline">{value}<ChevronRight size={17} className="text-ink-3" /></Link> : value}</dd></div>) : <div className="py-5"><dt className="font-semibold">{t.you.none}</dt><dd className="text-small text-ink-2">{t.you.noneHint}</dd></div>}
       </dl>
     </section>
@@ -136,7 +135,7 @@ function Rivals({ own }: { own: Personal }) {
   return (
     <section>
       <Heading href="/play/computer" more={t.hub.all}>{t.compete.rivals}</Heading>
-      <ul className="lines border-y border-line min-[1100px]:grid min-[1100px]:grid-cols-2 min-[1100px]:gap-x-14">
+      <ul className="sheet min-[1100px]:grid min-[1100px]:grid-cols-2 min-[1100px]:gap-x-4">
         {PERSONA_ORDER.map((id) => {
           const r = rivalry(own.games, id);
           return (

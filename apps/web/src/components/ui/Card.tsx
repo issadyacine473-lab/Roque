@@ -4,10 +4,10 @@ import type { ReactNode } from 'react';
 import { cx } from '@/lib/cx';
 
 /** A surface, for groups that need one. Most sections are told apart by space and type alone. */
-export const cardClass = 'on-card rounded-lg border border-line bg-deep';
+export const cardClass = 'on-card sheet';
 
 export function Card({ children, className, tight, as: Tag = 'div' }: { children: ReactNode; className?: string; /** Less padding, for boards and media. */ tight?: boolean; as?: 'div' | 'section' | 'article' | 'li' }) {
-  return <Tag className={cx(cardClass, tight ? 'p-3' : 'p-4 min-[900px]:p-5', className)}>{children}</Tag>;
+  return <Tag className={cx(cardClass, tight ? '!p-3' : '!p-4 min-[900px]:!p-5', className)}>{children}</Tag>;
 }
 
 /** Title of a section, with an optional way to see the rest. */

@@ -39,7 +39,7 @@ export function GameRows({ games, changes, accuracy, boards, action }: { games: 
   const t = useT();
   const locale = useLocale();
   return (
-    <ul className="lines border-t border-line">
+    <ul className="sheet lines">
       {games.map((game) => {
         const opponent = opponentOf(game), name = opponent?.name ?? `${game.white.name}, ${game.black.name}`, precision = accuracy?.get(game.id);
         const details = [game.timeControl, game.reason && game.reason !== 'aborted' ? t.end[game.reason] : null, ago(t, locale, game.playedAt)].filter(Boolean);
