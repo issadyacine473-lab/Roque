@@ -76,7 +76,7 @@ export function RushView() {
             </>
           )}
           {phase === 'over' && lost > 0 && (
-            <div><h2 className="mb-1 text-body font-medium">{t.training.missed}</h2><ul>{results.filter((r) => !r.ok).map(({ puzzle: p }) => <li key={p.id} className="flex items-center justify-between border-t border-line py-2 text-body"><span>{p.themes.filter((x) => t.themes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 2).map((x) => t.themes[x]).join(', ') || p.id}<span className="tabular ml-2 font-mono text-small text-ink-3">{p.rating}</span></span><ButtonLink size="sm" variant="quiet" href="/training/review">{t.training.review}</ButtonLink></li>)}</ul></div>
+            <div><h2 className="mb-1 text-body font-medium">{t.training.missed}</h2><ul>{results.filter((r) => !r.ok).map(({ puzzle: p }) => <li key={p.id} className="flex items-center justify-between border-t border-line py-2 text-body"><span>{p.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 2).map((x) => t.puzzleThemes[x]).join(', ') || p.id}<span className="tabular ml-2 font-mono text-small text-ink-3">{p.rating}</span></span><ButtonLink size="sm" variant="quiet" href="/training/review">{t.training.review}</ButtonLink></li>)}</ul></div>
           )}
         </>
       }

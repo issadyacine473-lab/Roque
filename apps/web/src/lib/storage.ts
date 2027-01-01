@@ -23,6 +23,8 @@ export interface GameRecord {
   result: Result | '*';
   reason: EndReason | 'aborted' | null;
   title?: string;
+  /** Time spent playing, measured move by move. Absent on imported games. */
+  seconds?: number;
 }
 
 /** Spaced-repetition card. `kind` decides what `ref` points at. */

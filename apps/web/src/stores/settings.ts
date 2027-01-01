@@ -8,6 +8,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { VARS_KEY } from '@/lib/prepaint';
 
 export interface Settings {
+  appearance: 'system' | 'light' | 'dark';
+  /** Shown on your own screens, and to others until an account takes over. */
+  name: string;
+  avatar: string;
   theme: ThemeId;
   pieces: PieceStyle;
   coordinates: boolean;
@@ -38,6 +42,7 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
+  appearance: 'system', name: '', avatar: 'n.b.ink',
   theme: 'original', pieces: 'roque', coordinates: true, targets: true, animation: 'normal', accent: 'theme', sound: true, volume: 0.6, haptics: true,
   premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, panel: 'right', chat: true, reactions: true,
   sidebar: 'expanded', control: '3+2', rated: false, color: 'random', opponent: 'elena', engineOn: true, engineDepth: 20, engineLines: 3, reviewDepth: 16, level: 'standard',
@@ -73,8 +78,11 @@ export function applySettings(s: Settings): void {
   for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);
   root.dataset.sidebar = innerWidth < COMPACT_WIDTH ? 'collapsed' : s.sidebar;
   root.dataset.motion = s.reduceMotion ? 'off' : 'on';
+  const light = s.appearance === 'light' || (s.appearance === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
+  root.dataset.theme = light ? 'light' : 'dark';
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#eceeec' : '#09090b');
   try {
-    localStorage.setItem(VARS_KEY, JSON.stringify({ vars, sidebar: s.sidebar, motion: root.dataset.motion }));
+    localStorage.setItem(VARS_KEY, JSON.stringify({ vars, sidebar: s.sidebar, motion: root.dataset.motion, appearance: s.appearance }));
   } catch { /* private browsing: nothing to restore next time */ }
 }
 

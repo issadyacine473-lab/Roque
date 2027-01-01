@@ -9,7 +9,7 @@ export const core: Pick<Messages, 'common' | 'nav' | 'palette' | 'board' | 'time
     ago: { now: 'just now', minutes: (n) => `${n} min ago`, hours: (n) => `${n} h ago`, days: (n) => (n === 1 ? 'yesterday' : `${n} days ago`) },
   },
   nav: {
-    main: 'Main navigation', home: 'Home', play: 'Play', training: 'Training', analysis: 'Analysis', openings: 'Openings', tournaments: 'Tournaments', community: 'Community', rankings: 'Rankings', notifications: 'Notifications', settings: 'Settings', profile: 'Profile', signIn: 'Sign in', guest: 'Guest', collapse: 'Collapse menu', expand: 'Expand menu', local: 'On this device',
+    main: 'Main navigation', home: 'Home', play: 'Play', training: 'Training', analysis: 'Analysis', openings: 'Openings', tournaments: 'Tournaments', community: 'Community', rankings: 'Rankings', feed: 'Feed', messages: 'Messages', notifications: 'Notifications', settings: 'Settings', profile: 'You', signIn: 'Sign in', guest: 'Guest', collapse: 'Collapse menu', expand: 'Expand menu', local: 'On this device',
   },
   palette: {
     placeholder: 'Search for a page or an action', empty: 'No results', pages: 'Pages', actions: 'Actions', hint: 'Search',

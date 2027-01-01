@@ -1,7 +1,7 @@
 import type { Messages } from '../index';
 
 const s = (n: number) => (n === 1 ? '' : 's');
-export const training: Pick<Messages, 'training' | 'themes' | 'explorer'> = {
+export const training: Pick<Messages, 'training' | 'puzzleThemes' | 'explorer'> = {
   training: {
     title: 'Training', lead: 'Short exercises, chosen from your own games.',
     daily: 'Daily puzzle', dailyNote: 'The same for everyone, one attempt a day.', dailyDone: 'Solved today', dailyMissed: 'Missed today',
@@ -16,7 +16,7 @@ export const training: Pick<Messages, 'training' | 'themes' | 'explorer'> = {
     guess: 'Which move was played?', guessHint: 'Find the master’s move. Another move may be good, but history kept this one.', actual: (m) => `In the game: ${m}`, moments: (n) => `${n} moments`, found: (a, b) => `${a} move${s(a)} found out of ${b}`, replay: 'Review the whole game', storyEnd: 'End of the game', context: 'Context',
     lessonDone: 'Lesson finished', lessonNext: 'Next lesson', proceed: 'Continue', steps: (a, b) => `${a} of ${b}`,
   },
-  themes: {
+  puzzleThemes: {
     mateIn1: 'Mate in 1', mateIn2: 'Mate in 2', mateIn3: 'Mate in 3', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discoveredAttack: 'Discovered attack', doubleCheck: 'Double check', sacrifice: 'Sacrifice', deflection: 'Deflection', attraction: 'Attraction', interference: 'Interference', intermezzo: 'In-between move', clearance: 'Clearance', hangingPiece: 'Hanging piece', trappedPiece: 'Trapped piece', backRankMate: 'Back-rank mate', smotheredMate: 'Smothered mate', promotion: 'Promotion', underPromotion: 'Underpromotion', enPassant: 'En passant', zugzwang: 'Zugzwang', quietMove: 'Quiet move', defensiveMove: 'Defensive move', kingsideAttack: 'Kingside attack', queensideAttack: 'Queenside attack', advancedPawn: 'Advanced pawn', attackingF2F7: 'Attack on f2 or f7', capturingDefender: 'Removing the defender', xRayAttack: 'X-ray', exposedKing: 'Exposed king', opening: 'Opening', middlegame: 'Middlegame', endgame: 'Endgame', rookEndgame: 'Rook endgame', pawnEndgame: 'Pawn endgame', queenEndgame: 'Queen endgame', bishopEndgame: 'Bishop endgame', knightEndgame: 'Knight endgame', long: 'Three moves', short: 'Two moves', veryLong: 'Four moves or more',
   },
   explorer: {

@@ -2,17 +2,18 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import Link from 'next/link';
 import { cx } from '@/lib/cx';
 
-type Variant = 'primary' | 'secondary' | 'quiet' | 'danger';
+type Variant = 'primary' | 'soft' | 'secondary' | 'quiet' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
-const base = 'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-[background-color,border-color,color,transform] duration-100 active:scale-[0.985] active:duration-75 disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
+const base = 'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-[-0.005em] transition-[background-color,border-color,color,transform] duration-100 active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
 const variants: Record<Variant, string> = {
   primary: 'bg-emerald text-emerald-ink hover:bg-emerald-hover',
-  secondary: 'border border-line bg-surface text-ink hover:border-line-strong hover:bg-hover',
+  soft: 'bg-emerald-soft text-emerald hover:brightness-[0.97]',
+  secondary: 'bg-raised text-ink hover:bg-hover',
   quiet: 'text-ink-2 hover:bg-hover hover:text-ink',
-  danger: 'border border-line bg-surface text-danger hover:border-danger/40 hover:bg-hover',
+  danger: 'bg-raised text-danger hover:bg-hover',
 };
-const sizes: Record<Size, string> = { sm: 'h-8 px-3 text-small', md: 'h-9 px-3.5 text-body', lg: 'h-11 px-5 text-body' };
+const sizes: Record<Size, string> = { sm: 'h-9 rounded-md px-3.5 text-small', md: 'h-10 rounded-md px-4 text-body', lg: 'h-14 rounded-lg px-6 text-[1.0625rem]' };
 
 interface Common { variant?: Variant; size?: Size; icon?: ReactNode; children?: ReactNode; className?: string }
 

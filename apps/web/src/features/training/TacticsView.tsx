@@ -20,7 +20,7 @@ function PuzzleFacts({ puzzle, done, children }: { puzzle: Puzzle; done: boolean
     <dl className="grid gap-2 border-t border-line pt-3 text-body">
       <div className="flex justify-between"><dt className="text-ink-3">{t.training.source}</dt><dd className="font-mono text-small text-ink-2">{puzzle.id}</dd></div>
       {done && <><div className="flex justify-between"><dt className="text-ink-3">{t.training.difficulty}</dt><dd className="tabular font-mono">{puzzle.rating}</dd></div>
-        <div className="flex justify-between gap-6"><dt className="text-ink-3">{t.training.theme}</dt><dd className="text-right">{puzzle.themes.filter((x) => t.themes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 4).map((x) => t.themes[x]).join(', ') || '–'}</dd></div></>}
+        <div className="flex justify-between gap-6"><dt className="text-ink-3">{t.training.theme}</dt><dd className="text-right">{puzzle.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 4).map((x) => t.puzzleThemes[x]).join(', ') || '–'}</dd></div></>}
       {children}
     </dl>
   );
@@ -59,11 +59,11 @@ export function TacticsView() {
     setResults((r) => [...r, solved]);
     void scorePuzzle(puzzle, solved, Math.round((Date.now() - since.current) / 1000), 'tactic', rated).then(({ before, after }) => setDelta(Math.round(after) - Math.round(before)));
   });
-  const themes = useMemo(() => (index?.themes ?? []).filter((x) => t.themes[x]).sort((a, b) => t.themes[a]!.localeCompare(t.themes[b]!)), [index, t]);
+  const themes = useMemo(() => (index?.themes ?? []).filter((x) => t.puzzleThemes[x]).sort((a, b) => t.puzzleThemes[a]!.localeCompare(t.puzzleThemes[b]!)), [index, t]);
 
   return (
     <ExerciseLayout
-      title={theme ? (t.themes[theme] ?? t.training.tactics) : t.training.tactics} back="/training"
+      title={theme ? (t.puzzleThemes[theme] ?? t.training.tactics) : t.training.tactics} back="/training"
       board={<SolverBoard solver={solver} />}
       status={state === 'failed' ? <><p role="alert" className="flex-1 text-body text-danger">{t.training.loadFailed}</p><Button onClick={() => void load()}>{t.common.retry}</Button></> : state === 'empty' ? <p className="text-body text-ink-2">{t.training.none}</p> : <SolverStatus solver={solver} onNext={() => void load()} />}
       panel={
@@ -74,7 +74,7 @@ export function TacticsView() {
           </div>
           <label className="grid gap-1.5 text-small text-ink-2">{t.training.theme}
             <Select value={theme ?? ''} className="w-full [&>select]:w-full" onChange={(e) => router.replace(e.target.value ? `/training/tactics?theme=${e.target.value}` : '/training/tactics', { scroll: false })}>
-              <option value="">{t.training.allThemes}</option>{themes.map((x) => <option key={x} value={x}>{t.themes[x]}</option>)}
+              <option value="">{t.training.allThemes}</option>{themes.map((x) => <option key={x} value={x}>{t.puzzleThemes[x]}</option>)}
             </Select>
           </label>
           <Switch label={t.training.rated} checked={rated} onChange={setRated} disabled={results.length > 0 && !solver.finished} />

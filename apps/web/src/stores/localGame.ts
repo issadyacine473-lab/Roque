@@ -35,6 +35,8 @@ interface Snapshot {
   moves: string[];
   clocks: number[];
   clock: ClockState | null;
+  seconds?: number;
+  names?: { white: string; black: string };
 }
 
 interface State {
@@ -68,6 +70,10 @@ const newId = () => `l${Date.now().toString(36)}${Math.random().toString(36).sli
 let flagTimer: ReturnType<typeof setTimeout> | undefined;
 /** Bumped whenever the position stops being the one the engine was asked about. */
 let epoch = 0;
+/** Time actually spent on the game. A move that took longer than five minutes counts as an absence. */
+let seconds = 0;
+let movedAt = 0;
+const spend = () => { const now = Date.now(); if (movedAt) seconds += Math.min(300, (now - movedAt) / 1000); movedAt = now; };
 
 export function hasSavedGame(): Snapshot | null {
   try {
@@ -80,9 +86,9 @@ export function hasSavedGame(): Snapshot | null {
 
 export const useLocalGame = create<State>()((set, get) => {
   const persist = () => {
-    const { id, config, game, clocks, clock } = get();
+    const { id, config, game, clocks, clock, names } = get();
     if (!id || !config || !game) return;
-    const snapshot: Snapshot = { v: 1, id, config, moves: game.history.map((h) => h.uci), clocks, clock };
+    const snapshot: Snapshot = { v: 1, id, config, names, moves: game.history.map((h) => h.uci), clocks, clock, seconds: Math.round(seconds) };
     try { localStorage.setItem(KEY, JSON.stringify(snapshot)); } catch { /* storage full or disabled: the game goes on */ }
   };
 
@@ -102,6 +108,7 @@ export const useLocalGame = create<State>()((set, get) => {
 
   const finish = (outcome: Outcome) => {
     epoch++;
+    spend();
     clearTimeout(flagTimer);
     const { clock, config, game, id, clocks, names } = get();
     const now = Date.now();
@@ -116,7 +123,7 @@ export const useLocalGame = create<State>()((set, get) => {
       id, source: config.mode, playedAt: now, startFen: game.startFen, chess960: game.chess960, moves: game.history.map((h) => h.uci), clocks: clocks.length ? clocks : undefined,
       timeControl: config.control, category: tc ? categoryOf(tc, config.chess960 ? 'chess960' : 'standard') : null, rated: false,
       white: { name: names.white, persona: config.persona && you === 'b' ? config.persona : undefined }, black: { name: names.black, persona: config.persona && you === 'w' ? config.persona : undefined },
-      you, result: outcome.result, reason: outcome.reason,
+      you, result: outcome.result, reason: outcome.reason, seconds: Math.round(seconds),
     };
     void saveGame(record).catch(() => undefined);
   };
@@ -124,6 +131,7 @@ export const useLocalGame = create<State>()((set, get) => {
   const commit = (move: Move) => {
     const { game, clock, config } = get();
     if (!game || game.outcome) return;
+    spend();
     const mover = game.turn;
     const before = game.position;
     const entry = game.play(move);
@@ -178,6 +186,8 @@ export const useLocalGame = create<State>()((set, get) => {
 
     begin(config, names) {
       epoch++;
+      seconds = 0;
+      movedAt = Date.now();
       clearTimeout(flagTimer);
       const tc = config.control ? parseTimeControl(config.control) : null;
       const initial = tc?.initial ? tc.initial * 1000 : null;
@@ -200,9 +210,11 @@ export const useLocalGame = create<State>()((set, get) => {
         const game = Game.fromUci(snapshot.moves, { fen: snapshot.config.fen ?? undefined, chess960: snapshot.config.chess960 });
         if (game.outcome) { localStorage.removeItem(KEY); return false; }
         epoch++;
+        seconds = snapshot.seconds ?? 0;
+        movedAt = Date.now();
         // Time away from a local game is not charged to anyone.
         const clock = snapshot.clock && { ...snapshot.clock, running: null, at: Date.now() };
-        set((s) => ({ id: snapshot.id, config: snapshot.config, game, clock, clocks: snapshot.clocks, outcome: null, thinking: false, engineError: false, mood: null, revision: s.revision + 1 }));
+        set((s) => ({ id: snapshot.id, config: snapshot.config, game, clock, clocks: snapshot.clocks, outcome: null, thinking: false, engineError: false, mood: null, names: snapshot.names ?? s.names, revision: s.revision + 1 }));
         return true;
       } catch {
         localStorage.removeItem(KEY);

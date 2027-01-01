@@ -9,7 +9,8 @@
     "./pieces": "./src/pieces/index.tsx",
     "./themes": "./src/themes.ts",
     "./board": "./src/board/index.ts",
-    "./portraits": "./src/portraits.tsx"
+    "./portraits": "./src/portraits.tsx",
+    "./icons": "./src/icons/index.tsx"
   },
   "dependencies": {
     "@roque/chess-core": "workspace:*"
