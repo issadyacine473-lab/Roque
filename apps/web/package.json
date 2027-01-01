@@ -1,0 +1,45 @@
+{
+  "name": "@roque/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node ../../scripts/copy-engine.mjs",
+    "prebuild": "node ../../scripts/copy-engine.mjs",
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^6.0.1",
+    "@react-three/fiber": "^9.8.2",
+    "@roque/analysis": "workspace:*",
+    "@roque/chess-core": "workspace:*",
+    "@roque/chess-engine": "workspace:*",
+    "@roque/coaching": "workspace:*",
+    "@roque/ratings": "workspace:*",
+    "@roque/shared": "workspace:*",
+    "@roque/ui": "workspace:*",
+    "@supabase/supabase-js": "^2.121.0",
+    "geist": "^1.10.0",
+    "idb": "^8.0.4",
+    "lucide-react": "^1.98.0",
+    "motion": "^15.1.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "stockfish": "^19.0.2",
+    "three": "^0.188.0",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}

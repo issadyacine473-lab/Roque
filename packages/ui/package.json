@@ -8,7 +8,8 @@
     "./brand": "./src/brand/index.tsx",
     "./pieces": "./src/pieces/index.tsx",
     "./themes": "./src/themes.ts",
-    "./board": "./src/board/index.ts"
+    "./board": "./src/board/index.ts",
+    "./portraits": "./src/portraits.tsx"
   },
   "dependencies": {
     "@roque/chess-core": "workspace:*"

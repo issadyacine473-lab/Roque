@@ -1,0 +1,26 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { cx } from '@/lib/cx';
+import { useSettings } from '@/stores/settings';
+
+/**
+ * Board first. The board takes the largest square the window allows once both
+ * player strips are visible; everything else lives in one side column, which
+ * becomes a strip and a bar under the board on phones.
+ */
+export function GameLayout({ top, board, bottom, side, strip, bar }: { top: ReactNode; board: ReactNode; bottom: ReactNode; side: ReactNode; /** Phone only: moves. */ strip?: ReactNode; /** Phone only: actions. */ bar?: ReactNode }) {
+  const left = useSettings((s) => s.panel === 'left');
+  return (
+    <div className={cx('game-grid', left && 'game-grid-left')}>
+      <div className="game-board">
+        {top}
+        <div className="game-square">{board}</div>
+        {bottom}
+        {strip && <div className="min-[900px]:hidden">{strip}</div>}
+        {bar && <div className="min-[900px]:hidden">{bar}</div>}
+      </div>
+      <aside className="game-side">{side}</aside>
+    </div>
+  );
+}

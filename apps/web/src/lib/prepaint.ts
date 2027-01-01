@@ -1,0 +1,3 @@
+export const VARS_KEY = 'roque:vars';
+/** Runs before first paint: restores the board collection and sidebar width without a flash. */
+export const PREPAINT = `try{var r=document.documentElement,s=JSON.parse(localStorage.getItem('${VARS_KEY}'));r.dataset.sidebar=innerWidth<1200?'collapsed':s?s.sidebar:'expanded';if(s){for(var k in s.vars)r.style.setProperty(k,s.vars[k]);r.dataset.motion=s.motion}}catch(e){}`;

@@ -1,0 +1,152 @@
+@import 'tailwindcss';
+@import '../../../../packages/ui/src/board/board.css';
+@source '../../../../packages/ui/src';
+
+@theme {
+  --color-*: initial;
+  --color-base: #09090b;
+  --color-surface: #101012;
+  --color-raised: #171719;
+  --color-hover: #1d1d20;
+  --color-line: #252528;
+  --color-line-strong: #34343a;
+  --color-ink: #f4f4f5;
+  --color-ink-2: #a1a1aa;
+  --color-ink-3: #85858f;
+  --color-emerald: #3ecf8e;
+  --color-emerald-hover: #55d99e;
+  --color-emerald-deep: #143b2c;
+  --color-emerald-ink: #062417;
+  --color-danger: #ef7777;
+  --color-warn: #e6b96d;
+  --color-gold: #c9b07a;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000;
+  --color-white: #fff;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1.125rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-page: 1.5rem;
+  --text-page--line-height: 2rem;
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.5rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.42), 0 0 0 1px var(--color-line);
+}
+
+:root {
+  color-scheme: dark;
+  --sidebar: 224px;
+  --tabbar: 0px;
+}
+:root[data-sidebar='collapsed'] { --sidebar: 64px; }
+@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(56px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+
+@layer base {
+  html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
+  body { font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.375rem; color: var(--color-ink); background: var(--color-base); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overscroll-behavior-y: none; }
+  button, a, [role='button'], label, summary { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role='button'], summary, label:has(input) { cursor: pointer; }
+  ::selection { background: rgb(62 207 142 / 0.28); }
+  :focus-visible { outline: 2px solid var(--color-emerald); outline-offset: 2px; }
+  input, textarea, select { font-size: 0.875rem; }
+  @media (pointer: coarse) { input, textarea, select { font-size: 1rem; } }
+  h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  dialog { margin: auto; color: inherit; }
+}
+
+@utility tabular { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero' 0; }
+@utility hairline { border-color: var(--color-line); }
+@utility scroll-slim { scrollbar-width: thin; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* Surfaces that appear on request: menus, dialogs, toasts. */
+@keyframes pop { from { opacity: 0; transform: translateY(4px) scale(0.985); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { transform: translateY(100%); } }
+.pop { animation: pop 160ms var(--ease-out); }
+.fade { animation: fade 180ms var(--ease-out); }
+dialog::backdrop { background: rgb(4 4 6 / 0.62); animation: fade 160ms ease-out; }
+@keyframes shimmer { 50% { opacity: 0.45; } }
+.skeleton { background: var(--color-raised); border-radius: 4px; animation: shimmer 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion='off'] :is(*, *::before, *::after) { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+
+/* Tooltips: pointer devices only, after a beat, never in the way of a touch. */
+@media (hover: hover) {
+  .tip::after { content: attr(data-tip); position: absolute; z-index: 40; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 3px 8px; border-radius: 5px; background: #232327; color: var(--color-ink); font: 500 12px/18px var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms; }
+  .tip[data-tip-side='bottom']::after { bottom: auto; top: calc(100% + 6px); }
+  .tip[data-tip-side='right']::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
+  .tip[data-tip-side='end']::after { left: auto; right: 0; transform: none; }
+  .tip:hover::after { opacity: 1; transition-delay: 450ms; }
+  .tip:focus-visible::after { opacity: 1; }
+  .tip:active::after { opacity: 0; transition-delay: 0s; }
+}
+
+.slider { appearance: none; width: 100%; height: 20px; background: none; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--color-ink-2) var(--fill), var(--color-line-strong) var(--fill)); }
+.slider::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--color-ink-2) var(--fill), var(--color-line-strong) var(--fill)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: var(--color-ink); border: 0; }
+.slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--color-ink); border: 0; }
+
+/* Sidebar: labels leave the layout when collapsed, and only then do tooltips take over. */
+.side-item::after { display: none; }
+@media (hover: hover) {
+  :root[data-sidebar='collapsed'] .side-item::after { content: attr(data-tip); display: block; position: fixed; left: 72px; z-index: 60; padding: 3px 8px; border-radius: 5px; background: #232327; color: var(--color-ink); font: 500 12px/18px var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms; }
+  :root[data-sidebar='collapsed'] .side-item:hover::after { opacity: 1; transition-delay: 300ms; }
+}
+:root[data-sidebar='collapsed'] .side-label { display: none; }
+:root[data-sidebar='collapsed'] .side-item { justify-content: center; padding-inline: 0; }
+:root[data-sidebar='collapsed'] .side-head { padding-inline: 0; justify-content: center; }
+:root[data-focus='on'] { --sidebar: 0px; --tabbar: 0px; }
+:root[data-focus='on'] :is(.sidebar, .tabbar, .topbar) { display: none; }
+
+/* Game layout. --board is the largest square that leaves both player strips in view. */
+.game-grid { display: grid; }
+.game-board { min-width: 0; }
+.game-square { width: 100%; max-width: calc(100dvh - 230px); margin-inline: auto; }
+.game-side { padding: 8px 16px 24px; }
+@media (max-width: 899px) { .rb { --rb-radius: 0px; } .game-side { max-width: 720px; width: 100%; margin-inline: auto; } }
+@media (min-width: 900px) {
+  .game-grid { --panel: 300px; --board: min(calc(100dvh - 136px), calc(100vw - var(--sidebar) - var(--panel) - 88px)); min-height: 100dvh; grid-template-columns: var(--board) var(--panel); justify-content: center; align-content: center; gap: 32px; padding: 16px 28px; }
+  .game-grid-left { grid-template-columns: var(--panel) var(--board); }
+  .game-grid-left .game-side { order: -1; }
+  .game-board { display: grid; gap: 8px; }
+  .game-square { max-width: none; }
+  .game-side { padding: 0; min-height: 0; height: calc(var(--board) + 112px); display: flex; flex-direction: column; }
+}
+@media (min-width: 1440px) { .game-grid { --panel: 340px; gap: 40px; } }
+
+@keyframes seek { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
+
+/* Home: the board leads, one panel beside it, lists underneath. */
+.home { display: grid; gap: 24px; padding-bottom: 48px; }
+.home-side, .home-lists { padding-inline: 16px; min-width: 0; }
+@media (min-width: 600px) and (max-width: 899px) { .home-board { width: min(100%, 560px); margin-inline: auto; } .home-side, .home-lists { width: min(100%, 592px); margin-inline: auto; } }
+@media (min-width: 900px) {
+  .home { --board: clamp(340px, min(calc(100dvh - 196px), calc(100vw - var(--sidebar) - 300px - 112px)), 720px); grid-template-columns: var(--board) minmax(280px, 340px); justify-content: center; gap: 40px 48px; padding: 40px 32px 64px; }
+  .home-side, .home-lists { padding-inline: 0; }
+  .home-lists { grid-column: 1 / -1; }
+}
