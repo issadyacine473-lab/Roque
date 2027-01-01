@@ -15,21 +15,21 @@ Plusieurs agents travaillent sur ce dépôt à tour de rôle (Claude Code, Codex
 
 ## Direction artistique en vigueur
 
-Elle remplace toute version antérieure (interface sombre, dense, à filets fins, sans cartes).
+« ROQUE, la culture de la compétition appliquée aux échecs. » Fixée par l'utilisateur le 1er janvier 2027 au soir, avec sa planche de logos monochromes pour référence. Elle remplace toute version antérieure, y compris les cartes blanches arrondies, l'émeraude vif en aplat et les illustrations multicolores.
 
-- **Intention** : un réseau social et une plateforme d'échecs réunis, avec la clarté et la générosité d'une application mobile grand public. L'application Take Take Take sert de référence de structure seulement : ni sa marque, ni son violet, ni ses illustrations, ni ses textes.
-- **Surfaces** : fond gris clair, cartes blanches sans bordure, rayon 24 px, marge intérieure 20 px. Une carte ne contient jamais une autre carte ; un sous-groupe utilise `bg-raised`.
-- **Thèmes** : clair et sombre, réglage `appearance` (`system` par défaut). Les composants utilisent uniquement les rôles de couleur de `apps/web/src/app/globals.css` ; aucune couleur d'interface en dur.
-- **Couleur** : l'émeraude est la seule couleur d'action. `bg-brand` (émeraude vif, texte `brand-ink`) pour les boutons principaux, `text-emerald` pour les liens, icônes et états actifs. Le doré est réservé aux médailles.
-- **Illustrations** : ce sont elles qui apportent la couleur. Aplats vifs coupés par la diagonale du logo (`components/ui/Cover.tsx`), pièces de l'utilisateur en très grand (`BigPiece`), vignettes de `components/ui/Art.tsx`. Ces teintes ne signalent jamais une action ni un état.
-- **Adversaires** : une teinte par personnage, des yeux, un visage en deux plans (`packages/ui/src/portraits.tsx`). Pas de retour aux portraits gris sur fond noir.
-- **Composition** : une image, un libellé court, un titre, un bouton. Carrousels (`Rail`) à l'accueil, tuiles carrées (`Tile`) pour les modes. Jamais d'écran qui s'ouvre sur un grand vide.
-- **Typographie** : Geist. Titres francs (600) au-dessus des cartes, texte courant 15 px, Geist Mono pour les pendules et la notation.
-- **Identité** : le cavalier facetté coupé en diagonale (`@roque/ui/brand`), le jeu de pièces « signature » de l'utilisateur (`look: 'roque'`, par défaut partout), les icônes à deux tons coupées par la même diagonale (`@roque/ui/icons`). Lucide pour les petites icônes utilitaires.
-- **Navigation** : sur mobile, barre flottante arrondie avec un grand bouton central Jouer ; sur ordinateur, barre latérale, colonne centrale d'environ 680 px et colonne de droite.
-- **Ton** : tutoiement en français, phrases courtes et concrètes.
+- **Intention** : une marque de sport, pas une application pour enfants ni un tableau de bord SaaS. Puissance, précision, assurance. Dense et utile : chaque écran propose une activité, une découverte ou une progression.
+- **Couleur** : environ 85 % de noir, blanc et gris, 10 % d'émeraude, 5 % d'orange pâle. Le bouton principal est blanc sur noir (noir sur blanc en clair). L'émeraude signale sélection, victoire, progression. L'orange pâle (`apricot`) est réservé aux défis, séries et événements. Uniquement les rôles de `apps/web/src/app/globals.css`, jamais de couleur en dur dans un composant.
+- **Thèmes** : sombre par défaut, clair, monochrome intégral, ou celui de l'appareil (`appearance`).
+- **Formes** : rayons de 4 à 12 px, filets fins, sections séparées par l'espace et la typographie. Une surface seulement quand un groupe en a besoin. Pas de capsules, pas d'ombres appuyées.
+- **Logo** : le cavalier coupé en diagonale, silhouette et proportions intactes, monochrome dans la navigation. Sa coupe est un motif à employer avec retenue : confrontation, victoire, bannières, emblèmes.
+- **Illustrations** : pièces de l'utilisateur en très grand, monochromes, en léger relief, cadrées serré. Jamais d'aplats multicolores.
+- **Adversaires** : bustes facettés, mats, noir et blanc, éclairés de côté, coupés par la diagonale ; émeraude ou orange pâle en touche.
+- **Typographie** : Geist pour l'interface, Space Grotesk pour les grands titres et les chiffres, Geist Mono pour les pendules et la notation. Les chiffres (classement, précision, séries) sont des éléments graphiques. Capitales rares : catégories et événements.
+- **Navigation** : mobile, barre basse fixe et discrète (Accueil, Apprendre, Jouer, Analyse, Profil), le cavalier sert d'icône à Jouer ; ordinateur, barre latérale rétractable et toute la largeur utile exploitée.
+- **Mouvement** : 150 à 300 ms, jamais bloquant, mouvement réduit respecté.
+- **Ton** : tutoiement en français, phrases courtes et concrètes, aucun slogan artificiel.
 
-À ne pas faire : mode 3D (essayé puis abandonné à la demande de l'utilisateur), dégradés, halos, verre dépoli, emojis en guise d'icônes, slogans, animations permanentes.
+À ne pas faire : mode 3D (essayé puis abandonné à la demande de l'utilisateur), néons, halos, verre dépoli, dégradés décoratifs, carrousels systématiques et cartes coupées au bord, graphiques vides, points d'interrogation à la place de statistiques, emojis en guise d'icônes, animations permanentes, esthétique militaire ou futuriste.
 
 ## Règles du produit
 

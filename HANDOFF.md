@@ -2,7 +2,9 @@
 
 Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-**La refonte visuelle est en place sur tous les écrans**, en clair et en sombre. L'utilisateur a jugé la première version inachevée et pas assez belle ; celle-ci est la deuxième, plus proche de Take Take Take. Attends ou demande son avis avant d'en changer la direction.
+**Nouvelle refonte en cours (Claude Code), démarrée le 1er janvier 2027 au soir** : direction monochrome et compétitive, voir AGENTS.md. L'utilisateur a écarté la version colorée à cartes arrondies. Ne repars pas de celle-ci.
+
+En cours : tout `apps/web/src` (jetons, navigation, accueil, jeu, adversaires, apprentissage, DNA, profil), `packages/ui`. Ne touche pas à ces fichiers tant que cette section est là.
 
 ## Lancer
 
