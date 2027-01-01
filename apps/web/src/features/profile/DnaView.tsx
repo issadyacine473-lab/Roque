@@ -68,7 +68,7 @@ export function DnaView() {
         {categories.length > 1 && <Segmented size="sm" label={t.dna.categories} value={category} onChange={setCategory} options={[{ value: 'all', label: t.common.all }, ...categories.map((c) => ({ value: c as string, label: t.time[c as 'blitz'] }))]} />}
       </div>
       <div className="grid gap-10 min-[1000px]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] min-[1000px]:gap-14">
-        <Stage cut={false} as="section" className="-mx-4 self-start px-4 py-7 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:rounded-xl min-[900px]:p-8 min-[1000px]:sticky min-[1000px]:top-8">
+        <Stage cut={false} as="section" className="-mx-4 self-start px-4 py-7 min-[700px]:-mx-7 min-[700px]:px-7 min-[900px]:mx-0 min-[900px]:rounded-xl min-[900px]:p-8 min-[1000px]:sticky min-[1000px]:top-8">
           {dna.profile && <div className="mb-5"><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{t.dna.profiles[dna.profile]}</p><p className="mt-2 max-w-[44ch] text-ink-2">{t.dna.profileText[dna.profile]}</p></div>}
           <Radar dna={dna} other={other} active={active} onActive={setActive} />
           <p className="mt-4 text-small text-ink-2">{t.dna.games(dna.games)}{dna.games > 0 && `, ${t.dna.confidence[dna.confidence].toLowerCase()}`}. {other && `${t.dnaLock.compareHint} `}<Link href="/method" className="underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p>

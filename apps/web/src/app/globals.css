@@ -269,6 +269,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
   .page { width: 100%; max-width: 1320px; margin-inline: auto; padding: 0 16px 40px; }
   @media (min-width: 700px) { .page { padding-inline: 28px; } }
   @media (min-width: 1200px) { .page { padding: 0 40px 72px; } }
+  @media (min-width: 1800px) { .page { max-width: 1520px; } }
 }
 
 /* The brand cut. The gap rises at the angle of the knight's base. */

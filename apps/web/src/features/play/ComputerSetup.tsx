@@ -78,7 +78,7 @@ export function ComputerSetup() {
     <div className="page pt-5 min-[900px]:pt-10">
       <header className="mb-6 grid gap-2"><h1 className="headline text-[2rem] min-[900px]:text-display">{r.title}</h1><p className="text-ink-2">{r.lead}</p></header>
       <div className="grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1160px]:grid-cols-[300px_minmax(0,1fr)_320px] min-[1160px]:gap-10">
-        <div role="radiogroup" aria-label={t.computer.choose} className="max-[899px]:order-2 min-[900px]:lines min-[900px]:border-y min-[900px]:border-line max-[899px]:grid max-[899px]:grid-cols-4 max-[899px]:gap-2">
+        <div role="radiogroup" aria-label={t.computer.choose} className="max-[899px]:order-2 min-[900px]:lines min-[900px]:self-start min-[900px]:border-y min-[900px]:border-line max-[899px]:grid max-[899px]:grid-cols-4 max-[899px]:gap-2">
           {PERSONA_ORDER.map((key) => {
             const on = key === id;
             return (

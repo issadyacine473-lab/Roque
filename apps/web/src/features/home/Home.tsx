@@ -48,7 +48,7 @@ function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
   const tier = placed(main) ? tierOf(main.value) : null;
   return (
     <Stage as="section" className="min-[900px]:rounded-xl">
-      <BigPiece type="n" className="-right-[8%] -top-[1%] w-[63%] max-w-[620px] min-[560px]:-right-[6%] min-[560px]:top-[-14%] min-[560px]:w-[66%] min-[900px]:-top-[22%] min-[900px]:right-[2%] min-[900px]:w-[46%]" />
+      <BigPiece type="n" className="-right-[8%] -top-[1%] w-[63%] max-w-[620px] min-[560px]:-right-[3%] min-[560px]:top-[-3%] min-[560px]:w-[50%] min-[900px]:-top-[22%] min-[900px]:right-[2%] min-[900px]:w-[46%]" />
       <div className="relative grid min-h-[500px] content-end gap-7 p-4 min-[560px]:min-h-[392px] min-[560px]:content-between min-[560px]:gap-10 min-[560px]:p-7 min-[900px]:min-h-[408px] min-[900px]:p-10">
         {!own ? <div className="h-32" aria-busy="true" /> : main ? (
           <div className="grid justify-items-start gap-1">
@@ -164,10 +164,10 @@ export function Home() {
       <div className="-mx-4 min-[700px]:-mx-7 min-[900px]:mx-0"><Hero own={own} resume={resume} /></div>
       {own ? (
         <div className="grid gap-12 pt-9 min-[900px]:gap-16 min-[900px]:pt-12">
-          <div className="grid gap-12 min-[900px]:grid-cols-2 min-[900px]:gap-x-10 min-[1160px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]">
+          <div className="grid gap-12 min-[700px]:grid-cols-2 min-[700px]:gap-x-10 min-[1160px]:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,4fr)]">
             <section><Heading>{t.hub.dailyLabel}</Heading><DailyPuzzle key={dayKey()} done={daily ? daily.solved : null} /></section>
             <div className={cx('grid content-start gap-12', 'min-[900px]:gap-10')}><Goals own={own} />{played && <Week own={own} />}</div>
-            <div className="min-[900px]:max-[1159px]:col-span-2"><Rival own={own} /></div>
+            <div className="min-[700px]:max-[1159px]:col-span-2"><Rival own={own} /></div>
           </div>
           <div className="grid gap-12 min-[900px]:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] min-[900px]:gap-x-14">
             {played ? <section><Heading href="/profile/games" more={reviewed?.pending.length ? t.front.waiting(reviewed.pending.length) : t.front.recentAll}>{t.front.recent}</Heading><GameRows boards games={own.games.slice(0, 6)} changes={own.standing.changes} accuracy={own.accuracy} /></section> : <Ladder />}

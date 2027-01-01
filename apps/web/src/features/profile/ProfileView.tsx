@@ -42,7 +42,7 @@ export function ProfileView() {
   return (
     <div className="page min-[900px]:pt-6">
       <Banner id={banner} className="-mx-4 h-60 min-[700px]:-mx-7 min-[900px]:mx-0 min-[900px]:h-72 min-[900px]:rounded-xl">
-        <div className="flex h-full flex-col justify-between p-4 min-[900px]:p-7">
+        <div className="flex h-full flex-col justify-between p-4 min-[700px]:p-7">
           <div className="flex justify-end gap-2"><Button variant="secondary" icon={<Pencil size={16} />} onClick={() => setEditing(true)}>{t.you.edit}</Button><ButtonLink href="/settings" variant="secondary" aria-label={t.you.settings} className="px-3"><Settings size={19} /></ButtonLink></div>
           <div className="flex items-end gap-4 min-[900px]:gap-6">
             <PlayerAvatar name={shown} avatar={avatar} size={96} className="ring-1 ring-line-strong rounded-lg" />
