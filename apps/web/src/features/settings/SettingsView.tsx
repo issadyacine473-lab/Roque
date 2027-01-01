@@ -72,7 +72,7 @@ export function SettingsView() {
             <Switch label={l.autoQueen} checked={s.autoQueen} onChange={(autoQueen) => s.set({ autoQueen })} />
             <Switch label={l.confirmResign} checked={s.confirmResign} onChange={(confirmResign) => s.set({ confirmResign })} />
             <Switch label={t.computer.reactions} checked={s.reactions} onChange={(reactions) => s.set({ reactions })} />
-            {features.online && <Switch label={l.chat} description={l.chatHint} checked={s.chat} onChange={(chat) => s.set({ chat })} />}
+            {features.community && <Switch label={l.chat} description={l.chatHint} checked={s.chat} onChange={(chat) => s.set({ chat })} />}
             <Row label={l.panel}><Segmented label={l.panel} value={s.panel} onChange={(panel) => s.set({ panel })} options={(['left', 'right'] as const).map((value) => ({ value, label: l.panels[value] }))} /></Row>
           </Group><Group id="sound" title={l.sound}>
             <Switch label={l.sounds} checked={s.sound} onChange={(sound) => { s.set({ sound }); if (sound) play('move'); }} />

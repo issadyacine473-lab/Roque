@@ -2,7 +2,7 @@ import type { Messages } from '../index';
 
 const s = (n: number) => (n === 1 ? '' : 's');
 const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' | 'arenaPlay' | 'rivals' | 'versus' | 'after' | 'me' | 'dnaLock' | 'learn'> = {
+export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' | 'arenaPlay' | 'rivals' | 'versus' | 'after' | 'me' | 'dnaLock' | 'learn' | 'online'> = {
   compete: {
     title: 'Compete', lead: 'Your ratings, your opponents and this week’s challenges.', rating: 'Rating', ratingIn: (pace) => `${pace} rating`, estimated: 'Estimated against the computer', provisional: 'Provisional', peak: 'Peak', games: 'Games', none: 'Not rated yet',
     how: 'This rating is worked out on this device, from your games with a clock against opponents whose strength has been measured. Games without a clock, Chess960 and custom positions do not count. It is not an official Elo.',
@@ -47,6 +47,9 @@ export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' 
     always: 'All games', everyPace: 'All speeds',
     tabs: { shape: 'Profile', mistakes: 'Mistakes', advice: 'Advice' }, unknown: (list) => `Not enough games yet to measure: ${list}.`,
     title: 'Your chess DNA is yet to be written', text: 'Eight dimensions, worked out move by move. It takes a few games reviewed by the engine for the result to mean something.', progress: (n, of) => `${n} of ${of} games reviewed`, review: (n) => `Review ${n} game${s(n)}`, play: 'Play a game', what: 'What you will find', map: 'Mistake map', mapHint: 'Share of your moves that cost a lot, by phase and piece moved.', phases: ['Opening', 'Middlegame', 'Endgame'], compare: 'Against your earlier games', compareHint: 'Dashed: older games.', strong: 'Strength', weak: 'To work on', clean: 'No mistakes', few: 'Too few moves',
+  },
+  online: {
+    computer: 'Computer', note: 'Casual game, no sign-up', find: 'Find an opponent', otherNow: (control) => `${control}, change`, guest: (number) => `Guest ${number}`, running: 'Game in progress', back: 'Resume', share: 'Send the link', copy: 'Copy the link', copied: 'Link copied', color: 'Your colour', join: 'Play', chess960: 'Chess960',
   },
   learn: {
     less: 'Show less', allSteps: (n) => `See all ${n} steps`,

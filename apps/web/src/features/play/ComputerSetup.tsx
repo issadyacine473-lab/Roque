@@ -17,7 +17,7 @@ import { rivalry } from '@/lib/standing';
 import { ago } from '@/lib/time';
 import { useStored } from '@/lib/useStored';
 import { useSettings } from '@/stores/settings';
-import { ColorPicker, ControlDialog } from './QuickPlay';
+import { ColorPicker, ControlDialog } from './Controls';
 import { strength } from './strength';
 import { useStart } from './useStart';
 

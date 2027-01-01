@@ -26,6 +26,7 @@ import { useHistoryKeys } from '@/features/game/useHistoryKeys';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
 import { resetEngine, engine } from '@/lib/engine';
+import { useEngineBlocked } from '@/lib/fairPlay';
 import { personal } from '@/lib/personal';
 import { rivalry } from '@/lib/standing';
 import { useStored } from '@/lib/useStored';
@@ -53,7 +54,7 @@ export function LocalGameView() {
   /** The confrontation is shown once per game, before its first move. */
   const [intro, setIntro] = useState<string | null>(null);
   const [focus, toggleFocus] = useFocusMode();
-  const own = useStored(personal);
+  const own = useStored(personal), blocked = useEngineBlocked();
 
   useEffect(() => {
     const store = useLocalGame.getState();
@@ -157,7 +158,7 @@ export function LocalGameView() {
   ) : (
     <div className="flex flex-1 items-center gap-0.5">
       <IconButton label={t.computer.takeback} disabled={!canTakeBack} onClick={state.takeBack}><Undo2 {...icon} /></IconButton>
-      {persona && !clock && <IconButton label={t.computer.hint} disabled={game.turn !== you || thinking} onClick={() => void askHint()}><Lightbulb {...icon} /></IconButton>}
+      {persona && !clock && <IconButton label={t.computer.hint} disabled={blocked || game.turn !== you || thinking} onClick={() => void askHint()}><Lightbulb {...icon} /></IconButton>}
       {!persona && <IconButton label={t.game.offerDraw} disabled={game.ply < 2} onClick={state.agreeDraw}><Handshake {...icon} /></IconButton>}
       <IconButton label={t.game.resign} disabled={game.ply < 2} onClick={resign}><Flag {...icon} /></IconButton>
       <IconButton label={t.board.flip} onClick={flip} className="max-[899px]:hidden"><RotateCcw {...icon} /></IconButton>
@@ -169,7 +170,7 @@ export function LocalGameView() {
   const thumb = outcome ? <div className="flex gap-2 p-1"><Button variant="primary" size="bar" className="flex-1" onClick={again}>{t.game.rematch}</Button>{game.ply >= 2 && <ButtonLink size="bar" className="flex-1" href={`/analysis/game?id=${state.id}`}>{t.game.analyse}</ButtonLink>}</div> : (
     <div className="flex">
       {act(t.computer.takeback, <Undo2 {...big} />, state.takeBack, !canTakeBack)}
-      {persona ? !clock && act(t.computer.hint, <Lightbulb {...big} />, () => void askHint(), game.turn !== you || thinking) : act(t.game.offerDraw, <Handshake {...big} />, state.agreeDraw, game.ply < 2)}
+      {persona ? !clock && act(t.computer.hint, <Lightbulb {...big} />, () => void askHint(), blocked || game.turn !== you || thinking) : act(t.game.offerDraw, <Handshake {...big} />, state.agreeDraw, game.ply < 2)}
       {act(t.board.flip, <RotateCcw {...big} />, flip)}
       {act(t.game.resign, <Flag {...big} />, resign, game.ply < 2)}
     </div>

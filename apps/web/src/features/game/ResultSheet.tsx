@@ -32,7 +32,7 @@ function moments(review: Review, you: 'w' | 'b'): ReviewedMove[] {
 }
 
 /** How it ended, what it was worth, and what to do next. The review starts on its own and is kept. */
-export function ResultSheet({ open, onClose, id, title, detail, won, persona, onRematch, onNew }: { open: boolean; onClose: () => void; id: string | null; title: string; detail: string; won: boolean; persona: PersonaId | null; onRematch: () => void; onNew: () => void }) {
+export function ResultSheet({ open, onClose, id, title, detail, won, persona, onRematch, onNew, newHref, rematch, rematchDisabled }: { open: boolean; onClose: () => void; id: string | null; title: string; detail: string; won: boolean; persona: PersonaId | null; onRematch: () => void; onNew?: () => void; /** Used in place of `onNew`. */ newHref?: string; rematch?: string; rematchDisabled?: boolean }) {
   const t = useT(), a = t.after;
   return (
     <Dialog open={open} onClose={onClose} title={title} width={520} bleed>
@@ -46,12 +46,12 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
       <div className="grid gap-5 p-5">
         {id && <Facts id={id} />}
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="primary" size="bar" onClick={onRematch}>{a.again}</Button>
-          {id ? <ButtonLink variant="outline" size="bar" href={`/analysis/game?id=${id}`}>{a.analyse}</ButtonLink> : <Button variant="outline" size="bar" onClick={onNew}>{a.fresh}</Button>}
+          <Button variant="primary" size="bar" disabled={rematchDisabled} onClick={onRematch}>{rematch ?? a.again}</Button>
+          {id ? <ButtonLink variant="outline" size="bar" href={`/analysis/game?id=${id}`}>{a.analyse}</ButtonLink> : newHref ? <ButtonLink variant="outline" size="bar" href={newHref}>{a.fresh}</ButtonLink> : <Button variant="outline" size="bar" onClick={onNew}>{a.fresh}</Button>}
         </div>
         <div className="flex justify-between gap-2">
           <button type="button" onClick={onClose} className={quiet}>{a.close}</button>
-          {id && <button type="button" onClick={onNew} className={quiet}>{a.fresh}</button>}
+          {id && (newHref ? <Link href={newHref} className={`${quiet} inline-flex items-center`}>{a.fresh}</Link> : <button type="button" onClick={onNew} className={quiet}>{a.fresh}</button>)}
           {id && <ShareButton id={id} />}
         </div>
       </div>

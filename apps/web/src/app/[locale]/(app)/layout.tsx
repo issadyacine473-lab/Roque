@@ -3,6 +3,8 @@ import { Boot } from '@/components/shell/Boot';
 import { CommandPalette } from '@/components/shell/CommandPalette';
 import { TabBar, TopBar } from '@/components/shell/MobileBars';
 import { Sidebar } from '@/components/shell/Sidebar';
+import { OnlineBridge } from '@/features/online/OnlineBridge';
+import { features } from '@/lib/env';
 import { Toaster } from '@/components/ui/Toast';
 import { messagesFor } from '@/i18n/config';
 
@@ -17,6 +19,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
       <main id="main" tabIndex={-1} className="min-h-dvh pb-[var(--tabbar)] outline-none transition-[padding] duration-200 ease-out min-[900px]:pl-[var(--sidebar)]">{children}</main>
       <TabBar />
       <CommandPalette />
+      {features.online && <OnlineBridge />}
       <Toaster />
     </>
   );

@@ -41,6 +41,8 @@ export const useOnline = create<State>(() => ({
 }));
 
 const GUEST_KEY = 'roque:guest';
+/** True once this browser has played online. */
+export const hasGuest = (): boolean => features.online && localStorage.getItem(GUEST_KEY) !== null;
 let socket: WebSocket | null = null;
 let attempts = 0;
 let retry: ReturnType<typeof setTimeout> | undefined;
