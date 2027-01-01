@@ -4,6 +4,7 @@ import { evaluateGame, review as makeReview, REVIEW_VERSION, type Review } from 
 import { addMove, createTree, Game, mainline, nodeAt, parsePgn, parseUci, Position, promoteNode, removeNode, writePgn, type GameTree, type Move } from '@roque/chess-core';
 import { create } from 'zustand';
 import { engine } from '@/lib/engine';
+import { cardsFromReview } from '@/lib/insights';
 import { identify, openingBook } from '@/lib/openings';
 import { database, getGame, notifyStorage, type GameRecord } from '@/lib/storage';
 
@@ -53,6 +54,7 @@ export function reviewGame(record: GameRecord, depth: number, onProgress?: (done
     const made = makeReview({ ...input, book }, evaluations);
     for (const e of made.evaluations) e.line = e.line.slice(0, 12);
     await (await database()).put('analyses', { id: record.id, at: Date.now(), version: REVIEW_VERSION, data: made });
+    await cardsFromReview(record, made);
     notifyStorage();
     return made;
   });
