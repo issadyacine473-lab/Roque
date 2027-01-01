@@ -3,11 +3,10 @@
 import { Game, parseUci, type Move } from '@roque/chess-core';
 import { toCentipawns } from '@roque/chess-engine';
 import { Check, RotateCcw, Undo2 } from 'lucide-react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
-import { Page, Section } from '@/components/ui/Page';
+import { Page, RowLink, Section } from '@/components/ui/Page';
 import { PlayBoard } from '@/features/game/PlayBoard';
 import { useT } from '@/i18n';
 import { engine } from '@/lib/engine';
@@ -15,7 +14,7 @@ import { play as playSound, playMove } from '@/lib/sound';
 import { progress, recordAttempt } from '@/lib/training';
 import { useStored } from '@/lib/useStored';
 import { ENDGAME_GROUPS, ENDGAMES, type Endgame } from './content/endgames';
-import { ExerciseLayout, TurnMark, useText } from './parts';
+import { Done, ExerciseLayout, TurnMark, useText } from './parts';
 
 const HOLD = 30;
 
@@ -31,11 +30,11 @@ function List() {
   const stats = useStored(progress);
   return (
     <Page title={t.training.endgames} lead={t.training.endgamesNote}>
-      <div className="grid gap-10">
+      <div className="grid gap-8">
         {(Object.keys(ENDGAME_GROUPS) as Endgame['group'][]).map((group) => (
           <Section key={group} title={text(ENDGAME_GROUPS[group])}>
             <ul>{ENDGAMES.filter((e) => e.group === group).map((e) => (
-              <li key={e.id} className="border-t border-line"><Link href={`/training/endgames?id=${e.id}`} className="-mx-2 flex items-center gap-4 rounded-md px-2 py-3 text-body transition-colors duration-100 hover:bg-surface"><span className="flex-1">{text(e.title)}</span><span className="text-small text-ink-3">{e.goal === 'win' ? t.training.win : t.training.holdDraw}</span><span className="grid w-5 place-items-center text-emerald">{stats?.solved.has(`endgame:${e.id}`) && <Check size={16} strokeWidth={2} aria-label={t.training.step.done} />}</span></Link></li>
+              <li key={e.id}><RowLink href={`/training/endgames?id=${e.id}`} chevron><Done done={stats?.solved.has(`endgame:${e.id}`)} /><span className="min-w-0 flex-1 font-medium">{text(e.title)}</span><span className="shrink-0 text-small text-ink-2">{e.goal === 'win' ? t.training.win : t.training.holdDraw}</span></RowLink></li>
             ))}</ul>
           </Section>
         ))}
@@ -111,7 +110,7 @@ function Trainer({ endgame }: { endgame: Endgame }) {
       }
       panel={<>
         <div><p className="text-body">{endgame.goal === 'win' ? t.training.goalWin(colorName) : t.training.goalDraw(colorName)}</p></div>
-        <div className="border-t border-line pt-3"><h2 className="mb-1 text-small text-ink-3">{t.training.idea}</h2><p className="text-body leading-relaxed text-ink-2">{text(endgame.idea)}</p></div>
+        <div className="rounded-lg bg-raised p-4"><h2 className="mb-1 text-body">{t.training.idea}</h2><p className="text-body leading-relaxed text-ink-2">{text(endgame.idea)}</p></div>
         {verdict === 'lost' && <div className="flex gap-2"><Button size="sm" onClick={back}>{t.training.stepBack}</Button><ButtonLink size="sm" href={`/analysis?fen=${encodeURIComponent(game.position.toFen())}`}>{t.training.analyse}</ButtonLink></div>}
       </>}
     />

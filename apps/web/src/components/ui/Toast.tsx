@@ -19,9 +19,9 @@ export function Toaster() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--tabbar)+16px)] z-50 flex flex-col items-center gap-2 sm:items-end">
       {list.map((t) => (
-        <div key={t.id} className="pop pointer-events-auto flex max-w-sm items-center gap-3 rounded-lg bg-raised px-4 py-2.5 text-body shadow-pop">
-          <span className={cx(t.tone === 'danger' && 'text-danger')}>{t.text}</span>
-          {t.action && <button type="button" className="font-medium text-emerald hover:text-emerald-hover" onClick={() => { t.action!.run(); dismiss(t.id); }}>{t.action.label}</button>}
+        <div key={t.id} className="pop pointer-events-auto flex max-w-sm items-center gap-3 rounded-lg bg-tip px-4 py-3 text-body text-tip-ink shadow-pop">
+          <span className={cx(t.tone === 'danger' && 'font-medium')}>{t.text}</span>
+          {t.action && <button type="button" className="font-semibold underline underline-offset-4" onClick={() => { t.action!.run(); dismiss(t.id); }}>{t.action.label}</button>}
         </div>
       ))}
     </div>

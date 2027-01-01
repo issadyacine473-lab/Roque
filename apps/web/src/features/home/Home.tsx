@@ -1,94 +1,97 @@
 'use client';
 
-import { Game, type Move } from '@roque/chess-core';
-import { PERSONAS } from '@roque/chess-engine';
-import { RotateCcw } from 'lucide-react';
+import { Game } from '@roque/chess-core';
+import { PERSONA_ORDER, PERSONAS } from '@roque/chess-engine';
+import { MiniBoard } from '@roque/ui/board';
+import { Portrait } from '@roque/ui/portraits';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-import { ButtonLink, IconButton } from '@/components/ui/Button';
-import { Empty, Section } from '@/components/ui/Page';
-import { PlayBoard } from '@/features/game/PlayBoard';
-import { QuickPlay } from '@/features/play/QuickPlay';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Card, cardClass, Heading, Inset } from '@/components/ui/Card';
+import { Rail } from '@/components/ui/Rail';
+import { CoachList } from '@/features/profile/CoachList';
+import { QuickCard } from '@/features/play/QuickCard';
+import { strength } from '@/features/play/ComputerSetup';
+import { MedalStrip } from '@/features/profile/Medals';
 import { useT } from '@/i18n';
+import { cx } from '@/lib/cx';
+import { accuracyOf, insights } from '@/lib/insights';
 import { recentGames } from '@/lib/storage';
+import { personal } from '@/lib/personal';
 import { useStored } from '@/lib/useStored';
-import { playMove } from '@/lib/sound';
 import { hasSavedGame } from '@/stores/localGame';
-import { GameRows } from './GameRows';
+import { useSettings } from '@/stores/settings';
+import { DailyCard } from './DailyCard';
+import { GameCard } from './GameCard';
 
 type Saved = NonNullable<ReturnType<typeof hasSavedGame>>;
 
 /** The game left open, as it stands. */
-function ResumeBoard({ saved }: { saved: Saved }) {
+function Resume({ saved }: { saved: Saved }) {
   const t = useT();
+  const look = useSettings((s) => s.pieces);
   const game = useMemo(() => Game.fromUci(saved.moves, { fen: saved.config.fen ?? undefined, chess960: saved.config.chess960 }), [saved]);
   const { you, persona } = saved.config;
-  const yours = !you || game.turn === you;
   return (
-    <>
-      <PlayBoard position={game.position} orientation={you ?? 'w'} lastMove={game.history.at(-1)?.move} />
-      <Caption title={persona ? PERSONAS[persona].name : t.local.title} note={yours ? t.home.yourMove : t.home.theirMove}>
-        <ButtonLink href="/play/board" variant="primary">{t.home.resumeAction}</ButtonLink>
-      </Caption>
-    </>
+    <section aria-labelledby="resume">
+      <Heading id="resume">{t.hub.resume}</Heading>
+      <Inset>
+        <Card tight className="flex items-center gap-4">
+          <MiniBoard fen={game.position.toFen()} last={game.history.at(-1)?.move} orientation={you ?? 'w'} look={look} className="w-32 shrink-0 rounded-lg" />
+          <div className="grid min-w-0 flex-1 gap-3 pr-2">
+            <div><p className="truncate text-section font-semibold">{persona ? t.hub.against(PERSONAS[persona].name) : t.hub.solo}</p><p className="text-ink-2">{!you || game.turn === you ? t.home.yourMove : t.home.theirMove}</p></div>
+            <ButtonLink href="/play/board" variant="primary">{t.home.resumeAction}</ButtonLink>
+          </div>
+        </Card>
+      </Inset>
+    </section>
   );
 }
 
-/** A board to think on: both sides move, nothing is recorded. */
-function FreeBoard() {
+/** Eight characters to play against, weakest first. */
+function Opponents() {
   const t = useT();
-  const [game] = useState(() => new Game());
-  const [ply, setPly] = useState(0);
-  const move = (m: Move) => {
-    const before = game.position;
-    const { position } = game.play(m);
-    playMove({ capture: before.isCapture(m), castle: m.castle !== undefined, check: position.inCheck(), promotion: m.promotion !== undefined });
-    setPly(game.ply);
-  };
-  const last = game.history.at(-1);
+  const router = useRouter();
+  const set = useSettings((s) => s.set);
   return (
-    <>
-      <PlayBoard position={game.position} movable={game.outcome ? null : 'both'} onMove={move} lastMove={last?.move ?? null} drawable />
-      <Caption title={ply ? game.history.slice(-6).map(({ san }, i, list) => { const n = ply - list.length + i; return `${n % 2 === 0 ? `${n / 2 + 1}. ` : ''}${san}`; }).join(' ') : t.home.free} mono={ply > 0}>
-        {ply > 0 && <IconButton label={t.home.free} onClick={() => { game.undo(game.ply); setPly(0); }}><RotateCcw size={17} strokeWidth={1.6} /></IconButton>}
-        <ButtonLink href={ply ? `/analysis?fen=${encodeURIComponent(game.position.toFen())}` : '/analysis'} size="sm">{t.home.analyse}</ButtonLink>
-      </Caption>
-    </>
-  );
-}
-
-function Caption({ title, note, mono, children }: { title: string; note?: string; mono?: boolean; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-14 items-center gap-2 px-4 pt-2 min-[900px]:px-0">
-      <div className="min-w-0 flex-1">
-        <p className={mono ? 'truncate font-mono text-small text-ink-2' : 'truncate text-body'}>{title}</p>
-        {note && <p className="text-small text-ink-3">{note}</p>}
-      </div>
-      {children}
-    </div>
+    <Rail title={t.hub.opponents} href="/play/computer" more={t.hub.opponentsMore}>
+        {PERSONA_ORDER.map((id) => (
+          <li key={id} className={cx(cardClass, 'grid w-40 justify-items-center gap-3 px-3 pb-3 pt-5 text-center')}>
+            <Portrait id={id} size={84} />
+            <span className="grid w-full"><span className="truncate text-section font-semibold">{PERSONAS[id].name}</span><span className="line-clamp-2 min-h-10 text-small text-ink-2">{t.personas[id].style}</span><span className="tabular text-small text-ink-3">{strength(t, id)}</span></span>
+            <Button variant="soft" className="w-full" aria-label={`${t.hub.challenge} ${PERSONAS[id].name}`} onClick={() => { set({ opponent: id }); router.push('/play/computer'); }}>{t.hub.challenge}</Button>
+          </li>
+        ))}
+    </Rail>
   );
 }
 
 export function Home() {
   const t = useT();
   const [saved, setSaved] = useState<Saved | null>(null);
-  const games = useStored(() => recentGames(6));
-  useEffect(() => {
-    setSaved(hasSavedGame());
-    document.cookie = 'roque_home=1; path=/; max-age=31536000; samesite=lax';
-  }, []);
+  const games = useStored(() => recentGames(10));
+  const reviewed = useStored(insights);
+  const own = useStored(personal);
+  useEffect(() => setSaved(hasSavedGame()), []);
+  const accuracy = useMemo(() => new Map(reviewed?.analysed.map((i) => [i.record.id, accuracyOf(i)])), [reviewed]);
   return (
-    <div className="home">
+    <div className="feed">
       <h1 className="sr-only">{t.nav.home}</h1>
-      <div className="home-board">{saved ? <ResumeBoard saved={saved} /> : <FreeBoard />}</div>
-      <section className="home-side" aria-labelledby="quick-title">
-        <h2 id="quick-title" className="mb-4 text-section">{t.quick.title}</h2>
-        <QuickPlay />
-      </section>
-      <div className="home-lists">
-        <Section title={t.home.recent} aside={games && games.length > 5 ? <ButtonLink href="/profile" size="sm" variant="quiet">{t.common.seeAll}</ButtonLink> : undefined}>
-          {games === undefined ? <div className="h-32" /> : games.length ? <GameRows games={games.slice(0, 5)} /> : <Empty title={t.home.recentEmpty}>{t.home.recentEmptyHint}</Empty>}
-        </Section>
+      <div className="feed-main">
+        {saved && <Resume saved={saved} />}
+        <DailyCard />
+        {games && games.length > 0 && (
+          <Rail title={t.hub.yourGames} href="/profile/games" more={t.hub.all}>
+            {games.map((g) => <li key={g.id}><GameCard game={g} accuracy={accuracy.get(g.id) ?? null} /></li>)}
+          </Rail>
+        )}
+        <Opponents />
       </div>
+      <aside className="feed-rail">
+        <QuickCard className="max-[1159px]:hidden" />
+        {reviewed && reviewed.analysed.length > 0 && <CoachList insights={reviewed.analysed} />}
+        {own && <MedalStrip medals={own.medals} />}
+      </aside>
     </div>
   );
 }

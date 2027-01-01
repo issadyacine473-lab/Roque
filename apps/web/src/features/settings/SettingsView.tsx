@@ -6,6 +6,7 @@ import { THEME_IDS, THEMES } from '@roque/ui/themes';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { Slider, Switch } from '@/components/ui/Field';
 import { Page } from '@/components/ui/Page';
@@ -25,7 +26,7 @@ const SAMPLE = Position.fromFen('r1bq1rk1/pp2bppp/2n1pn2/3p4/3P1B2/2NBPN2/PP3PPP
 const LANGUAGES = { fr: 'Français', en: 'English' } as const;
 
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 border-t border-line pt-6"><h2 id={`${id}-title`} className="mb-4 text-section">{title}</h2>{children}</section>;
+  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="mb-3 px-1 text-[1.3125rem] leading-7">{title}</h2><Card className="grid gap-1">{children}</Card></section>;
 }
 const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2"><span className="text-body">{label}</span>{children}</div>;
 
@@ -58,10 +59,11 @@ export function SettingsView() {
 
   return (
     <Page title={l.title} width="lg">
-      <div className="grid gap-x-16 gap-y-10 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="order-2 grid gap-10 min-[1100px]:order-1">
+      <div className="grid gap-x-10 gap-y-8 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="order-2 grid min-w-0 gap-8 min-[1100px]:order-1">
           <section aria-labelledby="board-title">
-            <h2 id="board-title" className="mb-4 text-section">{l.board}</h2>
+            <h2 id="board-title" className="mb-3 px-1 text-[1.3125rem] leading-7">{l.board}</h2>
+            <Card>
             <div role="radiogroup" aria-label={l.theme} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
               {THEME_IDS.map((id) => {
                 const theme = THEMES[id];
@@ -86,7 +88,13 @@ export function SettingsView() {
               <Switch label={l.coordinates} checked={s.coordinates} onChange={(coordinates) => s.set({ coordinates })} />
               <Switch label={l.targets} checked={s.targets} onChange={(targets) => s.set({ targets })} />
             </div>
+            </Card>
           </section>
+          <Group id="display" title={l.display}>
+            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set({ appearance })} options={(['system', 'light', 'dark'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
+            <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
+            <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
+          </Group>
           <Group id="play" title={l.play}>
             <Switch label={l.premoves} description={l.premovesHint} checked={s.premoves} onChange={(premoves) => s.set({ premoves })} />
             <Switch label={l.autoQueen} checked={s.autoQueen} onChange={(autoQueen) => s.set({ autoQueen })} />
@@ -99,10 +107,6 @@ export function SettingsView() {
             <Switch label={l.sounds} checked={s.sound} onChange={(sound) => { s.set({ sound }); if (sound) play('move'); }} />
             {s.sound && <div onPointerUp={() => play('move')}><Slider label={l.volume} value={Math.round(s.volume * 100)} min={0} max={100} step={5} onChange={(v) => s.set({ volume: v / 100 })} format={(v) => `${v} %`} /></div>}
             {can.haptics && <Switch label={l.haptics} checked={s.haptics} onChange={(haptics) => s.set({ haptics })} />}
-          </Group>
-          <Group id="display" title={l.display}>
-            <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
-            <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
           </Group>
           <Group id="data" title={l.data}>
             <p className="mb-4 max-w-prose text-small text-ink-3">{l.exportHint}</p>

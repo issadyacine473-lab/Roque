@@ -110,7 +110,7 @@ const ART: Record<string, ReactNode> = {
 
 export function Portrait({ id, size = 48, className }: { id: string; size?: number; className?: string }) {
   return (
-    <svg viewBox="8 1 80 80" width={size} height={size} className={className} aria-hidden="true" style={{ borderRadius: Math.max(6, size * 0.14), background: '#131316', flexShrink: 0 }}>
+    <svg viewBox="8 1 80 80" width={size} height={size} className={className} aria-hidden="true" style={{ borderRadius: Math.max(8, size * 0.24), background: 'var(--color-portrait, #131316)', flexShrink: 0 }}>
       {ART[id] ?? ART.architect}
     </svg>
   );

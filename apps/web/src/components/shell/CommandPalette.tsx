@@ -2,6 +2,7 @@
 
 import { THEME_IDS } from '@roque/ui/themes';
 import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Icon, type IconName } from '@roque/ui/icons';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useT } from '@/i18n';
@@ -11,7 +12,7 @@ import { useSettings } from '@/stores/settings';
 import { PRIMARY, SOCIAL } from './destinations';
 import { closePalette, openPalette, usePalette } from './palette-store';
 
-interface Command { id: string; group: string; label: string; icon: LucideIcon; run: () => void; words?: string }
+interface Command { id: string; group: string; label: string; icon: LucideIcon | IconName; run: () => void; words?: string }
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -36,7 +37,7 @@ export function CommandPalette() {
   }, [open]);
   const t = useT();
   return (
-    <dialog ref={dialog} aria-label={t.palette.hint} onClose={closePalette} onPointerDown={(e) => { if (e.target === e.currentTarget) closePalette(); }} className="pop mt-[14vh] w-[calc(100vw-24px)] max-w-lg overflow-hidden rounded-xl bg-raised shadow-pop">
+    <dialog ref={dialog} aria-label={t.palette.hint} onClose={closePalette} onPointerDown={(e) => { if (e.target === e.currentTarget) closePalette(); }} className="pop mt-[14vh] w-[calc(100vw-24px)] max-w-lg overflow-hidden rounded-xl bg-surface shadow-pop">
       {open ? <PaletteBody /> : null}
     </dialog>
   );
@@ -98,7 +99,7 @@ function PaletteBody() {
           if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setIndex((active + (e.key === 'ArrowDown' ? 1 : -1) + ordered.length) % Math.max(1, ordered.length)); }
           if (e.key === 'Enter') { e.preventDefault(); pick(ordered[active]); }
         }}
-        className="h-12 w-full border-b border-line bg-transparent px-4 text-body outline-none placeholder:text-ink-3"
+        className="h-14 w-full border-b border-line bg-transparent px-4 text-body outline-none placeholder:text-ink-3"
       />
       <div ref={list} id="palette-list" role="listbox" aria-label={t.palette.hint} className="scroll-slim max-h-[46vh] overflow-y-auto p-1.5">
         {ordered.length === 0 && <p className="px-2.5 py-6 text-center text-small text-ink-3">{t.palette.empty}</p>}
@@ -108,8 +109,8 @@ function PaletteBody() {
             {ordered.filter((c) => c.group === group).map((command) => {
               const i = ordered.indexOf(command);
               return (
-                <div key={command.id} id={`cmd-${command.id}`} role="option" aria-selected={i === active} data-active={i === active} onPointerMove={() => setIndex(i)} onClick={() => pick(command)} className={cx('flex h-9 cursor-pointer items-center gap-3 rounded-md px-2.5 text-body', i === active ? 'bg-hover text-ink' : 'text-ink-2')}>
-                  <command.icon size={16} strokeWidth={1.6} className="text-ink-3" />
+                <div key={command.id} id={`cmd-${command.id}`} role="option" aria-selected={i === active} data-active={i === active} onPointerMove={() => setIndex(i)} onClick={() => pick(command)} className={cx('flex h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-body', i === active ? 'bg-raised text-ink' : 'text-ink-2')}>
+                  {typeof command.icon === 'string' ? <Icon name={command.icon} size={19} className="text-ink-3" /> : <command.icon size={18} strokeWidth={1.8} className="text-ink-3" />}
                   {command.label}
                 </div>
               );

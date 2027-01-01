@@ -1,11 +1,12 @@
 'use client';
 
 import { Game, parseSan, toUci, type Move } from '@roque/chess-core';
-import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { MiniBoard } from '@roque/ui/board';
+import { cardClass } from '@/components/ui/Card';
 import { Page } from '@/components/ui/Page';
 import { HistoryNav } from '@/features/game/HistoryNav';
 import { PlayBoard } from '@/features/game/PlayBoard';
@@ -16,8 +17,9 @@ import { localSan } from '@/lib/san';
 import { play as playSound, playMove } from '@/lib/sound';
 import { progress, recordAttempt } from '@/lib/training';
 import { useStored } from '@/lib/useStored';
+import { useSettings } from '@/stores/settings';
 import { CLASSICS, type Classic } from './content/history';
-import { ExerciseLayout, TurnMark, useText } from './parts';
+import { Done, ExerciseLayout, TurnMark, useText } from './parts';
 
 export function HistoryGames() {
   const id = useSearchParams().get('id');
@@ -25,17 +27,23 @@ export function HistoryGames() {
   return classic ? <Reenact key={classic.id} classic={classic} /> : <List />;
 }
 
+/** The first position worth stopping at. */
+const momentFen = (c: Classic) => { const g = new Game(); for (const san of c.moves.split(' ').slice(0, c.moments[0]!.ply - 1)) g.play(parseSan(g.position, san)!); return g.position.toFen(); };
+
 function List() {
   const t = useT();
   const text = useText();
   const stats = useStored(progress);
+  const look = useSettings((s) => s.pieces);
   return (
     <Page title={t.training.history} lead={t.training.historyNote}>
-      <ul>{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
-        <li key={c.id} className="border-t border-line"><Link href={`/training/history?id=${c.id}`} className="-mx-2 grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-x-4 rounded-md px-2 py-4 transition-colors duration-100 hover:bg-surface">
-          <span className="tabular font-mono text-small text-ink-3">{c.year}</span>
-          <span className="min-w-0"><span className="block font-serif text-[1.375rem] leading-7">{text(c.title)}</span><span className="block truncate text-small text-ink-2">{c.white}, {c.black}</span></span>
-          <span className="flex items-center gap-3 text-small text-ink-3">{t.training.moments(c.moments.length)}{stats?.solved.has(`history:${c.id}`) && <Check size={16} strokeWidth={2} className="text-emerald" aria-label={t.training.step.done} />}</span>
+      <ul className="grid gap-3 sm:grid-cols-2">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
+        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className={cx(cardClass, 'flex h-full gap-4 p-3 transition-colors duration-100 hover:bg-raised')}>
+          <MiniBoard fen={momentFen(c)} orientation={c.side} look={look} className="w-28 shrink-0 self-start rounded-lg" />
+          <span className="grid min-w-0 flex-1 content-between gap-2 py-1 pr-1">
+            <span><span className="tabular block text-small text-ink-2">{c.year}</span><span className="block text-section font-semibold">{text(c.title)}</span><span className="block text-small text-ink-2">{c.white}, {c.black}</span></span>
+            <span className="flex items-center justify-between gap-2 text-small text-ink-2">{t.training.moments(c.moments.length)}<Done done={stats?.solved.has(`history:${c.id}`)} /></span>
+          </span>
         </Link></li>
       ))}</ul>
     </Page>

@@ -1,7 +1,7 @@
 'use client';
 
 import { recommend } from '@roque/coaching';
-import { ArrowRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useMemo } from 'react';
 import { Empty, RowLink, Section } from '@/components/ui/Page';
 import { useT } from '@/i18n';
@@ -16,8 +16,8 @@ export function CoachList({ insights, limit = 3, empty }: { insights: readonly I
     <Section title={t.coach.title}>
       {found.length ? found.map((r) => (
         <RowLink key={r.weakness} href={r.href}>
-          <span className="min-w-0 flex-1"><span className="block text-body">{t.coach.weakness[r.weakness]}</span><span className="block text-small text-ink-3">{t.coach.seen(r.count, r.games)}</span></span>
-          <ArrowRight size={16} strokeWidth={1.6} className="text-ink-3" />
+          <span className="min-w-0 flex-1"><span className="block font-semibold">{t.coach.weakness[r.weakness]}</span><span className="block text-small text-ink-2">{t.coach.seen(r.count, r.games)}</span></span>
+          <ChevronRight size={18} strokeWidth={1.8} className="text-ink-3" />
         </RowLink>
       )) : <Empty title={t.home.coachEmpty} />}
     </Section>

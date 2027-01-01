@@ -35,7 +35,7 @@ export function AdvantageChart({ review, values, ply, go }: { review: Review; /*
           <clipPath id={clip}><rect width={W} height={H} rx="4" /></clipPath>
           <g clipPath={`url(#${clip})`}>
             <rect width={W} height={H} fill="var(--color-raised)" />
-            <path d={`${line}L${W} ${H}L0 ${H}Z`} fill="#d9dadc" opacity="0.9" />
+            <path d={`${line}L${W} ${H}L0 ${H}Z`} fill="var(--color-eval-w)" stroke="var(--color-line-strong)" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
             {phases.map((p) => <line key={p.phase} x1={px(p.from)} x2={px(p.from)} y1="0" y2={H} stroke="var(--color-ink-3)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" opacity="0.7" />)}
             <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--color-ink-3)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.65" />
           </g>

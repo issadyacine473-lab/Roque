@@ -3,11 +3,11 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { cx } from '@/lib/cx';
 
-export const cardClass = 'rounded-xl bg-surface';
+export const cardClass = 'on-card rounded-xl bg-surface';
 
 /** One subject per card. Cards never contain cards: inner groups use `bg-raised` wells. */
-export function Card({ children, className, as: Tag = 'div' }: { children: ReactNode; className?: string; as?: 'div' | 'section' | 'article' | 'li' }) {
-  return <Tag className={cx(cardClass, 'p-5', className)}>{children}</Tag>;
+export function Card({ children, className, tight, as: Tag = 'div' }: { children: ReactNode; className?: string; /** Less padding, for boards and media. */ tight?: boolean; as?: 'div' | 'section' | 'article' | 'li' }) {
+  return <Tag className={cx(cardClass, tight ? 'p-3' : 'p-5', className)}>{children}</Tag>;
 }
 
 /** Heading above a card or a row of cards, with an optional way to see the rest. */

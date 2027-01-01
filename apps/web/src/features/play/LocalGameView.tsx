@@ -25,7 +25,7 @@ import { resetEngine, engine } from '@/lib/engine';
 import { useLocalGame } from '@/stores/localGame';
 import { useSettings } from '@/stores/settings';
 
-const icon = { size: 17, strokeWidth: 1.6 } as const;
+const icon = { size: 20, strokeWidth: 1.9 } as const;
 
 export function LocalGameView() {
   const t = useT();
@@ -95,17 +95,17 @@ export function LocalGameView() {
   const copy = async (text: string) => { await navigator.clipboard.writeText(text); toast(t.common.copied); };
   const again = () => {
     const next = { ...config, you: you ? (you === 'w' ? 'b' : 'w') as 'w' | 'b' : null };
-    const me = t.common.you;
+    const me = settings.name || t.common.you;
     state.begin(next, { you: me, white: persona ? (next.you === 'w' ? me : persona.name) : t.common.white, black: persona ? (next.you === 'b' ? me : persona.name) : t.common.black });
     setViewPly(null); setFlipped(false); setPremove(null);
   };
 
   const strip = (color: 'w' | 'b') => {
     const isPersona = persona && color !== you;
-    const name = isPersona ? persona.name : persona ? t.common.you : color === 'w' ? t.common.white : t.common.black;
+    const name = isPersona ? persona.name : persona ? settings.name || t.common.you : color === 'w' ? t.common.white : t.common.black;
     return (
       <PlayerStrip
-        color={color} name={name} persona={isPersona ? persona.id : null} position={position}
+        color={color} name={name} avatar={persona && !isPersona ? settings.avatar : null} persona={isPersona ? persona.id : null} position={position}
         note={isPersona ? (thinking ? t.computer.thinking : settings.reactions && mood ? t.reactions[mood][persona.id] : undefined) : undefined}
         clock={clock && <Clock clock={clock} color={color} name={name} warn={color === you} />}
       />
@@ -145,15 +145,15 @@ export function LocalGameView() {
     </div>
   );
   const notice = engineError ? (
-    <div role="alert" className="flex items-center justify-between gap-3 border-t border-line py-3">
+    <div role="alert" className="flex items-center justify-between gap-3 rounded-lg bg-raised p-3">
       <span className="grid"><span className="text-body text-danger">{t.computer.engineFailed}</span><span className="text-small text-ink-3">{t.computer.engineFailedHint}</span></span>
       <Button size="sm" onClick={() => { resetEngine(); state.retryEngine(); }}>{t.common.retry}</Button>
     </div>
   ) : canClaim ? (
-    <div className="flex items-center justify-between gap-3 border-t border-line py-3"><span className="text-body">{t.end[game.claimableDraw()!]}</span><Button size="sm" onClick={state.claimDraw}>{t.game.claimDraw}</Button></div>
+    <div className="flex items-center justify-between gap-3 rounded-lg bg-raised p-3"><span className="text-body">{t.end[game.claimableDraw()!]}</span><Button size="sm" onClick={state.claimDraw}>{t.game.claimDraw}</Button></div>
   ) : null;
   const result = verdict && (
-    <div role="status" className="grid gap-0.5"><p className="text-section font-medium">{verdict.title}</p><p className="text-small text-ink-3">{verdict.detail}</p></div>
+    <div role="status" className="grid gap-0.5 rounded-lg bg-raised p-4"><p className="text-page font-bold">{verdict.title}</p><p className="text-body text-ink-2">{verdict.detail}</p></div>
   );
 
   return (
@@ -175,17 +175,17 @@ export function LocalGameView() {
           />
         }
         strip={<MoveList layout="strip" moves={moves} current={ply} onSelect={go} startPly={startPly(game)} className="h-10" />}
-        bar={<div className="grid gap-2 px-3 pb-2 pt-1">{result}{notice}<div className="flex">{actions}</div></div>}
+        bar={<div className="grid gap-2 p-2">{result}{notice}<div className="flex">{actions}</div></div>}
         side={
           <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
             {result && <div className="pb-4">{result}</div>}
-            <div className="flex items-center justify-between border-b border-line pb-1">
-              <h2 className="text-body font-medium">{persona ? persona.name : t.local.title}</h2>
+            <div className="flex items-center justify-between pb-1">
+              <h2 className="text-section">{persona ? persona.name : t.local.title}</h2>
               <HistoryNav ply={ply} last={last} go={go} className="-mr-2" />
             </div>
             <MoveList moves={moves} current={ply} onSelect={go} startPly={startPly(game)} className="min-h-0 flex-1 py-2" />
             {notice}
-            <div className="flex border-t border-line pt-3">{actions}</div>
+            <div className="flex pt-3">{actions}</div>
           </div>
         }
       />

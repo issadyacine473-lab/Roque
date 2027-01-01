@@ -23,7 +23,7 @@ export function Dialog({ open, onClose, title, children, footer, width = 420, hi
       onClose={onClose}
       onCancel={onClose}
       onPointerDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
-      className="pop max-h-[85dvh] w-[calc(100vw-32px)] overflow-hidden rounded-xl bg-surface shadow-pop max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]"
+      className="pop max-h-[85dvh] w-[calc(100vw-32px)] overflow-hidden on-card rounded-xl bg-surface shadow-pop max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]"
       style={{ maxWidth: width }}
     >
       {open ? (

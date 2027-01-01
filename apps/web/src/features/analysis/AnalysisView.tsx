@@ -1,7 +1,7 @@
 'use client';
 
 import { playLine, turningPoints, type Review, type ReviewedMove } from '@roque/analysis';
-import { nodeAt, parseUci, pathTo, toSan, type Color, type Move, type Position } from '@roque/chess-core';
+import { Game, nodeAt, parseSan, parseUci, pathTo, toSan, type Color, type Move, type Position } from '@roque/chess-core';
 import { formatScore, winPercent, type Score } from '@roque/chess-engine';
 import type { PersonaId } from '@roque/chess-engine';
 import { Cpu, Download, MoreHorizontal, Pencil, Play, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Shape } from '@roque/ui/board';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
+import { cardClass } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input, Textarea } from '@/components/ui/Field';
 import { Menu } from '@/components/ui/Menu';
@@ -20,6 +21,8 @@ import { HistoryNav } from '@/features/game/HistoryNav';
 import { PlayBoard } from '@/features/game/PlayBoard';
 import { PlayerStrip } from '@/features/game/PlayerStrip';
 import { useHistoryKeys } from '@/features/game/useHistoryKeys';
+import { CLASSICS } from '@/features/training/content/history';
+import { useText } from '@/features/training/parts';
 import { useLocale, useT } from '@/i18n';
 import { cx } from '@/lib/cx';
 import { identify, openingBook, openingName } from '@/lib/openings';
@@ -35,15 +38,16 @@ import { analysis, useAnalysis } from './store';
 import { NAGS, TreeView } from './TreeView';
 import { useEngineLines } from './useEngineLines';
 
-const icon = { size: 17, strokeWidth: 1.6 } as const;
+const icon = { size: 20, strokeWidth: 1.9 } as const;
 
 export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
+  const text = useText();
   const { tree, at, revision, game, study, review, running, failed } = useAnalysis();
-  const { engineOn, engineDepth, engineLines, reviewDepth, set } = useSettings();
+  const { avatar, engineOn, engineDepth, engineLines, reviewDepth, set } = useSettings();
   const busy = useOnline((s) => s.activeGames.length > 0);
   const [missing, setMissing] = useState(false);
   const [flipped, setFlipped] = useState(false);
@@ -59,16 +63,18 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const studyId = params.get('study');
   const wantsImport = params.get('import');
   const startPly = params.get('ply');
+  const classic = CLASSICS.find((c) => c.id === params.get('classic')) ?? null;
   useEffect(() => {
     let live = true;
     void (async () => {
       if (mode === 'game') { const ok = id !== null && await analysis.openGame(id); if (live) setMissing(!ok); if (ok && startPly) { const s = useAnalysis.getState(); let n = s.tree.root; for (let i = 0; i < Number(startPly) && n.children[0]; i++) n = n.children[0]; analysis.go(n.id); } }
       else if (studyId) { const ok = await analysis.openStudy(studyId); if (live) setMissing(!ok); }
+      else if (classic) { analysis.reset(); const g = new Game(); for (const san of classic.moves.split(' ')) g.play(parseSan(g.position, san)!); analysis.insert('', g.history.map((h) => h.uci)); }
       else if (fen || useAnalysis.getState().game || useAnalysis.getState().study) { try { analysis.reset(fen ?? undefined); } catch { analysis.reset(); } }
       if (live && wantsImport) setImporting(true);
     })();
     return () => { live = false; };
-  }, [mode, id, fen, studyId, wantsImport, startPly]);
+  }, [mode, id, fen, studyId, wantsImport, startPly, classic]);
   useEffect(() => () => analysis.stop(), []);
 
   const node = nodeAt(tree.root, at) ?? tree.root;
@@ -135,7 +141,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const strip = (color: Color) => {
     const sideOf = game && (color === 'w' ? game.white : game.black);
     const clock = onMain ? [...path].reverse().find((n) => (n.ply % 2 === 1) === (color === 'w') && n.clock !== undefined)?.clock : undefined;
-    return sideOf ? <PlayerStrip color={color} name={sideOf.name} rating={sideOf.rating} persona={(sideOf.persona as PersonaId | undefined) ?? null} position={position} clock={clock !== undefined && <span className="tabular font-mono text-section text-ink-3">{Math.floor(clock / 60)}:{String(Math.floor(clock % 60)).padStart(2, '0')}</span>} /> : null;
+    return sideOf ? <PlayerStrip color={color} name={sideOf.name} avatar={game?.you === color ? avatar : null} rating={sideOf.rating} persona={(sideOf.persona as PersonaId | undefined) ?? null} position={position} clock={clock !== undefined && <span className="tabular font-mono text-section text-ink-3">{Math.floor(clock / 60)}:{String(Math.floor(clock % 60)).padStart(2, '0')}</span>} /> : null;
   };
   const top = strip(orientation === 'w' ? 'b' : 'w');
   const bottom = strip(orientation);
@@ -149,7 +155,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   ) : judged ? <MoveNote move={judged} best={betterMove || null} sanBest={betterMove ? localSan(toSan(path.at(-2)?.position ?? tree.root.position, betterMove), locale) : null} onShow={judged.explanation?.line.length ? () => startDemo(judged) : undefined} /> : null;
 
   const enginePanel = (
-    <section aria-label={t.analysis.engine} className="border-b border-line pb-2">
+    <section aria-label={t.analysis.engine} className="pb-2">
       <div className="flex h-9 items-center gap-2">
         <button type="button" role="switch" aria-checked={engineOn && !busy} disabled={busy} onClick={() => set({ engineOn: !engineOn })} className={cx('-ml-1.5 flex h-7 items-center gap-2 rounded-sm px-1.5 text-small transition-colors duration-100 hover:bg-raised disabled:opacity-60', engineOn && !busy ? 'text-ink' : 'text-ink-3')}><Cpu size={15} strokeWidth={1.6} className={engineOn && !busy ? 'text-emerald' : ''} />{engineOn ? t.analysis.engine : t.analysis.engineOn}</button>
         {engineOn && !busy && <span className="tabular font-mono text-meta text-ink-3">{live ? t.analysis.depthOf(live.depth) : position.hasLegalMove() ? t.analysis.waiting : t.analysis.terminal}</span>}
@@ -171,7 +177,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const reviewPanel = game && (running ? (
     <div className="grid gap-2 py-3" role="status">
       <div className="flex items-center justify-between text-small"><span>{t.analysis.running} <span className="tabular ml-1 font-mono text-ink-3">{t.analysis.progress(running.done, running.total)}</span></span><Button size="sm" variant="quiet" onClick={analysis.stop}>{t.analysis.stop}</Button></div>
-      <div className="h-0.5 bg-line"><div className="h-full bg-emerald transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-raised"><div className="h-full rounded-full bg-emerald transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
     </div>
   ) : review ? (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 py-3">
@@ -206,7 +212,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
     </div>
   );
   const annotations = noting && at !== '' && (
-    <div className="grid gap-2 border-t border-line py-3">
+    <div className="grid gap-2 py-3">
       <div className="flex gap-1">{[3, 1, 5, 6, 2, 4].map((nag) => <button key={nag} type="button" aria-label={t.analysis.marks[nag]} title={t.analysis.marks[nag]} aria-pressed={node.nags.includes(nag)} onClick={() => analysis.annotate(at, { nag })} className={cx('h-7 w-9 rounded-sm font-mono text-small', node.nags.includes(nag) ? 'bg-hover text-ink' : 'text-ink-3 hover:bg-raised hover:text-ink')}>{NAGS[nag]}</button>)}</div>
       <Textarea aria-label={t.analysis.note} rows={2} placeholder={t.analysis.notePlaceholder} value={node.comment} onChange={(e) => analysis.annotate(at, { comment: e.target.value })} />
     </div>
@@ -219,7 +225,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
     </div>
   );
   const heading = (
-    <div className="min-w-0 flex-1"><h1 className="truncate text-body font-medium">{study?.title ?? (game ? (game.title && game.source === 'import' ? game.title : t.analysis.title) : t.analysis.free)}</h1>{opening && <p className="truncate text-small text-ink-3">{opening}</p>}</div>
+    <div className="min-w-0 flex-1"><h1 className="truncate text-section">{study?.title ?? (game ? (game.title && game.source === 'import' ? game.title : t.analysis.title) : classic ? text(classic.title) : t.analysis.free)}</h1>{opening && <p className="truncate text-small text-ink-3">{opening}</p>}</div>
   );
 
   return (
@@ -229,9 +235,9 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
         bottom={bottom ?? <div className="min-[900px]:h-12" />}
         board={<div className="with-eval"><EvalBar score={score} orientation={orientation} mated={mated} /><PlayBoard position={position} orientation={orientation} movable={position.hasLegalMove() ? 'both' : null} onMove={onMove} lastMove={shownMove} shapes={shapes} drawable badge={!demo && judged && shownMove && (NOTABLE.has(judged.quality) || judged.quality === 'best') ? { square: shownMove.to, node: <QualityMark quality={judged.quality} size={22} /> } : null} /></div>}
         bar={
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-1 px-4 pb-6 pt-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-1 p-3">
             <div className="flex items-center gap-2">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
-            {note && <div className="border-t border-line py-3">{note}</div>}
+            {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
             {reviewPanel}{enginePanel}{empty}
             {moves && <TreeView root={tree.root} at={at} review={review} revision={revision} className="max-h-72 py-2" />}
             {annotations}{footer}
@@ -241,11 +247,11 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
           <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
             <div className="flex items-center gap-2 pb-1">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
             {enginePanel}{reviewPanel}
-            {note && <div className="border-t border-line py-3">{note}</div>}
+            {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
             {empty}
-            {moves ? <TreeView root={tree.root} at={at} review={review} revision={revision} className="min-h-24 flex-1 border-t border-line py-2" /> : <div className="flex-1" />}
+            {moves ? <TreeView root={tree.root} at={at} review={review} revision={revision} className="min-h-24 flex-1 py-2" /> : <div className="flex-1" />}
             {annotations}
-            <div className="border-t border-line pt-2">{footer}</div>
+            <div className="pt-2">{footer}</div>
           </div>
         }
       />
@@ -312,7 +318,7 @@ function Summary({ review, white, black }: { review: Review; white: string; blac
   return (
     <table className="w-full text-small">
       <thead className="sr-only"><tr><th>{t.analysis.summary}</th><th>{white}</th><th>{black}</th></tr></thead>
-      <tbody className="[&_td]:py-0.5 [&_td]:text-right [&_td]:font-mono [&_td]:tabular-nums [&_th]:py-0.5 [&_th]:text-left [&_th]:font-normal [&_th]:text-ink-3">
+      <tbody className="[&_td]:py-0.5 [&_td]:text-right [&_td]:font-semibold [&_td]:tabular-nums [&_th]:py-0.5 [&_th]:text-left [&_th]:font-normal [&_th]:text-ink-3">
         <tr><th scope="row">{t.analysis.accuracy}</th><td className="w-20 text-body text-ink">{pct(review.white.accuracy)}</td><td className="w-20 text-body text-ink">{pct(review.black.accuracy)}</td></tr>
         <tr title={t.analysis.acplUnit}><th scope="row">{t.analysis.acpl}</th><td className="text-ink-2">{review.white.acpl === null ? '–' : Math.round(review.white.acpl)}</td><td className="text-ink-2">{review.black.acpl === null ? '–' : Math.round(review.black.acpl)}</td></tr>
       </tbody>
@@ -328,26 +334,26 @@ function Turning({ review, go }: { review: Review; go: (ply: number) => void }) 
   const rows = (['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'miss', 'mistake', 'blunder'] as const).filter((q) => review.white.counts[q] + review.black.counts[q] > 0);
   const phase = (v: { accuracy: number | null }) => (v.accuracy === null ? '–' : Math.round(v.accuracy));
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 pb-16 pt-4 min-[900px]:grid-cols-2 min-[900px]:px-8">
-      <section aria-labelledby="turning"><h2 id="turning" className="mb-1 text-body font-medium">{t.analysis.turning}</h2>
-        {moments.length === 0 && <p className="border-t border-line py-4 text-small text-ink-3">{t.analysis.turningNone}</p>}
+    <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 pt-6 min-[900px]:grid-cols-2 min-[900px]:px-8">
+      <section aria-labelledby="turning"><h2 id="turning" className="mb-3 px-1 text-[1.3125rem] leading-7">{t.analysis.turning}</h2><div className={cx(cardClass, 'p-2')}>
+        {moments.length === 0 && <p className="p-3 text-ink-2">{t.analysis.turningNone}</p>}
         <ol>{moments.map((m) => (
-          <li key={m.ply} className="border-t border-line"><button type="button" onClick={() => go(m.ply)} className="-mx-2 grid w-[calc(100%+1rem)] grid-cols-[20px_6.5rem_1fr] items-start gap-3 rounded-md px-2 py-2.5 text-left transition-colors duration-100 hover:bg-surface">
-            <QualityMark quality={m.quality} size={18} label={t.analysis.quality[m.quality]} className="mt-0.5" />
-            <span className="text-body"><span className="tabular mr-1 font-mono text-small text-ink-3">{Math.ceil(m.ply / 2)}{m.ply % 2 ? '.' : '…'}</span>{localSan(m.san, locale)}</span>
+          <li key={m.ply}><button type="button" onClick={() => go(m.ply)} className="grid w-full grid-cols-[24px_6rem_1fr] items-start gap-3 rounded-md px-3 py-3 text-left transition-colors duration-100 hover:bg-raised">
+            <QualityMark quality={m.quality} size={22} label={t.analysis.quality[m.quality]} />
+            <span className="font-semibold"><span className="tabular mr-1 text-small font-normal text-ink-3">{Math.ceil(m.ply / 2)}{m.ply % 2 ? '.' : '…'}</span>{localSan(m.san, locale)}</span>
             <span className="text-small text-ink-2">{m.explanation ? t.motif(m.explanation.motif) : m.quality === 'brilliant' ? t.analysis.sacrificeNote : ''}</span>
           </button></li>
-        ))}</ol>
+        ))}</ol></div>
       </section>
-      <section aria-labelledby="tally"><h2 id="tally" className="mb-1 text-body font-medium">{t.analysis.moves}</h2>
+      <section aria-labelledby="tally"><h2 id="tally" className="mb-3 px-1 text-[1.3125rem] leading-7">{t.analysis.moves}</h2><div className={cx(cardClass, 'px-5 py-3')}>
         <table className="w-full text-body">
-          <thead className="text-small text-ink-3"><tr className="border-t border-line"><th className="py-2 text-left font-normal" /><th className="w-20 py-2 text-right font-normal">{t.common.white}</th><th className="w-20 py-2 text-right font-normal">{t.common.black}</th></tr></thead>
-          <tbody className="[&_td]:text-right [&_td]:font-mono [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">
-            {rows.map((q) => <tr key={q} className="border-t border-line"><th scope="row" className="flex items-center gap-3 py-2"><QualityMark quality={q} size={16} />{t.analysis.quality[q]}</th><td>{review.white.counts[q]}</td><td>{review.black.counts[q]}</td></tr>)}
+          <thead className="text-small text-ink-3"><tr><th className="py-2 text-left font-normal" /><th className="w-20 py-2 text-right font-normal">{t.common.white}</th><th className="w-20 py-2 text-right font-normal">{t.common.black}</th></tr></thead>
+          <tbody className="[&_td]:text-right [&_td]:font-semibold [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">
+            {rows.map((q) => <tr key={q}><th scope="row" className="flex items-center gap-3 py-2"><QualityMark quality={q} size={20} />{t.analysis.quality[q]}</th><td>{review.white.counts[q]}</td><td>{review.black.counts[q]}</td></tr>)}
             {(['opening', 'middlegame', 'endgame'] as const).filter((p) => review.white.phases[p].moves + review.black.phases[p].moves > 0).map((p) => <tr key={p} className="border-t border-line text-ink-2"><th scope="row" className="py-2">{t.analysis.accuracy}, {t.analysis.phase[p].toLowerCase()}</th><td>{phase(review.white.phases[p])}</td><td>{phase(review.black.phases[p])}</td></tr>)}
           </tbody>
         </table>
-        <p className="mt-4 text-small"><Link href="/method" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p>
+        <p className="mt-4 text-small"><Link href="/method" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p></div>
       </section>
     </div>
   );

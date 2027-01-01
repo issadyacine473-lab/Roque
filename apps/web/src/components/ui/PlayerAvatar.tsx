@@ -4,7 +4,7 @@ import { Portrait } from '@roque/ui/portraits';
 import { cx } from '@/lib/cx';
 
 /** Backdrops for piece avatars, dark enough for both piece colours in either theme. */
-export const AVATAR_COLORS = { ink: '#111513', moss: '#2f4a3c', slate: '#33415a', plum: '#4a3352', clay: '#6a3f33', ochre: '#6b5529', teal: '#1f4d50', stone: '#4b4f4d' } as const;
+export const AVATAR_COLORS = { ink: 'var(--color-avatar-ink)', moss: '#2f4a3c', slate: '#33415a', plum: '#4a3352', clay: '#6a3f33', ochre: '#6b5529', teal: '#1f4d50', stone: '#4b4f4d' } as const;
 export type AvatarColor = keyof typeof AVATAR_COLORS;
 export const AVATAR_PIECES: PieceType[] = ['n', 'k', 'q', 'r', 'b', 'p'];
 

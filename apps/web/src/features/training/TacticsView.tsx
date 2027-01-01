@@ -17,10 +17,10 @@ import { database } from '@/lib/storage';
 function PuzzleFacts({ puzzle, done, children }: { puzzle: Puzzle; done: boolean; children?: React.ReactNode }) {
   const t = useT();
   return (
-    <dl className="grid gap-2 border-t border-line pt-3 text-body">
-      <div className="flex justify-between"><dt className="text-ink-3">{t.training.source}</dt><dd className="font-mono text-small text-ink-2">{puzzle.id}</dd></div>
-      {done && <><div className="flex justify-between"><dt className="text-ink-3">{t.training.difficulty}</dt><dd className="tabular font-mono">{puzzle.rating}</dd></div>
-        <div className="flex justify-between gap-6"><dt className="text-ink-3">{t.training.theme}</dt><dd className="text-right">{puzzle.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 4).map((x) => t.puzzleThemes[x]).join(', ') || '–'}</dd></div></>}
+    <dl className="grid gap-2 rounded-lg bg-raised p-4 text-body">
+      <div className="flex justify-between"><dt className="text-ink-2">{t.training.source}</dt><dd className="text-small text-ink-2">{puzzle.id}</dd></div>
+      {done && <><div className="flex justify-between"><dt className="text-ink-2">{t.training.difficulty}</dt><dd className="tabular font-semibold">{puzzle.rating}</dd></div>
+        <div className="flex justify-between gap-6"><dt className="text-ink-2">{t.training.theme}</dt><dd className="text-right">{puzzle.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 4).map((x) => t.puzzleThemes[x]).join(', ') || '–'}</dd></div></>}
       {children}
     </dl>
   );
@@ -69,8 +69,8 @@ export function TacticsView() {
       panel={
         <>
           <div title={t.training.strengthHint}>
-            <p className="text-small text-ink-3">{t.training.strength}</p>
-            <p className="flex items-baseline gap-2"><span className="tabular font-mono text-page">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular font-mono text-body ${delta >= 0 ? 'text-emerald' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
+            <p className="text-small text-ink-2">{t.training.strength}</p>
+            <p className="flex items-baseline gap-2"><span className="tabular text-display font-bold">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-emerald' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
           </div>
           <label className="grid gap-1.5 text-small text-ink-2">{t.training.theme}
             <Select value={theme ?? ''} className="w-full [&>select]:w-full" onChange={(e) => router.replace(e.target.value ? `/training/tactics?theme=${e.target.value}` : '/training/tactics', { scroll: false })}>

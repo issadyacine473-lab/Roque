@@ -9,7 +9,7 @@ import { useSettings } from '@/stores/settings';
  * player strips are visible; everything else lives in one side column, which
  * becomes a strip and a bar under the board on phones.
  */
-export function GameLayout({ top, board, bottom, side, strip, bar }: { top: ReactNode; board: ReactNode; bottom: ReactNode; side: ReactNode; /** Phone only: moves. */ strip?: ReactNode; /** Phone only: actions. */ bar?: ReactNode }) {
+export function GameLayout({ top, board, bottom, side, strip, bar, fit }: { top: ReactNode; board: ReactNode; bottom: ReactNode; side: ReactNode; /** Phone only: moves. */ strip?: ReactNode; /** Phone only: actions. */ bar?: ReactNode; /** The side panel hugs its content. */ fit?: boolean }) {
   const left = useSettings((s) => s.panel === 'left');
   return (
     <div className={cx('game-grid', left && 'game-grid-left')}>
@@ -18,9 +18,9 @@ export function GameLayout({ top, board, bottom, side, strip, bar }: { top: Reac
         <div className="game-square">{board}</div>
         {bottom}
         {strip && <div className="min-[900px]:hidden">{strip}</div>}
-        {bar && <div className="min-[900px]:hidden">{bar}</div>}
+        {bar && <div className="px-3 pt-2 min-[900px]:hidden"><div className="on-card rounded-xl bg-surface p-1">{bar}</div></div>}
       </div>
-      <aside className="game-side">{side}</aside>
+      <aside className={cx('game-side on-card', fit && 'game-side-fit')}>{side}</aside>
     </div>
   );
 }

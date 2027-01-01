@@ -57,26 +57,26 @@ export function RushView() {
   return (
     <ExerciseLayout
       title={t.training.rush} back="/training" board={<SolverBoard solver={solver} />}
-      aside={phase === 'running' && mode !== 'survival' ? <span className={cx('tabular pr-2 font-mono text-page', left < 20_000 ? 'text-warn' : 'text-ink')} role="timer">{formatClock(left)}</span> : undefined}
+      aside={phase === 'running' && mode !== 'survival' ? <span className={cx('tabular pr-2 text-page font-bold', left < 20_000 ? 'text-warn' : 'text-ink')} role="timer">{formatClock(left)}</span> : undefined}
       status={failed ? <p role="alert" className="text-body text-danger">{t.training.loadFailed}</p> : phase === 'running' ? <span className="flex items-center gap-2.5 text-body"><TurnMark color={solver.you} />{t.training.turn[solver.you]}</span> : phase === 'over' ? <p className="text-body">{t.training.rushOver}</p> : <p className="text-body text-ink-2">{t.training.rushNote}</p>}
       panel={
         <>
           {phase === 'running' ? (
             <>
-              <div><p className="text-small text-ink-3">{t.training.score}</p><p className="tabular font-mono text-display">{score}</p></div>
+              <div><p className="text-small text-ink-3">{t.training.score}</p><p className="tabular text-[4rem] font-bold leading-none tracking-[-0.03em]">{score}</p></div>
               <p className="text-body text-ink-2">{t.training.attemptsLeft(LIVES - lost)}</p>
               <div><Button size="sm" variant="quiet" onClick={() => finish(score)} className="-ml-3">{t.analysis.stop}</Button></div>
             </>
           ) : (
             <>
-              {phase === 'over' && <div><p className="text-small text-ink-3">{t.training.score}</p><p className="flex items-baseline gap-3"><span className="tabular font-mono text-display">{score}</span>{record && <span className="text-body text-gold">{t.training.newBest}</span>}</p></div>}
+              {phase === 'over' && <div><p className="text-small text-ink-3">{t.training.score}</p><p className="flex items-baseline gap-3"><span className="tabular text-[4rem] font-bold leading-none tracking-[-0.03em]">{score}</span>{record && <span className="font-semibold text-gold">{t.training.newBest}</span>}</p></div>}
               <Segmented label={t.training.rush} value={mode} onChange={setMode} options={(['3', '5', 'survival'] as const).map((value) => ({ value, label: value === 'survival' ? '∞' : `${value} min`, title: t.training.rushModes[value] }))} />
               <p className="text-small text-ink-3">{t.training.rushRule} {stats?.best[mode] ? `${t.training.best} : ${stats.best[mode]}.` : ''}</p>
-              <div><Button variant="primary" size="lg" onClick={begin}>{phase === 'over' ? t.training.again : t.training.start}</Button></div>
+              <div className="grid"><Button variant="primary" size="lg" onClick={begin}>{phase === 'over' ? t.training.again : t.training.start}</Button></div>
             </>
           )}
           {phase === 'over' && lost > 0 && (
-            <div><h2 className="mb-1 text-body font-medium">{t.training.missed}</h2><ul>{results.filter((r) => !r.ok).map(({ puzzle: p }) => <li key={p.id} className="flex items-center justify-between border-t border-line py-2 text-body"><span>{p.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 2).map((x) => t.puzzleThemes[x]).join(', ') || p.id}<span className="tabular ml-2 font-mono text-small text-ink-3">{p.rating}</span></span><ButtonLink size="sm" variant="quiet" href="/training/review">{t.training.review}</ButtonLink></li>)}</ul></div>
+            <div><h2 className="mb-1 text-body font-medium">{t.training.missed}</h2><ul>{results.filter((r) => !r.ok).map(({ puzzle: p }) => <li key={p.id} className="flex items-center justify-between py-1.5 text-body"><span>{p.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 2).map((x) => t.puzzleThemes[x]).join(', ') || p.id}<span className="tabular ml-2 font-mono text-small text-ink-3">{p.rating}</span></span><ButtonLink size="sm" variant="quiet" href="/training/review">{t.training.review}</ButtonLink></li>)}</ul></div>
           )}
         </>
       }

@@ -4,6 +4,7 @@ import { materialOf, type Color, type Position } from '@roque/chess-core';
 import { PieceGlyph } from '@roque/ui/pieces';
 import { Portrait } from '@roque/ui/portraits';
 import type { ReactNode } from 'react';
+import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
 import { useSettings } from '@/stores/settings';
@@ -30,27 +31,17 @@ export function Captured({ position, color }: { position: Position; color: Color
   );
 }
 
-export function Avatar({ name, persona, size = 36 }: { name: string; persona?: string | null; size?: number }) {
-  if (persona) return <Portrait id={persona} size={size} />;
-  return (
-    <span aria-hidden="true" className="grid shrink-0 place-items-center rounded-md bg-raised font-medium text-ink-2" style={{ width: size, height: size, fontSize: size * 0.4 }}>{name.slice(0, 1).toUpperCase()}</span>
-  );
-}
-
-export function PlayerStrip({ name, persona, rating, provisional, color, position, clock, note, online }: {
-  name: string; persona?: string | null; rating?: number; provisional?: boolean; color: Color; position: Position; clock?: ReactNode; note?: ReactNode; online?: boolean;
+export function PlayerStrip({ name, avatar, persona, rating, provisional, color, position, clock, note, online }: {
+  name: string; avatar?: string | null; persona?: string | null; rating?: number; provisional?: boolean; color: Color; position: Position; clock?: ReactNode; note?: ReactNode; online?: boolean;
 }) {
   const t = useT();
   return (
     <div className="flex h-12 items-center gap-3 px-3 min-[900px]:px-0">
-      <span className="relative">
-        <Avatar name={name} persona={persona} />
-        {online === false && <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-base bg-ink-3" />}
-      </span>
+      {persona ? <Portrait id={persona} size={38} /> : <PlayerAvatar name={name} avatar={avatar} size={38} online={online} />}
       <div className="grid min-w-0 flex-1 content-center gap-0.5">
         <div className="flex items-baseline gap-2">
-          <span className="truncate text-body font-medium">{name}</span>
-          {rating !== undefined && <span className="tabular font-mono text-small text-ink-3" title={provisional ? t.game.provisional : undefined}>{rating}{provisional ? '?' : ''}</span>}
+          <span className="truncate font-semibold">{name}</span>
+          {rating !== undefined && <span className="tabular text-small text-ink-2" title={provisional ? t.game.provisional : undefined}>{rating}{provisional ? '?' : ''}</span>}
         </div>
         <div className="flex h-4 min-w-0 items-center gap-2 empty:hidden"><Captured position={position} color={color} />{note && <span className="truncate text-meta text-ink-3">{note}</span>}</div>
       </div>

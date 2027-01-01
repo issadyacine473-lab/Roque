@@ -1,12 +1,9 @@
 'use client';
 
 import { CORRESPONDENCE_DAYS, parseTimeControl, QUICK_CONTROLS, TIME_CONTROLS, type GameSetup } from '@roque/shared';
-import { PERSONA_ORDER, PERSONAS } from '@roque/chess-engine';
 import { PieceGlyph } from '@roque/ui/pieces';
-import { Portrait } from '@roque/ui/portraits';
 import { Bot, Link2, Shuffle, Users } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -17,24 +14,22 @@ import { cx } from '@/lib/cx';
 import { features } from '@/lib/env';
 import { useIdentity } from '@/stores/identity';
 import { connect, online, useOnline } from '@/stores/online';
-import { useLocalGame } from '@/stores/localGame';
 import { useSettings } from '@/stores/settings';
 
-const cell = 'relative flex h-10 items-center justify-center font-mono text-body tracking-[-0.02em] transition-colors duration-100 has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-emerald';
+const cell = 'relative flex h-11 items-center justify-center rounded-md text-body font-medium tabular transition-colors duration-100 has-focus-visible:z-10 has-focus-visible:outline-2 has-focus-visible:outline-emerald';
 
-/** Nine controls on one sheet, ruled rather than boxed. */
+/** Nine controls on one sheet. */
 export function ControlGrid({ value, onChange }: { value: string; onChange: (control: string) => void }) {
   const t = useT();
   return (
-    <div role="radiogroup" aria-label={t.quick.control} className="overflow-hidden rounded-lg border border-line">
-      {QUICK_CONTROLS.map(([speed, controls], row) => (
-        <div key={speed} className={cx('grid grid-cols-[4.75rem_1fr_1fr_1fr] items-center', row > 0 && 'border-t border-line')}>
-          <span className="pl-3 text-small text-ink-3">{t.time[speed]}</span>
+    <div role="radiogroup" aria-label={t.quick.control} className="grid gap-1.5">
+      {QUICK_CONTROLS.map(([speed, controls]) => (
+        <div key={speed} className="grid grid-cols-[4.5rem_1fr_1fr_1fr] items-center gap-1.5">
+          <span className="text-small text-ink-2">{t.time[speed]}</span>
           {controls.map((control) => (
-            <label key={control} className={cx(cell, 'border-l border-line', value === control ? 'bg-hover text-ink' : 'text-ink-2 hover:bg-raised hover:text-ink')}>
+            <label key={control} className={cx(cell, value === control ? 'bg-emerald-soft font-semibold text-emerald' : 'bg-control text-ink hover:bg-hover')}>
               <input type="radio" name="quick-control" className="absolute inset-0 opacity-0" checked={value === control} onChange={() => onChange(control)} aria-label={`${t.time[speed]} ${control}`} />
               {control}
-              {value === control && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald" />}
             </label>
           ))}
         </div>
@@ -52,24 +47,24 @@ export function ControlDialog({ open, onClose, value, onChange, correspondence, 
   const valid = parseTimeControl(custom) !== null;
   const pick = (control: string | null) => { onChange(control); onClose(); };
   const chip = (control: string, label = control) => (
-    <button key={control} type="button" aria-pressed={value === control} onClick={() => pick(control)} className={cx('h-9 rounded-md border px-3 font-mono text-body transition-colors duration-100', value === control ? 'border-emerald/60 bg-hover text-ink' : 'border-line text-ink-2 hover:border-line-strong hover:text-ink')}>{label}</button>
+    <button key={control} type="button" aria-pressed={value === control} onClick={() => pick(control)} className={cx('h-11 min-w-16 rounded-md px-3.5 text-body font-medium tabular transition-colors duration-100', value === control ? 'bg-emerald-soft font-semibold text-emerald' : 'bg-control text-ink hover:bg-hover')}>{label}</button>
   );
   return (
     <Dialog open={open} onClose={onClose} title={t.quick.control} width={460}>
       <div className="grid gap-5">
         {(Object.keys(TIME_CONTROLS) as (keyof typeof TIME_CONTROLS)[]).map((speed) => (
-          <div key={speed} className="grid grid-cols-[5.5rem_1fr] items-baseline gap-2">
+          <div key={speed} className="grid grid-cols-[5.5rem_1fr] items-center gap-2">
             <span className="text-small text-ink-3">{t.time[speed]}</span>
             <div className="flex flex-wrap gap-2">{TIME_CONTROLS[speed].map((c) => chip(c))}</div>
           </div>
         ))}
         {correspondence && (
-          <div className="grid grid-cols-[5.5rem_1fr] items-baseline gap-2">
+          <div className="grid grid-cols-[5.5rem_1fr] items-center gap-2">
             <span className="text-small text-ink-3">{t.time.correspondence}</span>
             <div className="flex flex-wrap gap-2">{CORRESPONDENCE_DAYS.map((d) => chip(`${d}d`, `${d} ${t.time.perMove(d).split(' ')[1]}`))}</div>
           </div>
         )}
-        {unlimited && <button type="button" onClick={() => pick(null)} className={cx('h-9 justify-self-start rounded-md border px-3 text-body', value === null ? 'border-emerald/60 bg-hover' : 'border-line text-ink-2 hover:text-ink')}>{t.time.unlimited}</button>}
+        {unlimited && <button type="button" onClick={() => pick(null)} className={cx('h-11 justify-self-start rounded-md px-4 text-body font-medium', value === null ? 'bg-emerald-soft font-semibold text-emerald' : 'bg-control hover:bg-hover')}>{t.time.unlimited}</button>}
         <div className="border-t border-line pt-4">
           <p className="mb-1 text-body">{t.quick.customControl}</p>
           <Slider label={t.quick.minutes} value={minutes} min={0} max={60} step={minutes < 2 ? 0.5 : 1} onChange={setMinutes} />
@@ -133,7 +128,6 @@ export function QuickPlay() {
     </div>
   );
 
-  if (!features.online) return <ComputerQuick />;
   if (seeking) {
     return (
       <div className="grid gap-4" role="status">
@@ -162,51 +156,6 @@ export function QuickPlay() {
       {status === 'offline' && <p role="status" className="text-small text-ink-3"><span className="text-warn">{t.quick.offline}.</span> {t.quick.offlineHint}</p>}
       <div className="border-t border-line pt-2">{others}</div>
       <ControlDialog open={dialog} onClose={() => setDialog(false)} value={control} onChange={(c) => c && set({ control: c })} correspondence />
-    </div>
-  );
-}
-
-/** Without a game server, the same gesture starts a game against the computer. */
-function ComputerQuick() {
-  const t = useT();
-  const router = useRouter();
-  const begin = useLocalGame((s) => s.begin);
-  const { control, color, opponent, set } = useSettings();
-  const [dialog, setDialog] = useState(false);
-  const listed = QUICK_CONTROLS.some(([, list]) => list.includes(control));
-  const start = () => {
-    const you = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color === 'white' ? 'w' : 'b';
-    const name = PERSONAS[opponent].name;
-    begin({ mode: 'computer', persona: opponent, you, fen: null, chess960: false, control, autoFlip: false }, { you: t.common.you, white: you === 'w' ? t.common.you : name, black: you === 'b' ? t.common.you : name });
-    router.push('/play/board');
-  };
-  return (
-    <div className="grid gap-5">
-      <div className="grid gap-3">
-        <div role="radiogroup" aria-label={t.computer.choose} className="flex justify-between">
-          {PERSONA_ORDER.map((id) => (
-            <label key={id} title={PERSONAS[id].name} className={cx('relative rounded-md outline-2 outline-offset-2 transition-[outline-color,opacity] duration-100 has-focus-visible:outline-emerald', opponent === id ? 'outline-emerald' : 'opacity-70 outline-transparent hover:opacity-100')}>
-              <input type="radio" name="quick-opponent" className="absolute inset-0 opacity-0" checked={opponent === id} onChange={() => set({ opponent: id })} aria-label={`${PERSONAS[id].name}, ${t.personas[id].style}`} />
-              <Portrait id={id} size={34} />
-            </label>
-          ))}
-        </div>
-        <p className="text-body">{PERSONAS[opponent].name}<span className="ml-2 text-small text-ink-3">{t.personas[opponent].style}</span></p>
-      </div>
-      <div className="grid gap-2">
-        <ControlGrid value={control} onChange={(c) => set({ control: c })} />
-        <button type="button" onClick={() => setDialog(true)} className="flex h-8 items-center justify-between rounded-md px-3 text-small text-ink-3 transition-colors duration-100 hover:bg-raised hover:text-ink">
-          {t.quick.more}{!listed && <span className="font-mono text-ink">{control}</span>}
-        </button>
-      </div>
-      <ColorPicker value={color} onChange={(c) => set({ color: c })} />
-      <Button variant="primary" size="lg" onClick={start}>{t.quick.play}<span className="font-mono text-small opacity-70">{control}</span></Button>
-      <div className="grid border-t border-line pt-2">
-        {([['/play/computer', Bot, t.quick.options], ['/play/local', Users, t.quick.local]] as const).map(([href, Icon, label]) => (
-          <Link key={href} href={href} className="-mx-2 flex h-10 items-center gap-3 rounded-md px-2 text-body text-ink-2 transition-colors duration-100 hover:bg-raised hover:text-ink"><Icon size={17} strokeWidth={1.6} className="text-ink-3" />{label}</Link>
-        ))}
-      </div>
-      <ControlDialog open={dialog} onClose={() => setDialog(false)} value={control} onChange={(c) => c && set({ control: c })} />
     </div>
   );
 }

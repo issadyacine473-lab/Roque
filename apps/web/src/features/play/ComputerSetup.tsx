@@ -7,6 +7,7 @@ import { Portrait } from '@roque/ui/portraits';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { cardClass } from '@/components/ui/Card';
 import { Page } from '@/components/ui/Page';
 import { Field, Input, Slider } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -62,7 +63,8 @@ export function ComputerSetup() {
   const initialFen = useSearchParams().get('fen');
   const router = useRouter();
   const begin = useLocalGame((s) => s.begin);
-  const { color, opponent: id, set } = useSettings();
+  const { color, opponent: id, name, set } = useSettings();
+  const me = name || t.common.you;
   const setId = (opponent: PersonaId) => set({ opponent });
   const options = useStartOptions(null);
   const [seeded, setSeeded] = useState(false);
@@ -73,32 +75,31 @@ export function ComputerSetup() {
   const start = () => {
     const you = color === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : color === 'white' ? 'w' : 'b';
     begin({ mode: 'computer', persona: id, you, fen: options.startFen, chess960: options.chess960, control: options.control, autoFlip: false },
-      { you: t.common.you, white: you === 'w' ? t.common.you : persona.name, black: you === 'b' ? t.common.you : persona.name });
+      { you: me, white: you === 'w' ? me : persona.name, black: you === 'b' ? me : persona.name });
     router.push('/play/board');
   };
 
   return (
     <Page title={t.computer.title} lead={t.computer.lead} width="lg">
-      <div className="grid gap-x-12 gap-y-8 min-[900px]:grid-cols-[1fr_320px]">
-        <div role="radiogroup" aria-label={t.computer.choose} className="grid content-start sm:grid-cols-2 sm:gap-x-8">
+      <div className="grid gap-6 min-[900px]:grid-cols-[1fr_340px]">
+        <div role="radiogroup" aria-label={t.computer.choose} className="grid content-start gap-3 sm:grid-cols-2">
           {PERSONA_ORDER.map((key) => {
             const p = PERSONAS[key];
             const selected = key === id;
             return (
-              <label key={key} className={cx('relative -mx-3 flex items-center gap-4 rounded-lg px-3 py-3 transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-emerald', selected ? 'bg-raised' : 'hover:bg-surface')}>
+              <label key={key} className={cx(cardClass, 'relative flex items-center gap-4 p-4 outline-2 outline-offset-[-2px] transition-[outline-color,background-color] duration-100', selected ? 'outline-emerald' : 'outline-transparent hover:bg-raised')}>
                 <input type="radio" name="persona" className="absolute inset-0 opacity-0" checked={selected} onChange={() => setId(key)} aria-label={`${p.name}, ${t.personas[key].style}`} />
                 <Portrait id={key} size={64} />
                 <span className="grid min-w-0 gap-0.5">
-                  <span className="text-section font-medium">{p.name}</span>
+                  <span className="text-section font-semibold">{p.name}</span>
                   <span className="text-small text-ink-2">{t.personas[key].style}</span>
-                  <span className="tabular font-mono text-meta text-ink-3">{strength(t, key)}</span>
+                  <span className="tabular text-small text-ink-3">{strength(t, key)}</span>
                 </span>
-                {selected && <span className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-emerald" />}
               </label>
             );
           })}
         </div>
-        <div className="grid content-start gap-6 min-[900px]:sticky min-[900px]:top-10">
+        <div className={cx(cardClass, 'grid content-start gap-6 p-5 min-[900px]:sticky min-[900px]:top-8 min-[900px]:self-start')}>
           <div className="grid gap-2">
             <p className="text-body text-ink-2">{t.personas[id].text}</p>
             <p className="text-small text-ink-3">{t.personas[id].openings}</p>

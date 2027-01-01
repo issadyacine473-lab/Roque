@@ -34,7 +34,7 @@ export function ImportDialog({ open, onClose, onTree }: { open: boolean; onClose
         <div>
           <p className="mb-2 text-small text-ink-3">{t.analysis.importMany(many.length)}</p>
           <ul className="scroll-slim max-h-80 overflow-y-auto">
-            {many.slice(0, 200).map((pgn, i) => { const [names, result] = label(pgn); return <li key={i} className="border-t border-line"><button type="button" onClick={() => { setMany([]); read(pgn); }} className="flex w-full justify-between gap-4 rounded-sm px-2 py-2.5 text-left text-body hover:bg-hover"><span className="truncate">{names}</span><span className="font-mono text-small text-ink-3">{result}</span></button></li>; })}
+            {many.slice(0, 200).map((pgn, i) => { const [names, result] = label(pgn); return <li key={i} className=""><button type="button" onClick={() => { setMany([]); read(pgn); }} className="flex w-full justify-between gap-4 rounded-sm px-2 py-2.5 text-left text-body hover:bg-hover"><span className="truncate">{names}</span><span className="font-mono text-small text-ink-3">{result}</span></button></li>; })}
           </ul>
         </div>
       ) : (
