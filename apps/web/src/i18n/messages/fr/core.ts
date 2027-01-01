@@ -19,7 +19,7 @@ export const core = {
     colors: { w: 'blanc', b: 'noir' },
     flip: 'Retourner l’échiquier',
   },
-  time: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapide', classical: 'Classique', correspondence: 'Correspondance', chess960: 'Chess960', perMove: (n: number) => `${n} jour${n > 1 ? 's' : ''} par coup`, unlimited: 'Sans pendule' },
+  time: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapide', classical: 'Classique', correspondence: 'Correspondance', chess960: 'Chess960', perMove: (n: number) => `${n} jour${n > 1 ? 's' : ''} par coup`, unlimited: 'Sans pendule', minutes: (n: number) => `${String(n).replace('.', ',')} min` },
   end: {
     checkmate: 'Échec et mat', stalemate: 'Pat', deadPosition: 'Mat impossible', fivefoldRepetition: 'Cinquième répétition', seventyFiveMoves: '75 coups sans prise ni poussée', threefoldRepetition: 'Triple répétition', fiftyMoves: '50 coups sans prise ni poussée', agreement: 'Accord mutuel', resignation: 'Abandon', timeout: 'Temps écoulé', timeoutInsufficientMaterial: 'Temps écoulé, mat impossible', abandonment: 'Départ de la partie', aborted: 'Partie annulée',
     whiteWins: 'Les Blancs gagnent', blackWins: 'Les Noirs gagnent', draw: 'Partie nulle', youWin: 'Tu gagnes', youLose: 'Tu perds', cancelled: 'Annulée',

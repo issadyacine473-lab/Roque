@@ -17,8 +17,8 @@ export function Symbol({ size = 24, tone = 'brand', className, title }: MarkProp
   const base = small ? SYMBOL.baseSmall : SYMBOL.base;
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      <path d={head} fill={tone === 'brand' ? '#3ECF8E' : 'currentColor'} />
-      <path d={base} fill={tone === 'brand' ? (small ? '#0E8A58' : '#0A7C4E') : 'currentColor'} />
+      <path d={head} fill={tone === 'brand' ? '#3fdd97' : 'currentColor'} />
+      <path d={base} fill={tone === 'brand' ? (small ? '#0b8f59' : '#087f4f') : 'currentColor'} />
     </svg>
   );
 }

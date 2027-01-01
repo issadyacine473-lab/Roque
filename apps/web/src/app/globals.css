@@ -4,28 +4,31 @@
 
 @theme {
   --color-*: initial;
-  --color-base: #09090b;
-  --color-surface: #151517;
-  --color-raised: #1e1e21;
-  --color-hover: #28282c;
-  --color-line: #29292d;
-  --color-line-strong: #3b3b41;
+  --color-base: #0e1110;
+  --color-surface: #191d1b;
+  --color-raised: #232826;
+  --color-hover: #2d3330;
+  --color-line: #2a302d;
+  --color-line-strong: #434b47;
   --color-ink: #f4f4f5;
-  --color-ink-2: #a8a8b0;
-  --color-ink-3: #8a8a94;
-  --color-emerald: #3ecf8e;
-  --color-emerald-hover: #55d99e;
+  --color-ink-2: #acb4b0;
+  --color-ink-3: #959d99;
+  --color-brand: #34dd92;
+  --color-brand-hover: #55e6a6;
+  --color-brand-ink: #04281a;
+  --color-emerald: #45e09a;
+  --color-emerald-hover: #68e8b0;
   --color-emerald-deep: #2aa971;
-  --color-emerald-soft: #15382a;
+  --color-emerald-soft: #153c2b;
   --color-emerald-ink: #062417;
   --color-danger: #ef7777;
   --color-warn: #e6b96d;
   --color-gold: #c9b07a;
-  --color-bar: #1b1b1e;
-  --color-control: #1e1e21;
-  --color-track: #1a1a1d;
-  --color-thumb: #35353a;
-  --color-tip: #2b2b30;
+  --color-bar: #1f2422;
+  --color-control: #232826;
+  --color-track: #191d1b;
+  --color-thumb: #3a423e;
+  --color-tip: #2f3633;
   --color-tip-ink: #f4f4f5;
   --color-portrait: #2b2b31;
   --color-avatar-ink: #2b2f2d;
@@ -59,33 +62,34 @@
   --radius-xl: 24px;
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
-  --shadow-pop: 0 16px 48px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-line);
-  --shadow-bar: 0 8px 28px rgb(0 0 0 / 0.45), 0 0 0 1px var(--color-line);
+  /* Tailwind copies shadow values into the class, so the theme switch goes through a second variable. */
+  --shadow-pop: var(--pop-shadow);
+  --shadow-bar: var(--bar-shadow);
 }
 
 /* Daylight. Same roles, other values: components never ask which theme is on. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-base: #eceeec;
+  --color-base: #ededed;
   --color-surface: #ffffff;
-  --color-raised: #f2f4f2;
-  --color-hover: #e7eae7;
-  --color-line: #e3e6e3;
-  --color-line-strong: #c3c9c5;
-  --color-ink: #18201c;
-  --color-ink-2: #4e5853;
-  --color-ink-3: #626c67;
-  --color-emerald: #0b7d55;
-  --color-emerald-hover: #096b48;
-  --color-emerald-deep: #075c3e;
-  --color-emerald-soft: #dcf2e7;
+  --color-raised: #f3f4f3;
+  --color-hover: #e9ebe9;
+  --color-line: #e5e7e5;
+  --color-line-strong: #c2c7c4;
+  --color-ink: #232927;
+  --color-ink-2: #545c58;
+  --color-ink-3: #656d69;
+  --color-emerald: #007a4d;
+  --color-emerald-hover: #00693f;
+  --color-emerald-deep: #005a37;
+  --color-emerald-soft: #d9f8e8;
   --color-emerald-ink: #ffffff;
   --color-danger: #bf3636;
   --color-warn: #8f5d0e;
   --color-gold: #866a24;
   --color-bar: #ffffff;
   --color-control: #ffffff;
-  --color-track: #dee2df;
+  --color-track: #e0e3e1;
   --color-thumb: #ffffff;
   --color-tip: #222b26;
   --color-tip-ink: #f4f6f5;
@@ -93,17 +97,19 @@
   --color-avatar-ink: #111513;
   --color-eval-w: #ffffff;
   --color-eval-b: #37403b;
-  --shadow-pop: 0 20px 60px rgb(24 32 28 / 0.18), 0 0 0 1px rgb(24 32 28 / 0.06);
-  --shadow-bar: 0 8px 28px rgb(24 32 28 / 0.13), 0 0 0 1px rgb(24 32 28 / 0.04);
+  --pop-shadow: 0 20px 60px rgb(24 32 28 / 0.18), 0 0 0 1px rgb(24 32 28 / 0.06);
+  --bar-shadow: 0 6px 20px rgb(24 32 28 / 0.1), 0 0 0 1px rgb(24 32 28 / 0.03);
 }
 
 :root {
   color-scheme: dark;
+  --pop-shadow: 0 16px 48px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-line);
+  --bar-shadow: 0 8px 28px rgb(0 0 0 / 0.45), 0 0 0 1px var(--color-line);
   --sidebar: 248px;
   --tabbar: 0px;
 }
 :root[data-sidebar='collapsed'] { --sidebar: 80px; }
-@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(96px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(100px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
 
 @layer base {
   html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
@@ -176,6 +182,12 @@ dialog::backdrop { background: rgb(8 12 10 / 0.5); animation: fade 160ms ease-ou
 .game-board { min-width: 0; }
 .game-square { width: 100%; max-width: calc(100dvh - 230px); margin-inline: auto; }
 .game-side { display: none; }
+@media (max-width: 899px) {
+  :root:has(.game-full) { --tabbar: 0px; }
+  .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .game-air { flex: 1; }
+}
+@media (min-width: 900px) { .game-air { display: none; } }
 @media (max-width: 899px) { .rb { --rb-radius: var(--board-radius, 0px); } }
 @media (min-width: 900px) {
   .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px), calc(100vw - var(--sidebar) - var(--panel) - 88px)); min-height: 100dvh; grid-template-columns: var(--board) var(--panel); justify-content: center; align-content: center; gap: 32px; padding: 16px 28px; }
@@ -192,11 +204,11 @@ dialog::backdrop { background: rgb(8 12 10 / 0.5); animation: fade 160ms ease-ou
 
 /* Controls sit on the page or on a card; the card hands them a background that shows. */
 .on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
-:root:not([data-theme='light']) .on-card { --color-control: var(--color-hover); --color-track: #0f0f11; }
+:root:not([data-theme='light']) .on-card { --color-control: #2a302d; --color-track: #101312; }
 
 /* Feed layout: one reading column, and a rail beside it once there is room. */
-.feed { display: grid; gap: 32px; padding: 8px 0 32px; grid-template-columns: minmax(0, 1fr); }
-.feed-main, .feed-rail { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-content: start; }
+.feed { display: grid; gap: 36px; padding: 4px 0 36px; grid-template-columns: minmax(0, 1fr); }
+.feed-main, .feed-rail { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; align-content: start; }
 .feed-rail:empty { display: none; }
 .feed-rail { padding-inline: 16px; }
 @media (min-width: 700px) { .feed { max-width: 680px; margin-inline: auto; } }
@@ -210,7 +222,7 @@ dialog::backdrop { background: rgb(8 12 10 / 0.5); animation: fade 160ms ease-ou
 .rail-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; padding-inline: 16px; scrollbar-width: none; }
 .rail-row::-webkit-scrollbar { display: none; }
 .rail-row > * { scroll-snap-align: start; flex-shrink: 0; }
-@media (min-width: 900px) { .rail-row { padding-inline: 0; scroll-padding-inline: 0; border-radius: var(--radius-xl); } .rail-more { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); } }
+@media (min-width: 900px) { .rail-row { padding-inline: 0; scroll-padding-inline: 0; border-radius: var(--radius-xl); } }
 
 /* Evaluation bar: one element, turned on its side on phones. */
 .eval-bar { position: relative; overflow: hidden; background: var(--color-eval-b); width: 100%; height: 18px; }

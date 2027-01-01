@@ -1,12 +1,13 @@
 'use client';
 
-import { Game, parseSan, toUci, type Move } from '@roque/chess-core';
+import { Game, parseSan, toUci, type Move, type PieceType } from '@roque/chess-core';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { MiniBoard } from '@roque/ui/board';
 import { cardClass } from '@/components/ui/Card';
+import { BigPiece, Cover, type ToneName } from '@/components/ui/Cover';
 import { Page } from '@/components/ui/Page';
 import { HistoryNav } from '@/features/game/HistoryNav';
 import { PlayBoard } from '@/features/game/PlayBoard';
@@ -17,7 +18,6 @@ import { localSan } from '@/lib/san';
 import { play as playSound, playMove } from '@/lib/sound';
 import { progress, recordAttempt } from '@/lib/training';
 import { useStored } from '@/lib/useStored';
-import { useSettings } from '@/stores/settings';
 import { CLASSICS, type Classic } from './content/history';
 import { Done, ExerciseLayout, TurnMark, useText } from './parts';
 
@@ -27,22 +27,22 @@ export function HistoryGames() {
   return classic ? <Reenact key={classic.id} classic={classic} /> : <List />;
 }
 
-/** The first position worth stopping at. */
-const momentFen = (c: Classic) => { const g = new Game(); for (const san of c.moves.split(' ').slice(0, c.moments[0]!.ply - 1)) g.play(parseSan(g.position, san)!); return g.position.toFen(); };
+const COVERS: ToneName[] = ['coral', 'sky', 'forest', 'sun', 'rose', 'lime', 'emerald', 'mint'];
+/** The piece that plays the last moment of the game. */
+const hero = (c: Classic) => (/^[KQRBN]/.test(c.moments.at(-1)!.san) ? c.moments.at(-1)!.san[0]!.toLowerCase() : 'p') as PieceType;
 
 function List() {
   const t = useT();
   const text = useText();
   const stats = useStored(progress);
-  const look = useSettings((s) => s.pieces);
   return (
     <Page title={t.training.history} lead={t.training.historyNote}>
-      <ul className="grid gap-3 sm:grid-cols-2">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
-        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className={cx(cardClass, 'flex h-full gap-4 p-3 transition-colors duration-100 hover:bg-raised')}>
-          <MiniBoard fen={momentFen(c)} orientation={c.side} look={look} className="w-28 shrink-0 self-start rounded-lg" />
-          <span className="grid min-w-0 flex-1 content-between gap-2 py-1 pr-1">
-            <span><span className="tabular block text-small text-ink-2">{c.year}</span><span className="block text-section font-semibold">{text(c.title)}</span><span className="block text-small text-ink-2">{c.white}, {c.black}</span></span>
-            <span className="flex items-center justify-between gap-2 text-small text-ink-2">{t.training.moments(c.moments.length)}<Done done={stats?.solved.has(`history:${c.id}`)} /></span>
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 min-[1100px]:grid-cols-3">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c, i) => (
+        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className={cx(cardClass, 'group block h-full overflow-hidden transition-transform duration-100 active:scale-[0.98]')}>
+          <Cover tone={COVERS[i % COVERS.length]} className="h-36"><BigPiece color={c.side} type={hero(c)} className="-bottom-4 right-3 w-40" /><span className={cx('tabular absolute bottom-3 left-4 text-[2.25rem] font-semibold leading-none tracking-[-0.03em]', COVERS[i % COVERS.length] === 'forest' ? 'text-white' : 'text-[#15201b]')}>{c.year}</span></Cover>
+          <span className="flex items-center gap-3 p-4">
+            <span className="min-w-0 flex-1"><span className="block truncate text-section font-semibold">{text(c.title)}</span><span className="block truncate text-body text-ink-2">{c.white}, {c.black}</span></span>
+            {stats?.solved.has(`history:${c.id}`) ? <Done done /> : <ChevronRight size={22} strokeWidth={2} className="shrink-0" />}
           </span>
         </Link></li>
       ))}</ul>

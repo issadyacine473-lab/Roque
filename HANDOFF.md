@@ -2,7 +2,7 @@
 
 Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-**Le projet est au milieu d'une refonte visuelle.** Tous les écrans fonctionnent ; leur habillage est repris une deuxième fois.
+**La refonte visuelle est en place sur tous les écrans**, en clair et en sombre. L'utilisateur a jugé la première version inachevée et pas assez belle ; celle-ci est la deuxième, plus proche de Take Take Take. Attends ou demande son avis avant d'en changer la direction.
 
 ## Lancer
 
@@ -22,17 +22,20 @@ Utilise `dev:web` : `pnpm dev`, `pnpm build` et `pnpm test:e2e` visent aussi un 
 - Analyse : import PGN, revue de partie, notes, variantes, éditeur de position.
 - ROQUE DNA (`/profile/dna`), page de méthode, réglages, neuf collections d'échiquier, français et anglais.
 
-## En cours : refonte UI/UX (Claude Code)
+## Refonte UI/UX (Claude Code)
 
-La première passe (cartes, barre flottante, accueil, `/play`, `/profile`, réglages, analyse, entraînement, ouvertures) est codée, mais **l'utilisateur la trouve inachevée et pas assez belle**. Deuxième passe en cours, plus proche de Take Take Take : émeraude vif pour les actions, couvertures illustrées, portraits en couleur, accueil en carrousels.
+Fait : émeraude vif, couvertures illustrées, portraits en couleur, accueil en carrousels, `/play` en tuiles, choix des adversaires, profil « Toi », entraînement, « Revivre l'histoire », écran de partie plein écran sur téléphone, bannière de fin de partie, ouvertures et répertoire, page publique `/` avec le problème du jour jouable, `/licences`, pages 404 et d'erreur, manifeste.
 
-Fichiers à ne pas modifier en parallèle : `apps/web/src/app/globals.css`, `components/shell/*`, `components/ui/*`, `features/{home,play,profile,training,game,settings}/*`, `packages/ui/src/{icons,portraits}*`.
+Reste à soigner : panneaux d'analyse sur téléphone, éditeur de position, ROQUE DNA avec un vrai profil.
+
+La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c709aa9` et menée en parallèle. Elle touche les mêmes fichiers : ne la fusionne pas sans l'accord de l'utilisateur.
+
+Suite prévue : le côté social (fil, communauté, clubs, messages), qui demande d'abord le serveur et la base.
 
 ## Pas encore là
 
-- `/` (page d'accueil publique) répond 404.
 - `apps/realtime`, `packages/database` et `supabase/` sont vides : pas de jeu en ligne, de comptes ni de fonctions sociales. Prévu : fil, commentaires, réactions, abonnements, clubs, messages, notifications, classements, tournois, blocage et signalement.
-- PWA, page de licences, pages d'erreur, CI, tests de bout en bout, configuration de déploiement.
+- Service worker (le manifeste existe, `/sw.js` non), CI, tests de bout en bout, configuration de déploiement.
 
 ## Problèmes connus
 
@@ -41,6 +44,8 @@ Fichiers à ne pas modifier en parallèle : `apps/web/src/app/globals.css`, `com
 
 ## Vérifié
 
-- `pnpm test` : 128 tests sur 128. Typage de `apps/web` sans erreur.
-- À l'œil, avant la refonte : le parcours d'analyse en 390×844 et 1440×900.
-- Jamais vérifié : build de production, rendu du thème clair, vues d'entraînement, DNA, éditeur, autres résolutions, audit d'accessibilité.
+- `pnpm test` : 128 tests sur 128. Typage sans erreur. Build de production d'`apps/web` réussi.
+- À l'œil : principaux écrans en 390×844 et 1440×900, en clair ; accueil, `/play` et fin de partie en sombre ; quelques écrans en 360×800, 768×1024 et 1920×1080 ; accueil et `/play` en anglais.
+- Au clic : accueil, défi d'un adversaire, partie, reprise ; page publique, solution du problème, `/play` ; coup joué puis abandon.
+- Contrastes des couleurs de texte calculés : 4,5:1 ou plus dans les deux thèmes.
+- Jamais vérifié : 430×932 et 1024×768, éditeur, DNA avec un profil complet, lecteur d'écran, audit d'accessibilité, mesures de performance.

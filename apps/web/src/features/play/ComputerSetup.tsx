@@ -5,9 +5,10 @@ import calibration from '@roque/chess-engine/calibration';
 import { PERSONA_ORDER, PERSONAS, type PersonaId } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { cardClass } from '@/components/ui/Card';
+import { Cover } from '@/components/ui/Cover';
 import { Page } from '@/components/ui/Page';
 import { Field, Input, Slider } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -60,7 +61,8 @@ export function StartOptions({ options }: { options: ReturnType<typeof useStartO
 
 export function ComputerSetup() {
   const t = useT();
-  const initialFen = useSearchParams().get('fen');
+  const params = useSearchParams();
+  const initialFen = params.get('fen'), asked = params.get('opponent');
   const router = useRouter();
   const begin = useLocalGame((s) => s.begin);
   const { color, opponent: id, name, set } = useSettings();
@@ -69,6 +71,7 @@ export function ComputerSetup() {
   const options = useStartOptions(null);
   const [seeded, setSeeded] = useState(false);
   if (initialFen && !seeded) { setSeeded(true); options.setVariant('custom'); options.setFen(initialFen); }
+  useEffect(() => { if (asked && asked in PERSONAS) set({ opponent: asked as PersonaId }); }, [asked, set]);
   const persona = PERSONAS[id];
   const estimate = estimates[id];
 
@@ -80,33 +83,29 @@ export function ComputerSetup() {
   };
 
   return (
-    <Page title={t.computer.title} lead={t.computer.lead} width="lg">
-      <div className="grid gap-6 min-[900px]:grid-cols-[1fr_340px]">
-        <div role="radiogroup" aria-label={t.computer.choose} className="grid content-start gap-3 sm:grid-cols-2">
+    <Page title={t.computer.title} width="lg">
+      <div className="grid gap-4 min-[900px]:grid-cols-[1fr_340px] min-[900px]:gap-8">
+        <div role="radiogroup" aria-label={t.computer.choose} className="grid grid-cols-4 content-start gap-2 min-[900px]:gap-4">
           {PERSONA_ORDER.map((key) => {
-            const p = PERSONAS[key];
             const selected = key === id;
             return (
-              <label key={key} className={cx(cardClass, 'relative flex items-center gap-4 p-4 outline-2 outline-offset-[-2px] transition-[outline-color,background-color] duration-100', selected ? 'outline-emerald' : 'outline-transparent hover:bg-raised')}>
-                <input type="radio" name="persona" className="absolute inset-0 opacity-0" checked={selected} onChange={() => setId(key)} aria-label={`${p.name}, ${t.personas[key].style}`} />
-                <Portrait id={key} size={64} />
-                <span className="grid min-w-0 gap-0.5">
-                  <span className="text-section font-semibold">{p.name}</span>
-                  <span className="text-small text-ink-2">{t.personas[key].style}</span>
-                  <span className="tabular text-small text-ink-3">{strength(t, key)}</span>
+              <label key={key} className={cx('relative block overflow-hidden rounded-lg bg-surface text-center outline-[3px] outline-offset-2 transition-[outline-color] duration-100 min-[900px]:rounded-xl', selected ? 'outline-brand' : 'outline-transparent')}>
+                <input type="radio" name="persona" className="absolute inset-0 z-10 opacity-0" checked={selected} onChange={() => setId(key)} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}`} />
+                <Cover persona={key} className="aspect-square"><Portrait id={key} size="100%" bare className="absolute inset-0" /></Cover>
+                <span className="grid px-1 py-2 min-[900px]:gap-0.5 min-[900px]:px-3 min-[900px]:pb-4 min-[900px]:pt-3">
+                  <span className="truncate text-small font-semibold min-[900px]:text-section">{PERSONAS[key].name.replace('The ', '')}</span>
+                  <span className="text-small text-ink-2 max-[899px]:hidden">{t.personas[key].style}</span>
+                  <span className="tabular text-meta text-ink-2 min-[900px]:text-small min-[900px]:text-ink-3">{key === 'architect' ? '2800+' : strength(t, key)}</span>
                 </span>
               </label>
             );
           })}
         </div>
-        <div className={cx(cardClass, 'grid content-start gap-6 p-5 min-[900px]:sticky min-[900px]:top-8 min-[900px]:self-start')}>
-          <div className="grid gap-2">
-            <p className="text-body text-ink-2">{t.personas[id].text}</p>
-            <p className="text-small text-ink-3">{t.personas[id].openings}</p>
-          </div>
+        <div className={cx(cardClass, 'grid content-start gap-5 p-5 min-[900px]:sticky min-[900px]:top-8 min-[900px]:self-start')}>
+          <div><h2 className="text-[1.5rem] leading-8">{persona.name}</h2><p className="font-medium text-emerald">{t.personas[id].style}</p><p className="mt-2 text-body text-ink-2">{t.personas[id].text}</p><p className="mt-1 text-small text-ink-3">{t.personas[id].openings}</p></div>
           <div className="grid gap-1.5"><span className="text-small text-ink-2">{t.quick.color}</span><ColorPicker value={color} onChange={(c) => set({ color: c })} /></div>
           <StartOptions options={options} />
-          <Button variant="primary" size="lg" disabled={options.invalid} onClick={start}>{t.computer.start}</Button>
+          <Button variant="primary" size="xl" disabled={options.invalid} onClick={start}>{t.computer.start}</Button>
           {id !== 'architect' && estimate && <p className="text-meta text-ink-3">{t.computer.estimateHint(estimate.games)}</p>}
         </div>
       </div>

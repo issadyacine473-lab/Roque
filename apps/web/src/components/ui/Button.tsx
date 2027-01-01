@@ -2,18 +2,19 @@ import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import Link from 'next/link';
 import { cx } from '@/lib/cx';
 
-type Variant = 'primary' | 'soft' | 'secondary' | 'quiet' | 'danger';
+type Variant = 'primary' | 'soft' | 'outline' | 'secondary' | 'quiet' | 'danger';
 type Size = 'sm' | 'md' | 'bar' | 'lg' | 'xl';
 
 const base = 'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-[-0.005em] transition-[background-color,border-color,color,transform] duration-100 active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
 const variants: Record<Variant, string> = {
-  primary: 'bg-emerald text-emerald-ink hover:bg-emerald-hover',
+  primary: 'bg-brand text-brand-ink hover:bg-brand-hover',
   soft: 'bg-emerald-soft text-emerald hover:brightness-[0.97]',
+  outline: 'border-[1.5px] border-line-strong text-emerald hover:bg-raised',
   secondary: 'bg-control text-ink hover:bg-hover',
   quiet: 'text-ink-2 hover:bg-hover hover:text-ink',
   danger: 'bg-control text-danger hover:bg-hover',
 };
-const sizes: Record<Size, string> = { sm: 'h-9 rounded-md px-3.5 text-small', md: 'h-10 rounded-md px-4 text-body', bar: 'h-12 rounded-lg px-4 text-body', lg: 'h-14 rounded-lg px-6 text-[1.0625rem]', xl: 'h-16 rounded-lg px-6 text-[1.25rem] font-bold' };
+const sizes: Record<Size, string> = { sm: 'h-9 rounded-md px-3.5 text-small', md: 'h-11 rounded-md px-4 text-body', bar: 'h-12 rounded-lg px-4 text-[1rem]', lg: 'h-14 rounded-lg px-6 text-[1.0625rem]', xl: 'h-[68px] rounded-[20px] px-6 text-[1.25rem]' };
 
 interface Common { variant?: Variant; size?: Size; icon?: ReactNode; children?: ReactNode; className?: string }
 

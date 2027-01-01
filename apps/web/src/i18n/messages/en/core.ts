@@ -21,7 +21,7 @@ export const core: Pick<Messages, 'common' | 'nav' | 'palette' | 'board' | 'time
     colors: { w: 'white', b: 'black' },
     flip: 'Flip the board',
   },
-  time: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', classical: 'Classical', correspondence: 'Correspondence', chess960: 'Chess960', perMove: (n) => `${n} day${n === 1 ? '' : 's'} per move`, unlimited: 'No clock' },
+  time: { bullet: 'Bullet', blitz: 'Blitz', rapid: 'Rapid', classical: 'Classical', correspondence: 'Correspondence', chess960: 'Chess960', perMove: (n) => `${n} day${n === 1 ? '' : 's'} per move`, unlimited: 'No clock', minutes: (n) => `${n} min` },
   end: {
     checkmate: 'Checkmate', stalemate: 'Stalemate', deadPosition: 'Mate is impossible', fivefoldRepetition: 'Fivefold repetition', seventyFiveMoves: '75 moves without capture or pawn move', threefoldRepetition: 'Threefold repetition', fiftyMoves: '50 moves without capture or pawn move', agreement: 'By agreement', resignation: 'Resignation', timeout: 'Out of time', timeoutInsufficientMaterial: 'Out of time, mate impossible', abandonment: 'Left the game', aborted: 'Game aborted',
     whiteWins: 'White wins', blackWins: 'Black wins', draw: 'Draw', youWin: 'You win', youLose: 'You lose', cancelled: 'Aborted',

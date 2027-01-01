@@ -1,11 +1,13 @@
 import type { Messages } from '../index';
 
 const s = (n: number) => (n === 1 ? '' : 's');
-export const social: Pick<Messages, 'tabs' | 'hub' | 'playSheet' | 'you'> = {
+export const social: Pick<Messages, 'tabs' | 'hub' | 'licences' | 'playSheet' | 'you'> = {
   tabs: { home: 'Home', feed: 'Feed', play: 'Play', community: 'Community', you: 'You', training: 'Train', analysis: 'Analysis' },
   hub: {
+    today: 'Today', find: 'Find the best move', solved: 'Well played', missed: 'Try again tomorrow', dailyLabel: 'Daily puzzle', dailyGo: 'Solve', nextOpponent: 'Next opponent', rematchOpponent: 'Rematch', legend: 'Legendary game', relive: 'Relive the game', lesson: 'Next lesson', lessonGo: 'Start',
     yourGames: 'Your latest games', opponents: 'Opponents', opponentsMore: 'All', challenge: 'Challenge', all: 'All', explore: 'Explore', dailyTitle: 'Daily puzzle', dailyAfter: 'Keep training', accuracy: (v) => `${v}% accuracy`, toAnalyse: 'To analyse', streakLabel: (n) => `${n} day${s(n)} in a row`, medalsLabel: (n) => `${n} medal${s(n)}`, resume: 'Your game in progress', against: (name) => `Against ${name}`, solo: 'Two players on this device',
   },
+  licences: { engine: 'Engine', engineText: 'Analysis and opponents use Stockfish, shipped unmodified.', engineCopy: 'Licence text', data: 'Chess data', code: 'Software and typeface' },
   playSheet: {
     title: 'Play', puzzles: 'Puzzles', level: (v) => `Level ${v}`, bots: 'Computer', botsNote: 'Eight opponents', friends: 'Friends', friendsNote: 'By link or by name', local: 'Two players', localNote: 'On this device', rush: 'Rush', rushBest: (n) => `Best ${n}`, rushNote: 'Against the clock', endgames: 'Endgames', endgamesNote: 'Against the engine', random: 'Anyone', online: (n) => `${n} player${s(n)} online`, opponent: 'Opponent', quick: 'New game', options: 'Options', change: 'Change',
   },

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { useT } from '@/i18n';
+import { Cover } from '@/components/ui/Cover';
 import { cx } from '@/lib/cx';
 import { pickPuzzle, type Puzzle } from '@/lib/puzzles';
 import { play as playSound } from '@/lib/sound';
@@ -17,6 +18,9 @@ type Mode = '3' | '5' | 'survival';
 const LIVES = 3;
 /** Starts easy, climbs about forty points per puzzle. */
 const targetFor = (n: number) => 650 + n * 42;
+
+/** Before the clock starts there is nothing to solve yet, only the promise of speed. */
+const Poster = () => <Cover tone="sun" className="aspect-[4/3] min-[900px]:aspect-square min-[900px]:rounded-xl"><svg viewBox="0 0 96 96" className="absolute left-1/2 top-1/2 h-[86%] -translate-x-1/2 -translate-y-1/2"><path d="M58 8 20 55h23l-7 34 41-50H53Z" fill="#3b2a00" /><path d="M58 8 53 39 20 55Z" fill="#6b4e05" /></svg></Cover>;
 
 export function RushView() {
   const t = useT();
@@ -56,7 +60,7 @@ export function RushView() {
   const left = ends - now;
   return (
     <ExerciseLayout
-      title={t.training.rush} back="/training" board={<SolverBoard solver={solver} />}
+      title={t.training.rush} back="/training" board={phase === 'ready' ? <Poster /> : <SolverBoard solver={solver} />}
       aside={phase === 'running' && mode !== 'survival' ? <span className={cx('tabular pr-2 text-page font-bold', left < 20_000 ? 'text-warn' : 'text-ink')} role="timer">{formatClock(left)}</span> : undefined}
       status={failed ? <p role="alert" className="text-body text-danger">{t.training.loadFailed}</p> : phase === 'running' ? <span className="flex items-center gap-2.5 text-body"><TurnMark color={solver.you} />{t.training.turn[solver.you]}</span> : phase === 'over' ? <p className="text-body">{t.training.rushOver}</p> : <p className="text-body text-ink-2">{t.training.rushNote}</p>}
       panel={

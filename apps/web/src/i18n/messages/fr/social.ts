@@ -2,8 +2,10 @@ const s = (n: number) => (n > 1 ? 's' : '');
 export const social = {
   tabs: { home: 'Accueil', feed: 'Fil', play: 'Jouer', community: 'Communauté', you: 'Toi', training: 'S’entraîner', analysis: 'Analyse' },
   hub: {
+    today: 'Aujourd’hui', find: 'Trouve le meilleur coup', solved: 'Bien joué', missed: 'À retenter demain', dailyLabel: 'Problème du jour', dailyGo: 'Résoudre', nextOpponent: 'Prochain adversaire', rematchOpponent: 'Revanche', legend: 'Partie de légende', relive: 'Revivre la partie', lesson: 'Prochaine leçon', lessonGo: 'Commencer',
     yourGames: 'Tes dernières parties', opponents: 'Adversaires', opponentsMore: 'Tous', challenge: 'Défier', all: 'Tout', explore: 'Explorer', dailyTitle: 'Problème du jour', dailyAfter: 'Continuer l’entraînement', accuracy: (v: number) => `${v} % de précision`, toAnalyse: 'À analyser', streakLabel: (n: number) => `${n} jour${s(n)} de suite`, medalsLabel: (n: number) => `${n} médaille${s(n)}`, resume: 'Ta partie en cours', against: (name: string) => `Contre ${name}`, solo: 'À deux sur cet appareil',
   },
+  licences: { engine: 'Moteur', engineText: 'L’analyse et les adversaires utilisent Stockfish, fourni sans modification.', engineCopy: 'Texte de la licence', data: 'Données d’échecs', code: 'Logiciels et police' },
   playSheet: {
     title: 'Jouer', puzzles: 'Problèmes', level: (v: string) => `Niveau ${v}`, bots: 'Ordinateur', botsNote: 'Huit adversaires', friends: 'Amis', friendsNote: 'Par lien ou par pseudo', local: 'À deux', localNote: 'Sur cet appareil', rush: 'Série', rushBest: (n: number) => `Record ${n}`, rushNote: 'Contre la montre', endgames: 'Finales', endgamesNote: 'Contre le moteur', random: 'Au hasard', online: (n: number) => `${n} joueur${s(n)} en ligne`, opponent: 'Adversaire', quick: 'Nouvelle partie', options: 'Options', change: 'Changer',
   },

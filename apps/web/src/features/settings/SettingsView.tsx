@@ -28,7 +28,7 @@ const LANGUAGES = { fr: 'Français', en: 'English' } as const;
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="mb-3 px-1 text-[1.3125rem] leading-7">{title}</h2><Card className="grid gap-1">{children}</Card></section>;
 }
-const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2"><span className="text-body">{label}</span>{children}</div>;
+const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex min-h-11 items-center justify-between gap-x-6 gap-y-2 py-2 max-sm:flex-col max-sm:items-stretch"><span className="text-body">{label}</span>{children}</div>;
 
 export function setLocale(locale: string) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
@@ -59,8 +59,8 @@ export function SettingsView() {
 
   return (
     <Page title={l.title} width="lg">
-      <div className="grid gap-x-10 gap-y-8 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="order-2 grid min-w-0 gap-8 min-[1100px]:order-1">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-8 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="order-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 min-[1100px]:order-1">
           <section aria-labelledby="board-title">
             <h2 id="board-title" className="mb-3 px-1 text-[1.3125rem] leading-7">{l.board}</h2>
             <Card>
@@ -69,7 +69,7 @@ export function SettingsView() {
                 const theme = THEMES[id];
                 const tones = theme.split;
                 return (
-                  <label key={id} className="group relative grid gap-2 rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-emerald">
+                  <label key={id} className="group relative grid content-start gap-2 rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-emerald">
                     <input type="radio" name="theme" className="absolute inset-0 z-10 opacity-0" checked={s.theme === id} onChange={() => s.set({ theme: id })} aria-label={t.themes[id]} />
                     <span className={cx('grid grid-cols-4 overflow-hidden rounded-md outline-2 outline-offset-2 transition-[outline-color] duration-150', s.theme === id ? 'outline-emerald' : 'outline-transparent group-hover:outline-line-strong')}>
                       {(['n', 'q', 'k', 'r'] as const).flatMap((type, i) => (['b', 'w'] as const).map((color, row) => (
@@ -115,7 +115,7 @@ export function SettingsView() {
           </Group>
         </div>
         <div className="order-1 min-[1100px]:sticky min-[1100px]:top-10 min-[1100px]:order-2 min-[1100px]:self-start">
-          <div className="mx-auto w-full max-w-[380px]"><PlayBoard position={SAMPLE} lastMove={{ from: 2, to: 29 }} /></div>
+          <div className="mx-auto w-full max-w-[380px] [--board-radius:16px]"><PlayBoard position={SAMPLE} lastMove={{ from: 2, to: 29 }} /></div>
         </div>
       </div>
       <Dialog open={clearing} onClose={() => setClearing(false)} title={l.clearTitle} footer={<><Button onClick={() => setClearing(false)}>{t.common.cancel}</Button><Button variant="danger" onClick={() => void erase()}>{t.common.delete}</Button></>}>

@@ -20,7 +20,10 @@ Elle remplace toute version antérieure (interface sombre, dense, à filets fins
 - **Intention** : un réseau social et une plateforme d'échecs réunis, avec la clarté et la générosité d'une application mobile grand public. L'application Take Take Take sert de référence de structure seulement : ni sa marque, ni son violet, ni ses illustrations, ni ses textes.
 - **Surfaces** : fond gris clair, cartes blanches sans bordure, rayon 24 px, marge intérieure 20 px. Une carte ne contient jamais une autre carte ; un sous-groupe utilise `bg-raised`.
 - **Thèmes** : clair et sombre, réglage `appearance` (`system` par défaut). Les composants utilisent uniquement les rôles de couleur de `apps/web/src/app/globals.css` ; aucune couleur d'interface en dur.
-- **Couleur** : l'émeraude est la seule couleur d'action. Le doré est réservé aux médailles et distinctions.
+- **Couleur** : l'émeraude est la seule couleur d'action. `bg-brand` (émeraude vif, texte `brand-ink`) pour les boutons principaux, `text-emerald` pour les liens, icônes et états actifs. Le doré est réservé aux médailles.
+- **Illustrations** : ce sont elles qui apportent la couleur. Aplats vifs coupés par la diagonale du logo (`components/ui/Cover.tsx`), pièces de l'utilisateur en très grand (`BigPiece`), vignettes de `components/ui/Art.tsx`. Ces teintes ne signalent jamais une action ni un état.
+- **Adversaires** : une teinte par personnage, des yeux, un visage en deux plans (`packages/ui/src/portraits.tsx`). Pas de retour aux portraits gris sur fond noir.
+- **Composition** : une image, un libellé court, un titre, un bouton. Carrousels (`Rail`) à l'accueil, tuiles carrées (`Tile`) pour les modes. Jamais d'écran qui s'ouvre sur un grand vide.
 - **Typographie** : Geist. Titres francs (600) au-dessus des cartes, texte courant 15 px, Geist Mono pour les pendules et la notation.
 - **Identité** : le cavalier facetté coupé en diagonale (`@roque/ui/brand`), le jeu de pièces « signature » de l'utilisateur (`look: 'roque'`, par défaut partout), les icônes à deux tons coupées par la même diagonale (`@roque/ui/icons`). Lucide pour les petites icônes utilitaires.
 - **Navigation** : sur mobile, barre flottante arrondie avec un grand bouton central Jouer ; sur ordinateur, barre latérale, colonne centrale d'environ 680 px et colonne de droite.

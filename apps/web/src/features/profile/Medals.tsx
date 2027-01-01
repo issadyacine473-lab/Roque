@@ -48,6 +48,9 @@ export function MedalStrip({ medals }: { medals: Medal[] }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   const earned = medals.filter((m) => m.level > 0).sort((a, b) => b.level - a.level);
+  // The row is completed with the medals closest to being won.
+  const ahead = medals.filter((m) => !m.level).sort((a, b) => b.value / b.next! - a.value / a.next!);
+  const shown = [...earned, ...ahead].slice(0, earned.length > 3 ? 6 : 3);
   return (
     <section>
       <div className="mb-3 flex items-center justify-between pl-1">
@@ -55,7 +58,7 @@ export function MedalStrip({ medals }: { medals: Medal[] }) {
         <button type="button" onClick={() => setOpen(true)} className="flex h-9 items-center gap-0.5 rounded-md pl-2.5 pr-1 text-ink-2 transition-colors duration-100 hover:text-ink">{t.hub.all}<ChevronRight size={18} strokeWidth={1.8} /></button>
       </div>
       <Card>
-        {earned.length ? <ul className="flex flex-wrap gap-x-2 gap-y-4">{earned.slice(0, 6).map((m) => <li key={m.id} className="grid w-[88px] justify-items-center gap-1.5 text-center"><MedalArt medal={m} /><span className="w-full truncate text-small font-medium">{t.you.medalNames[m.id]}</span></li>)}</ul>
+        {earned.length ? <ul className="grid grid-cols-3 gap-x-2 gap-y-5">{shown.map((m) => <li key={m.id} className="grid justify-items-center gap-2 text-center"><MedalArt medal={m} size={72} /><span className="w-full"><span className="block truncate font-medium">{t.you.medalNames[m.id]}</span><span className="tabular block text-small text-ink-2">{m.next === null ? t.you.medalDone : t.you.medalProgress(m.value, m.next)}</span></span></li>)}</ul>
           : <div className="flex items-center gap-4"><MedalArt medal={medals[0]!} /><div><p className="font-semibold">{t.you.medalsNone}</p><p className="text-small text-ink-2">{t.you.medalsNoneHint}</p></div></div>}
       </Card>
       <Dialog open={open} onClose={() => setOpen(false)} title={t.you.medals} width={480}><AllMedals medals={medals} /></Dialog>

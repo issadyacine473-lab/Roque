@@ -21,7 +21,7 @@ const ivory = { fill: '#F5F3EA', line: '#33363A', mark: '#33363A' };
 
 export const THEMES = {
   original: {
-    id: 'original', light: '#DEDCCF', dark: '#587264', last: 'rgb(206 184 96 / .5)', select: 'rgb(226 206 128 / .72)',
+    id: 'original', light: '#F0EFE4', dark: '#5F8F77', last: 'rgb(255 216 92 / .6)', select: 'rgb(255 220 104 / .8)',
     white: ivory, black: graphite,
     split: { white: split('#F7F7F8', '#D9DCE0', '#A4ACB5', '#727A85', '#08170F', '#FFFFFF', '#C9CED4'), black: split('#74F0AE', '#3FD587', '#0E8256', '#02663F', '#031C10', '#C2FBDC', '#57BE93') },
   },

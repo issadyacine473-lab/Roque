@@ -3,8 +3,8 @@ import { PieceGlyph } from '@roque/ui/pieces';
 import { Portrait } from '@roque/ui/portraits';
 import { cx } from '@/lib/cx';
 
-/** Backdrops for piece avatars, dark enough for both piece colours in either theme. */
-export const AVATAR_COLORS = { ink: 'var(--color-avatar-ink)', moss: '#2f4a3c', slate: '#33415a', plum: '#4a3352', clay: '#6a3f33', ochre: '#6b5529', teal: '#1f4d50', stone: '#4b4f4d' } as const;
+/** Backdrops for piece avatars. The pieces carry their own dark outline, so both colours read on all of them. */
+export const AVATAR_COLORS = { ink: 'var(--color-avatar-ink)', forest: '#0f5a40', mint: '#c5f6dd', sky: '#7cc1f5', sun: '#ffd659', coral: '#ff8363', rose: '#ffb4d2', lime: '#cfe97a' } as const;
 export type AvatarColor = keyof typeof AVATAR_COLORS;
 export const AVATAR_PIECES: PieceType[] = ['n', 'k', 'q', 'r', 'b', 'p'];
 

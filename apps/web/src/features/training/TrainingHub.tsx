@@ -1,12 +1,14 @@
 'use client';
 
-import { Icon, type IconName } from '@roque/ui/icons';
-import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { isProvisional } from '@roque/ratings';
+import { EndgameArt, HistoryArt, PuzzleArt, RushArt } from '@/components/ui/Art';
 import { ButtonLink } from '@/components/ui/Button';
 import { Card, cardClass } from '@/components/ui/Card';
+import { BigPiece, Cover } from '@/components/ui/Cover';
 import { RowLink, Section } from '@/components/ui/Page';
+import { Tile } from '@/components/ui/Tile';
 import { CoachList } from '@/features/profile/CoachList';
 import { useLocale, useT } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -18,16 +20,6 @@ import { ENDGAMES } from './content/endgames';
 import { CLASSICS } from './content/history';
 import { LESSONS } from './content/lessons';
 import { useText } from './parts';
-
-function Mode({ href, icon, title, note, aside }: { href: string; icon: IconName; title: string; note: string; aside?: string }) {
-  return (
-    <Link href={href} className={cx(cardClass, 'flex items-center gap-4 p-4 transition-colors duration-100 hover:bg-raised')}>
-      <span className="grid size-14 shrink-0 place-items-center rounded-lg bg-emerald-soft text-emerald"><Icon name={icon} size={30} /></span>
-      <span className="grid min-w-0 flex-1"><span className="text-section font-semibold">{title}</span><span className="text-small text-ink-2">{note}</span></span>
-      {aside && <span className="tabular shrink-0 text-section font-bold">{aside}</span>}
-    </Link>
-  );
-}
 
 /** Steps in order, each branch on its own line. Nothing is locked: the path only says what comes next. */
 function Path({ solved }: { solved: Progress['solved'] }) {
@@ -87,14 +79,21 @@ export function TrainingHub() {
       <div className="feed-main px-4 min-[900px]:px-0">
         <h1 className="-mb-4 px-1 text-[1.75rem] leading-9 min-[900px]:text-[2rem] min-[900px]:leading-10">{t.nav.training}</h1>
         <section className="grid gap-3">
-          <Card className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-            <div className="grid content-between justify-items-start gap-3"><div><p className="text-section font-semibold">{l.daily}</p><p className="text-small text-ink-2">{today ? (today.solved ? l.dailyDone : l.dailyMissed) : l.dailyNote}</p></div><ButtonLink href="/training/daily" variant={today ? 'secondary' : 'primary'}>{today ? t.common.open : l.start}</ButtonLink></div>
-            <div className="grid content-between justify-items-start gap-3 border-line max-sm:border-t max-sm:pt-4 sm:border-l sm:pl-6"><div><p className="text-section font-semibold">{l.review}</p><p className="text-small text-ink-2">{stats?.due ? l.due(stats.due) : stats?.nextDue ? l.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) : l.nothingDue}</p></div><ButtonLink href="/training/review" variant={stats?.due ? 'primary' : 'secondary'}>{l.review}</ButtonLink></div>
+          <Card className="flex items-center gap-4">
+            <div className="grid min-w-0 flex-1 justify-items-start gap-4"><div><h2 className="text-[1.25rem] leading-7">{l.daily}</h2><p className="text-body text-ink-2">{today ? (today.solved ? l.dailyDone : l.dailyMissed) : l.dailyNote}</p></div><ButtonLink href="/training/daily" size="bar" variant={today ? 'secondary' : 'primary'}>{today ? t.common.open : t.hub.dailyGo}</ButtonLink></div>
+            <Cover tone="mint" className="size-32 shrink-0 rounded-lg"><BigPiece color="b" type="n" className="-bottom-3 -right-3 w-32" /></Cover>
           </Card>
-          <Mode href="/training/tactics" icon="puzzle" title={l.tactics} note={l.tacticsNote} aside={stats && rated ? `${Math.round(stats.rating.rating)}${isProvisional(stats.rating) ? '?' : ''}` : undefined} />
-          <Mode href="/training/rush" icon="blitz" title={l.rush} note={l.rushNote} aside={best ? String(best) : undefined} />
-          <Mode href="/training/endgames" icon="training" title={l.endgames} note={l.endgamesNote} aside={count('endgame') ? `${count('endgame')}/${ENDGAMES.length}` : undefined} />
-          <Mode href="/training/history" icon="classical" title={l.history} note={l.historyNote} aside={count('history') ? `${count('history')}/${CLASSICS.length}` : undefined} />
+          <Link href="/training/review" className={cx(cardClass, 'flex items-center gap-4 p-4 pr-5 transition-colors duration-100 hover:bg-raised')}>
+            <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-emerald-soft text-emerald"><RotateCcw size={24} strokeWidth={2.2} /></span>
+            <span className="grid min-w-0 flex-1"><span className="text-[1.0625rem] font-semibold">{l.review}</span><span className="text-small text-ink-2">{stats?.due ? l.due(stats.due) : stats?.nextDue ? l.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) : l.nothingDue}</span></span>
+            {stats?.due ? <span className="tabular grid h-7 min-w-7 place-items-center rounded-full bg-brand px-2 text-small font-bold text-brand-ink">{stats.due}</span> : <ChevronRight size={22} strokeWidth={2} className="shrink-0" />}
+          </Link>
+          <div className="grid grid-cols-2 gap-3">
+            <Tile href="/training/tactics" title={l.tactics} note={stats && rated ? t.playSheet.level(`${Math.round(stats.rating.rating)}${isProvisional(stats.rating) ? '?' : ''}`) : undefined}><PuzzleArt /></Tile>
+            <Tile href="/training/rush" title={l.rush} note={best ? t.playSheet.rushBest(best) : undefined}><RushArt /></Tile>
+            <Tile href="/training/endgames" title={l.endgames} note={count('endgame') ? l.pathCount(count('endgame'), ENDGAMES.length) : undefined}><EndgameArt /></Tile>
+            <Tile href="/training/history" title={l.history} note={count('history') ? l.pathCount(count('history'), CLASSICS.length) : undefined}><HistoryArt /></Tile>
+          </div>
         </section>
         {stats && <Path solved={stats.solved} />}
       </div>

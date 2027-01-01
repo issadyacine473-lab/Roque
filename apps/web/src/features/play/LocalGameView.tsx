@@ -2,9 +2,10 @@
 
 import type { Move } from '@roque/chess-core';
 import { PERSONAS } from '@roque/chess-engine';
-import { ChevronsUpDown, Copy, Flag, Handshake, Lightbulb, Maximize2, MoreHorizontal, RotateCcw, Settings2, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronsUpDown, Copy, Flag, Handshake, Lightbulb, Maximize2, MoreHorizontal, RotateCcw, Settings2, Undo2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Premove, Shape } from '@roque/ui/board';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -18,6 +19,7 @@ import { PlayBoard } from '@/features/game/PlayBoard';
 import { PlayerStrip } from '@/features/game/PlayerStrip';
 import { QuickSettings } from '@/features/game/QuickSettings';
 import { resultText } from '@/features/game/result';
+import { ResultBanner } from '@/features/game/ResultBanner';
 import { toggleFullscreen, useFocusMode } from '@/features/game/useFocusMode';
 import { useHistoryKeys } from '@/features/game/useHistoryKeys';
 import { useT } from '@/i18n';
@@ -26,6 +28,7 @@ import { useLocalGame } from '@/stores/localGame';
 import { useSettings } from '@/stores/settings';
 
 const icon = { size: 20, strokeWidth: 1.9 } as const;
+const big = { size: 23, strokeWidth: 2 } as const;
 
 export function LocalGameView() {
   const t = useT();
@@ -144,6 +147,23 @@ export function LocalGameView() {
       <span className="ml-auto">{menu}</span>
     </div>
   );
+  // Phones: named actions, wide enough for a thumb.
+  const act = (label: string, glyph: ReactNode, onClick: () => void, disabled = false) => <button key={label} type="button" disabled={disabled} onClick={onClick} className="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] font-medium leading-none text-ink-2 transition-colors duration-100 active:bg-raised disabled:opacity-40">{glyph}<span className="max-w-full truncate px-1">{label}</span></button>;
+  const thumb = outcome ? <div className="flex gap-2 p-1"><Button variant="primary" size="bar" className="flex-1" onClick={again}>{t.game.rematch}</Button>{game.ply >= 2 && <ButtonLink size="bar" className="flex-1" href={`/analysis/game?id=${state.id}`}>{t.game.analyse}</ButtonLink>}</div> : (
+    <div className="flex">
+      {act(t.computer.takeback, <Undo2 {...big} />, state.takeBack, !canTakeBack)}
+      {persona ? !clock && act(t.computer.hint, <Lightbulb {...big} />, () => void askHint(), game.turn !== you || thinking) : act(t.game.offerDraw, <Handshake {...big} />, state.agreeDraw, game.ply < 2)}
+      {act(t.board.flip, <RotateCcw {...big} />, flip)}
+      {act(t.game.resign, <Flag {...big} />, resign, game.ply < 2)}
+    </div>
+  );
+  const head = (
+    <div className="flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
+      <Link href="/home" aria-label={t.common.close} className="grid size-11 place-items-center rounded-full active:bg-hover"><ChevronLeft size={26} strokeWidth={2.2} /></Link>
+      <h1 className="min-w-0 flex-1 truncate text-center text-section">{persona ? t.hub.against(persona.name) : t.local.title}</h1>
+      <span className="grid size-11 place-items-center">{menu}</span>
+    </div>
+  );
   const notice = engineError ? (
     <div role="alert" className="flex items-center justify-between gap-3 rounded-lg bg-raised p-3">
       <span className="grid"><span className="text-body text-danger">{t.computer.engineFailed}</span><span className="text-small text-ink-3">{t.computer.engineFailedHint}</span></span>
@@ -152,13 +172,12 @@ export function LocalGameView() {
   ) : canClaim ? (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-raised p-3"><span className="text-body">{t.end[game.claimableDraw()!]}</span><Button size="sm" onClick={state.claimDraw}>{t.game.claimDraw}</Button></div>
   ) : null;
-  const result = verdict && (
-    <div role="status" className="grid gap-0.5 rounded-lg bg-raised p-4"><p className="text-page font-bold">{verdict.title}</p><p className="text-body text-ink-2">{verdict.detail}</p></div>
-  );
+  const result = verdict && <ResultBanner title={verdict.title} detail={verdict.detail} persona={config.persona} won={Boolean(you && outcome?.winner === you)} />;
 
   return (
     <>
       <GameLayout
+        head={head}
         top={strip(sides[0])}
         bottom={strip(sides[1])}
         board={
@@ -175,7 +194,7 @@ export function LocalGameView() {
           />
         }
         strip={<MoveList layout="strip" moves={moves} current={ply} onSelect={go} startPly={startPly(game)} className="h-10" />}
-        bar={<div className="grid gap-2 p-2">{result}{notice}<div className="flex">{actions}</div></div>}
+        bar={<div className="grid gap-1">{result && <div className="px-1 pt-1">{result}</div>}{notice}{thumb}</div>}
         side={
           <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
             {result && <div className="pb-4">{result}</div>}

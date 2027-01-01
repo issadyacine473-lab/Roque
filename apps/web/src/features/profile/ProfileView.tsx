@@ -6,7 +6,7 @@ import { Icon, type IconName } from '@roque/ui/icons';
 import { ChevronRight, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/Button';
 import { Card, cardClass } from '@/components/ui/Card';
 import { Empty } from '@/components/ui/Page';
 import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
@@ -28,9 +28,10 @@ const Title = ({ children, href, more }: { children: string; href?: string; more
 
 function Stat({ icon, label, value, href }: { icon: IconName; label: string; value: string; href: string }) {
   return (
-    <Link href={href} className={cx(cardClass, 'grid gap-2 p-4 transition-colors duration-100 hover:bg-raised')}>
-      <span className="flex items-center gap-2 text-small font-medium text-ink-2"><Icon name={icon} size={20} className="shrink-0 text-emerald" /><span className="truncate">{label}</span></span>
-      <span className="tabular text-[1.625rem] font-bold leading-8 tracking-[-0.02em]">{value}</span>
+    <Link href={href} className={cx(cardClass, 'grid justify-items-center px-2 pb-4 pt-5 text-center transition-colors duration-100 hover:bg-raised')}>
+      <Icon name={icon} size={34} className="text-emerald" />
+      <span className="tabular mt-3 text-[1.375rem] font-semibold leading-7">{value}</span>
+      <span className="w-full truncate text-small text-ink-2">{label}</span>
     </Link>
   );
 }
@@ -48,21 +49,20 @@ export function ProfileView() {
   return (
     <div className="mx-auto grid w-full max-w-[680px] gap-8 px-4 pb-10 pt-2 min-[900px]:pt-9 min-[1160px]:max-w-[1080px] min-[1160px]:grid-cols-2 min-[1160px]:gap-x-10">
       <div className="grid content-start gap-8">
-        <Card as="section" className="grid justify-items-center gap-4 pb-5 pt-7 text-center">
-          <PlayerAvatar name={shown} avatar={avatar} size={104} />
-          <div><h1 className="text-[1.625rem] leading-8">{shown}</h1><p className="text-ink-2">{t.you.local}</p></div>
-          <div className="grid w-full grid-cols-2 gap-2">
-            <Button size="bar" onClick={() => setEditing(true)}>{t.you.edit}</Button>
-            <ButtonLink size="bar" href="/settings" icon={<Settings size={19} strokeWidth={1.9} />}>{t.you.settings}</ButtonLink>
-          </div>
+        <Card as="section" className="grid gap-5">
+          <button type="button" onClick={() => setEditing(true)} aria-label={t.you.edit} className="-m-2 flex items-center gap-4 rounded-lg p-2 text-left transition-colors duration-100 hover:bg-raised">
+            <span className="grid shrink-0 place-items-center rounded-full border-[3px] border-line-strong p-[3px]"><PlayerAvatar name={shown} avatar={avatar} size={68} /></span>
+            <span className="grid min-w-0 flex-1 gap-0.5"><span role="heading" aria-level={1} className="line-clamp-2 break-words text-[1.25rem] font-semibold leading-7">{shown}</span><span className="text-body text-ink-2">{t.you.local}</span></span>
+            <ChevronRight size={24} strokeWidth={2} className="shrink-0 text-ink" />
+          </button>
+          <ButtonLink size="bar" variant="outline" href="/settings" icon={<Settings size={20} strokeWidth={2} />}>{t.you.settings}</ButtonLink>
         </Card>
         <section>
           <Title>{t.you.numbers}</Title>
-          <div className="grid grid-cols-2 gap-3">
-            <Stat icon="puzzle" label={t.you.puzzles} href="/training/tactics" value={own && tried ? `${Math.round(own.progress.rating.rating)}${isProvisional(own.progress.rating) ? '?' : ''}` : '–'} />
-            <Stat icon="blitz" label={t.you.rush} href="/training/rush" value={best ? String(best) : '–'} />
-            <Stat icon="medal" label={t.you.accuracy} href="/profile/dna" value={own?.averageAccuracy != null ? `${Math.round(own.averageAccuracy)} %` : '–'} />
-            <Stat icon="classical" label={t.you.games} href="/profile/games" value={own ? String(own.games.length) : '–'} />
+          <div className="grid grid-cols-3 gap-3">
+            <Stat icon="puzzle" label={t.you.puzzles} href="/training/tactics" value={own && tried ? `${Math.round(own.progress.rating.rating)}${isProvisional(own.progress.rating) ? '?' : ''}` : '?'} />
+            <Stat icon="blitz" label={t.you.rush} href="/training/rush" value={best ? String(best) : '?'} />
+            <Stat icon="medal" label={t.you.accuracy} href="/profile/dna" value={own?.averageAccuracy != null ? `${Math.round(own.averageAccuracy)} %` : '?'} />
           </div>
         </section>
         {own && <MedalStrip medals={own.medals} />}
