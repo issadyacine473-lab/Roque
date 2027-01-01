@@ -6,11 +6,11 @@ import { cx } from '@/lib/cx';
 /** Standard page column. Boards get their own layouts; this is for reading and lists. */
 export function Page({ title, lead, actions, children, width = 'md' }: { title: string; lead?: ReactNode; actions?: ReactNode; children: ReactNode; width?: 'sm' | 'md' | 'lg' }) {
   return (
-    <div className="page pt-5 min-[900px]:pt-10">
-      <div className={cx(width === 'sm' ? 'max-w-2xl' : width === 'md' ? 'max-w-4xl' : '')}>
-        <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+    <div className="mx-auto w-full max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
+      <div className={cx(width === 'sm' ? 'mx-auto max-w-2xl' : width === 'md' ? 'max-w-4xl' : '')}>
+        <header className="mb-5 flex min-[900px]:mb-8 flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div className="grid gap-2">
-            <h1 className="headline text-[2rem] min-[900px]:text-display">{title}</h1>
+            <h1 className="headline text-[2.25rem] min-[900px]:text-display">{title}</h1>
             {lead && <p className="max-w-prose text-body text-ink-2">{lead}</p>}
           </div>
           {actions && <div className="flex gap-2">{actions}</div>}

@@ -1,85 +1,81 @@
 'use client';
 
-import { isProvisional } from '@roque/ratings';
-import { MiniBoard } from '@roque/ui/board';
 import { Icon, type IconName } from '@roque/ui/icons';
 import { Check, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
-import { Bar } from '@/components/ui/Spark';
+import { Relief } from '@/components/ui/Relief';
+import { Segmented } from '@/components/ui/Segmented';
 import { Stage } from '@/components/ui/Stage';
-import { CoachList } from '@/features/profile/CoachList';
-import { useLocale, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
-import { insights } from '@/lib/insights';
-import { dailyPuzzle, dayKey } from '@/lib/puzzles';
+import { dayKey } from '@/lib/puzzles';
 import { progress, type Progress } from '@/lib/training';
 import { useStored } from '@/lib/useStored';
-import { useSettings } from '@/stores/settings';
 import { ENDGAMES } from './content/endgames';
 import { CLASSICS } from './content/history';
 import { LESSONS } from './content/lessons';
 import { useText } from './parts';
 
-const THEMES = ['mateIn1', 'mateIn2', 'fork', 'pin', 'skewer', 'discoveredAttack', 'sacrifice', 'backRankMate', 'hangingPiece', 'trappedPiece', 'deflection', 'defensiveMove', 'kingsideAttack', 'rookEndgame', 'pawnEndgame'];
 type Level = 'beginner' | 'intermediate' | 'advanced';
-interface Stop { id: string; title: string; href: string; done: boolean; fen: string }
+interface Stop { id: string; title: string; href: string; done: boolean }
 
 /** Lessons, endgames and famous games in one order of difficulty. */
 function useLevels(solved: ReadonlySet<string>): Record<Level, Stop[]> {
   const text = useText();
-  const lesson = (branches: string[]) => LESSONS.filter((l) => branches.includes(l.branch)).map((l) => ({ id: `l${l.id}`, title: text(l.title), href: `/training/learn?id=${l.id}`, done: solved.has(`lesson:${l.id}`), fen: l.steps[0]!.fen }));
-  const endgame = (test: (e: (typeof ENDGAMES)[number]) => boolean) => ENDGAMES.filter(test).map((e) => ({ id: `e${e.id}`, title: text(e.title), href: `/training/endgames?id=${e.id}`, done: solved.has(`endgame:${e.id}`), fen: e.fen }));
+  const lesson = (branches: string[]) => LESSONS.filter((l) => branches.includes(l.branch)).map((l) => ({ id: `l${l.id}`, title: text(l.title), href: `/training/learn?id=${l.id}`, done: solved.has(`lesson:${l.id}`) }));
+  const endgame = (test: (e: (typeof ENDGAMES)[number]) => boolean) => ENDGAMES.filter(test).map((e) => ({ id: `e${e.id}`, title: text(e.title), href: `/training/endgames?id=${e.id}`, done: solved.has(`endgame:${e.id}`) }));
   const easy = (id: string) => id === 'queen' || id === 'rook';
   return {
     beginner: [...lesson(['base']), ...endgame((e) => easy(e.id))],
     intermediate: [...lesson(['tactics', 'strategy']), ...endgame((e) => e.group === 'pawns')],
-    advanced: [...endgame((e) => e.group !== 'pawns' && !easy(e.id)), ...CLASSICS.map((c) => ({ id: `c${c.id}`, title: text(c.title), href: `/training/history?id=${c.id}`, done: solved.has(`history:${c.id}`), fen: '' }))],
+    advanced: [...endgame((e) => e.group !== 'pawns' && !easy(e.id)), ...CLASSICS.map((c) => ({ id: `c${c.id}`, title: text(c.title), href: `/training/history?id=${c.id}`, done: solved.has(`history:${c.id}`) }))],
   };
 }
 
 /** One thing to do now: today's puzzle, then what is due, then the next step of the path. */
 function Now({ stats, next }: { stats: Progress; next: Stop | undefined }) {
   const t = useT(), l = t.learn;
-  const look = useSettings((s) => s.pieces);
-  const [fen, setFen] = useState<string | null>(null);
   const today = stats.attempts.some((a) => a.kind === 'daily' && a.ref === dayKey());
-  useEffect(() => { if (!today) dailyPuzzle().then((p) => setFen(p.fen), () => undefined); }, [today]);
-  const now = !today ? { title: t.training.daily, note: l.dailyNote, href: '/training/daily', go: t.hub.dailyGo, fen } : stats.due ? { title: l.mistakes, note: t.training.due(stats.due), href: '/training/review', go: l.go, fen: null } : next ? { title: next.title, note: t.front.lesson, href: next.href, go: stats.solved.size ? l.continue : l.go, fen: next.fen || null } : { title: l.tactics, note: l.tacticsNote, href: '/training/tactics', go: l.go, fen: null };
+  const now = !today ? { title: t.training.daily, note: l.dailyNote, href: '/training/daily', go: t.hub.dailyGo, piece: 'q' as const } : stats.due ? { title: l.mistakes, note: t.training.due(stats.due), href: '/training/review', go: l.go, piece: 'r' as const } : next ? { title: next.title, note: t.front.lesson, href: next.href, go: stats.solved.size ? l.continue : l.go, piece: 'b' as const } : { title: l.tactics, note: l.tacticsNote, href: '/training/tactics', go: l.go, piece: 'q' as const };
   return (
-    <Stage as="section" className="rounded-xl">
-      <div className={cx('grid items-center gap-6 p-4 py-6 min-[700px]:p-7 min-[900px]:p-10', Boolean(now.fen) && 'grid-cols-[minmax(0,1fr)_minmax(0,42%)] min-[700px]:grid-cols-[minmax(0,1fr)_280px]')}>
-        <div className="grid justify-items-start gap-2"><p className="text-small font-medium text-ink-2">{l.now}</p><h2 className="headline text-[2rem] min-[700px]:text-[3.25rem]">{now.title}</h2><p className="text-ink-2">{now.note}</p><ButtonLink href={now.href} variant="primary" size="xl" className="mt-4">{now.go}</ButtonLink></div>
-        {now.fen && <MiniBoard fen={now.fen} look={look} orientation="w" className="rounded-sm" />}
+    <Stage as="section" cut={false} className="h-[300px] rounded-xl min-[900px]:h-[440px]">
+      <Relief type={now.piece} className="absolute -bottom-[7%] right-[-17%] h-[92%] min-[900px]:right-[-9%] min-[900px]:h-[94%]" />
+      <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
+        <div className="grid max-w-[64%] gap-2"><h2 className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{now.title}</h2><p className="max-w-[15ch] text-ink-2 min-[900px]:max-w-[20ch]">{now.note}</p></div>
+        <ButtonLink href={now.href} variant="primary" size="xl" className="self-start min-[900px]:min-w-48">{now.go}</ButtonLink>
       </div>
     </Stage>
   );
 }
 
-function Mode({ href, icon, title, note, value, tone }: { href: string; icon: IconName; title: string; note: string; value?: string | number | null; tone?: 'apricot' }) {
-  return <li><Link href={href} className="flex min-h-[76px] items-center gap-4 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className={cx('tile grid size-12 shrink-0 place-items-center rounded-full', tone && 'text-apricot-text')}><Icon name={icon} size={23} /></span><span className="grid min-w-0 flex-1"><span className="text-section font-semibold leading-6">{title}</span><span className="text-small text-ink-2">{note}</span></span>{value !== undefined && value !== null && <span className="figure text-[1.375rem]">{value}</span>}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link></li>;
+function Mode({ href, icon, title, value }: { href: string; icon: IconName; title: string; value?: string | number | null }) {
+  return <li><Link href={href} className="flex h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised min-[900px]:h-[71px]"><Icon name={icon} size={22} className="shrink-0 text-ink-2" /><span className="min-w-0 flex-1 truncate text-[1.0625rem] font-semibold">{title}</span>{value !== undefined && value !== null && <span className="figure text-[1.25rem]">{value}</span>}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link></li>;
 }
 
-function Path({ id, steps }: { id: Level; steps: Stop[] }) {
+const SHOWN = 6;
+const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+/** One level at a time, opened where you are. */
+function Path({ levels }: { levels: Record<Level, Stop[]> }) {
   const t = useT(), l = t.learn;
-  const done = steps.filter((s) => s.done).length, current = steps.findIndex((s) => !s.done);
+  const [id, setId] = useState<Level>(LEVELS.find((level) => levels[level].some((s) => !s.done)) ?? 'advanced');
   const [all, setAll] = useState(false);
-  const from = all ? 0 : Math.max(0, Math.min((current < 0 ? steps.length : current) - 1, steps.length - 5));
+  const steps = levels[id], done = steps.filter((s) => s.done).length, current = steps.findIndex((s) => !s.done);
+  const from = all ? 0 : Math.max(0, Math.min((current < 0 ? steps.length : current) - 1, steps.length - SHOWN));
   return (
-    <div className="sheet !p-5">
-      <div className="flex items-end justify-between gap-3"><h3 className="headline text-[1.375rem]">{l.levels[id]}</h3><span className="tabular font-mono text-small text-ink-2">{l.done(done, steps.length)}</span></div>
-      <p className="mb-3 mt-1 text-small text-ink-2">{l.levelText[id]}</p>
-      <Bar value={done / steps.length} tone="emerald" />
-      <ol className="lines mt-1">
-        {steps.slice(from, all ? undefined : from + 5).map((s, i) => {
+    <section>
+      <Heading note={l.done(done, steps.length)}>{l.paths}</Heading>
+      <Segmented label={l.paths} value={id} onChange={(next) => { setId(next); setAll(false); }} options={LEVELS.map((value) => ({ value, label: l.levels[value] }))} className="mb-4 min-[900px]:max-w-md" />
+      <ol className="sheet min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-x-4">
+        {steps.slice(from, all ? undefined : from + SHOWN).map((s, i) => {
           const here = from + i === current;
-          return <li key={s.id}><Link href={s.href} aria-label={`${s.title}, ${s.done ? t.training.step.done : here ? t.training.step.current : t.training.step.next}`} className="flex min-h-12 items-center gap-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className={cx('grid size-5 shrink-0 place-items-center rounded-[4px]', s.done ? 'bg-emerald text-emerald-ink' : here ? 'border-2 border-ink' : 'border border-line-strong')}>{s.done && <Check size={13} strokeWidth={3.2} />}</span><span className={cx('min-w-0 flex-1 truncate', here ? 'font-semibold' : 'text-ink-2')}>{s.title}</span>{here && <ChevronRight size={17} />}</Link></li>;
+          return <li key={s.id}><Link href={s.href} aria-label={`${s.title}, ${s.done ? t.training.step.done : here ? t.training.step.current : t.training.step.next}`} className="flex min-h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised"><span className={cx('grid size-6 shrink-0 place-items-center rounded-full', s.done ? 'bg-emerald text-emerald-ink' : here ? 'border-2 border-ink' : 'border border-line-strong')}>{s.done && <Check size={14} strokeWidth={3.2} />}</span><span className={cx('min-w-0 flex-1 truncate', here ? 'font-semibold' : 'text-ink-2')}>{s.title}</span>{here && <ChevronRight size={18} className="text-ink-3" />}</Link></li>;
         })}
       </ol>
-      {steps.length > 5 && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className="mt-1 h-10 rounded-sm text-small font-medium text-ink-2 hover:text-ink min-[900px]:px-2">{all ? t.common.close : t.hub.all}</button>}
-    </div>
+      {steps.length > SHOWN && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className="mx-auto mt-3 block h-11 rounded-full px-5 font-medium text-ink-2 hover:text-ink">{all ? l.less : l.allSteps(steps.length)}</button>}
+    </section>
   );
 }
 
@@ -87,47 +83,34 @@ export function TrainingHub() {
   const t = useT(), l = t.learn;
   const stats = useStored(progress);
   return (
-    <div className="page pt-5 min-[900px]:pt-10">
-      <header className="mb-6 grid gap-2"><h1 className="headline text-[2rem] min-[900px]:text-display">{l.title}</h1><p className="text-ink-2">{l.lead}</p></header>
+    <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
+      <h1 className="headline mb-5 text-[2.25rem] min-[900px]:mb-8 min-[900px]:text-display">{l.title}</h1>
       {stats ? <Body stats={stats} /> : <div className="h-[900px]" aria-busy="true" />}
     </div>
   );
 }
 
 function Body({ stats }: { stats: Progress }) {
-  const t = useT(), l = t.learn, locale = useLocale();
-  const reviewed = useStored(insights);
+  const l = useT().learn;
   const levels = useLevels(stats.solved);
-  const next = [...levels.beginner, ...levels.intermediate, ...levels.advanced].find((s) => !s.done);
+  const next = LEVELS.flatMap((level) => levels[level]).find((s) => !s.done);
   const rated = stats.attempts.some((a) => a.kind === 'tactic' && a.rating);
   const best = Math.max(0, ...Object.values(stats.best));
   const count = (kind: string) => [...stats.solved].filter((s) => s.startsWith(`${kind}:`)).length;
-  const skills = [...stats.themes].filter(([theme, r]) => r.tried >= 4 && t.puzzleThemes[theme] && !['short', 'long', 'veryLong'].includes(theme)).sort(([, a], [, b]) => a.solved / a.tried - b.solved / b.tried).slice(0, 8);
   return (
-    <div className="grid gap-12 min-[900px]:gap-16">
-      <Now stats={stats} next={next} />
-      <ul className="sheet -mt-4 grid min-[800px]:grid-cols-2 min-[800px]:gap-x-4">
-        <Mode href="/training/tactics" icon="puzzle" title={l.tactics} note={rated ? `${l.level}${isProvisional(stats.rating) ? `, ${t.compete.provisional.toLowerCase()}` : ''}` : l.tacticsNote} value={rated ? Math.round(stats.rating.rating) : null} />
-        <Mode href="/training/review" icon="coach" title={l.mistakes} note={stats.due ? t.training.due(stats.due) : stats.nextDue ? t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })) : t.training.nothingDue} value={stats.due || null} />
-        <li className="px-3 py-3">
-          <div className="flex items-center gap-4"><span className="tile grid size-12 shrink-0 place-items-center rounded-full text-apricot-text"><Icon name="blitz" size={23} /></span><span className="grid flex-1"><span className="text-section font-semibold leading-6">{l.rush}</span><span className="text-small text-ink-2">{l.rushNote}</span></span>{best > 0 && <span className="figure text-[1.375rem]">{best}</span>}</div>
-          <div className="mt-3 grid grid-cols-3 gap-2">{([['3', 'three'], ['5', 'five'], ['survival', 'survival']] as const).map(([mode, label]) => <Link key={mode} href={`/training/rush?mode=${mode}`} className="tile grid h-11 place-items-center rounded-full text-small font-semibold">{l.rushModes[label]}</Link>)}</div>
-        </li>
-        <Mode href="/openings" icon="openings" title={l.repertoire} note={l.repertoireNote} />
-        <Mode href="/training/endgames" icon="training" title={l.endgames} note={l.endgamesNote} value={`${count('endgame')}/${ENDGAMES.length}`} />
-        <Mode href="/training/history" icon="classical" title={l.famous} note={l.famousNote} value={`${count('history')}/${CLASSICS.length}`} />
-      </ul>
-      <section><Heading>{l.paths}</Heading><div className="grid gap-4 min-[900px]:grid-cols-3">{(['beginner', 'intermediate', 'advanced'] as const).map((id) => <Path key={id} id={id} steps={levels[id]} />)}</div></section>
-      <div className="grid gap-12 min-[900px]:grid-cols-2 min-[900px]:gap-x-14">
-        <section>
-          <Heading>{l.themes}</Heading>
-          <ul className="flex flex-wrap gap-2">{THEMES.map((theme) => <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="tile grid h-11 place-items-center rounded-full px-4 text-small font-medium">{t.puzzleThemes[theme]}</Link></li>)}</ul>
-        </section>
-        <div className="grid content-start gap-12">
-          {skills.length > 0 && <section><Heading>{l.skills}</Heading><ul className="sheet lines">{skills.map(([theme, r]) => { const rate = r.solved / r.tried; return <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className="font-medium">{t.puzzleThemes[theme]}</span><span className="tabular text-small text-ink-2">{l.success(Math.round(rate * 100))}</span><Bar value={rate} tone={rate >= 0.7 ? 'emerald' : 'ink'} className="col-span-2" /></Link></li>; })}</ul></section>}
-          {reviewed && reviewed.analysed.length > 0 && <CoachList insights={reviewed.analysed} />}
-        </div>
+    <>
+      <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
+        <Now stats={stats} next={next} />
+        <ul className="sheet self-center">
+          <Mode href="/training/tactics" icon="puzzle" title={l.tactics} value={rated ? Math.round(stats.rating.rating) : null} />
+          <Mode href="/training/rush" icon="blitz" title={l.rush} value={best || null} />
+          <Mode href="/training/review" icon="coach" title={l.mistakes} value={stats.due || null} />
+          <Mode href="/training/endgames" icon="training" title={l.endgames} value={`${count('endgame')}/${ENDGAMES.length}`} />
+          <Mode href="/training/history" icon="classical" title={l.famous} value={`${count('history')}/${CLASSICS.length}`} />
+          <Mode href="/openings" icon="openings" title={l.repertoire} />
+        </ul>
       </div>
-    </div>
+      <div className="mt-9 min-[900px]:mt-12"><Path levels={levels} /></div>
+    </>
   );
 }

@@ -33,7 +33,7 @@ export function GamesView() {
       <div className="mb-4"><Segmented label={t.you.history} value={filter} onChange={(f) => { setFilter(f); setLimit(STEP); }} options={filters.map((value) => ({ value, label: t.you.filter[value] }))} /></div>
       {games && (
         <div>
-          {list.length ? <GameRows boards changes={own?.standing.changes} accuracy={own?.accuracy} games={list.slice(0, limit)} action={(g) => <IconButton label={t.you.remove} side="end" onClick={() => void remove(g)}><Trash2 size={18} strokeWidth={1.8} /></IconButton>} />
+          {list.length ? <GameRows changes={own?.standing.changes} accuracy={own?.accuracy} games={list.slice(0, limit)} action={(g) => <IconButton label={t.you.remove} side="end" onClick={() => void remove(g)}><Trash2 size={18} strokeWidth={1.8} /></IconButton>} />
             : <Empty title={t.you.none} action={<ButtonLink href="/play" variant="primary">{t.nav.play}</ButtonLink>}>{t.you.noneHint}</Empty>}
         </div>
       )}

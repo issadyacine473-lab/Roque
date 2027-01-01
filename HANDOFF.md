@@ -4,7 +4,7 @@ Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique
 
 **Refonte en cours (Claude Code)** : direction monochrome et compétitive, voir AGENTS.md. La version colorée à cartes arrondies est écartée, ne repars pas de celle-ci.
 
-En cours : simplification de tous les écrans. Accueil et Jouer sont refaits et attendent l'avis de l'utilisateur ; Compétition, Apprendre, Profil, Adversaires et les écrans de partie sont encore trop chargés. Finitions dans `apps/web/src` et `packages/ui`. Ne touche pas à ces dossiers tant que cette section est là.
+En cours : simplification de tous les écrans. L'utilisateur a validé la direction (« sur la bonne voie, finalise tout »). Accueil, Jouer, Compétition, Apprendre, Adversaires, Profil et ROQUE DNA sont refaits ; restent la partie, les exercices, l'analyse, les réglages et la page publique. Finitions dans `apps/web/src` et `packages/ui`. Ne touche pas à ces dossiers tant que cette section est là.
 
 ## Lancer
 

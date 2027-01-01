@@ -4,7 +4,7 @@ import type { Review, ReviewedMove } from '@roque/analysis';
 import { writePgn } from '@roque/chess-core';
 import type { PersonaId } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
-import { ChevronRight, Share2 } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -48,14 +48,18 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
         <div className="grid grid-cols-2 gap-2">
           <Button variant="primary" size="bar" onClick={onRematch}>{a.again}</Button>
           {id ? <ButtonLink variant="outline" size="bar" href={`/analysis/game?id=${id}`}>{a.analyse}</ButtonLink> : <Button variant="outline" size="bar" onClick={onNew}>{a.fresh}</Button>}
-          {id && <Button size="bar" onClick={onNew}>{a.fresh}</Button>}
+        </div>
+        <div className="flex justify-between gap-2">
+          <button type="button" onClick={onClose} className={quiet}>{a.close}</button>
+          {id && <button type="button" onClick={onNew} className={quiet}>{a.fresh}</button>}
           {id && <ShareButton id={id} />}
         </div>
-        <button type="button" onClick={onClose} className="justify-self-center rounded-sm px-3 py-1 text-small text-ink-2 hover:text-ink">{a.close}</button>
       </div>
     </Dialog>
   );
 }
+
+const quiet = 'min-h-10 rounded-full px-2 text-small font-medium text-ink-2 transition-colors duration-100 hover:text-ink';
 
 function ShareButton({ id }: { id: string }) {
   const t = useT();
@@ -69,7 +73,7 @@ function ShareButton({ id }: { id: string }) {
       toast(t.after.copied);
     } catch { /* closed without sharing */ }
   };
-  return <Button size="bar" icon={<Share2 size={17} />} onClick={() => void share()}>{t.after.share}</Button>;
+  return <button type="button" onClick={() => void share()} className={quiet}>{t.after.share}</button>;
 }
 
 function Facts({ id }: { id: string }) {
@@ -121,7 +125,6 @@ function Facts({ id }: { id: string }) {
       {keys.length > 0 && (
         <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="sheet lines">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&ply=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
       )}
-      <p className="text-small text-ink-2">{a.saved}</p>
     </>
   );
 }

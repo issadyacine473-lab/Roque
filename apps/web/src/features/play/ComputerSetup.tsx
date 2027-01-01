@@ -3,15 +3,15 @@
 import { chess960Fen, CLASSICAL_INDEX, Position } from '@roque/chess-core';
 import { PERSONA_ORDER, PERSONAS, type PersonaId } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
-import { Check, Minus, Plus } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Dialog } from '@/components/ui/Dialog';
 import { Stage } from '@/components/ui/Stage';
 import { Field, Input, Slider } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { useLocale, useT } from '@/i18n';
-import { cx } from '@/lib/cx';
 import { personal } from '@/lib/personal';
 import { rivalry } from '@/lib/standing';
 import { ago } from '@/lib/time';
@@ -69,55 +69,50 @@ export function ComputerSetup() {
   const [seeded, setSeeded] = useState(false);
   if (!seeded) { setSeeded(true); if (initialFen) { options.setVariant('custom'); options.setFen(initialFen); options.setControl(null); } else if (setup === 'chess960') options.setVariant('chess960'); }
   useEffect(() => { if (asked && asked in PERSONAS) set({ opponent: asked as PersonaId }); }, [asked, set]);
-  const persona = PERSONAS[id], step = PERSONA_ORDER.indexOf(id) + 1;
+  const persona = PERSONAS[id];
   const past = own ? rivalry(own.games, id) : null;
   const beaten = new Set(own ? PERSONA_ORDER.filter((p) => rivalry(own.games, p).wins > 0) : []);
-  const next = PERSONA_ORDER.find((p) => !beaten.has(p));
   const rated = id !== 'architect' && options.control && options.variant === 'standard';
+  const [settings, setSettings] = useState(false);
+  const summary = [options.control ?? t.time.unlimited, r.side[color], options.variant === 'chess960' ? 'Chess960' : options.variant === 'custom' ? t.quick.position : null].filter(Boolean).join(', ');
+  const facts = [[r.strengths, r.good[id]!], [r.weaknesses, r.bad[id]!], [r.history, past?.games ? [t.front.headToHead(past.wins, past.draws, past.losses), ...(past.last ? [`${r.lastOne} ${ago(t, locale, past.last.at)}`] : [])] : [r.none]]] as const;
   return (
-    <div className="page pt-5 min-[900px]:pt-10">
-      <header className="mb-6 grid gap-2"><h1 className="headline text-[2rem] min-[900px]:text-display">{r.title}</h1><p className="text-ink-2">{r.lead}</p></header>
-      <div className="grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1160px]:grid-cols-[300px_minmax(0,1fr)_320px] min-[1160px]:gap-10">
-        <div role="radiogroup" aria-label={t.computer.choose} className="max-[899px]:order-2 min-[900px]:self-start min-[900px]:rounded-[22px] min-[900px]:bg-(image:--sheet) min-[900px]:p-1.5 min-[900px]:shadow-(--sheet-shadow) max-[899px]:grid max-[899px]:grid-cols-4 max-[899px]:gap-2">
-          {PERSONA_ORDER.map((key) => {
-            const on = key === id;
-            return (
-              <label key={key} data-on={on} className={cx('relative flex items-center gap-3 transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-ink max-[899px]:flex-col max-[899px]:gap-1 rounded-lg max-[899px]:p-1.5 min-[900px]:px-3 min-[900px]:py-2', on ? 'tile min-[900px]:!shadow-(--tile-shadow)' : 'hover:bg-raised max-[899px]:bg-deep')}>
-                <input type="radio" name="persona" className="absolute inset-0 z-10 opacity-0" checked={on} onChange={() => set({ opponent: key })} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}`} />
-                <span className="relative max-[899px]:w-full"><Portrait id={key} size="100%" className="min-[900px]:!size-12" />{beaten.has(key) && <span title={r.beaten} className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-sm bg-emerald text-emerald-ink"><Check size={13} strokeWidth={3.4} /></span>}</span>
-                <span className="grid min-w-0 flex-1 max-[899px]:justify-items-center"><span className="max-w-full truncate font-semibold max-[899px]:text-small">{PERSONAS[key].name.replace('The ', '')}</span><span className="text-small text-ink-2 max-[899px]:hidden">{key === next ? r.next : beaten.has(key) ? r.beaten : t.personas[key].style}</span></span>
-                <span className="figure text-[1.25rem] max-[899px]:text-[0.9375rem] max-[899px]:text-ink-2">{strength(t, key).replace('≈ ', '')}</span>
-              </label>
-            );
-          })}
-        </div>
-        <div className="grid content-start gap-6 max-[899px]:contents">
-          <Stage className="rounded-xl max-[899px]:order-1">
-            <Portrait key={id} id={id} size="100%" bare className="cut-in absolute bottom-0 right-[-6%] !h-[94%] !w-auto min-[900px]:right-[-15%]" />
-            <div className="relative grid h-[340px] content-between p-4 min-[700px]:p-7 min-[900px]:h-[440px]">
-              <div className="grid gap-1.5"><p className="text-small text-ink-2">{r.step(step, PERSONA_ORDER.length)}</p><h2 className="headline max-w-[7ch] text-[2.75rem] min-[900px]:text-[3.5rem]">{persona.name}</h2><p className="max-w-[18ch] font-medium">{t.personas[id].style}</p></div>
-              <div><p className="figure text-[3.5rem] min-[900px]:text-[4.5rem]">{strength(t, id).replace('≈ ', '')}</p><p className="mt-2 text-small text-ink-2">{id === 'architect' ? t.computer.beyond : r.level}</p></div>
-            </div>
-          </Stage>
-          <div className="grid gap-6 max-[899px]:order-4">
-            <p className="max-w-prose text-[1.0625rem] leading-6">{t.personas[id].text}</p>
-            <div className="sheet grid gap-6 !p-5 min-[500px]:grid-cols-2">
-              {([[r.strengths, r.good[id]!, Plus, 'text-emerald'], [r.weaknesses, r.bad[id]!, Minus, 'text-ink-3']] as const).map(([title, list, Sign, tone]) => <div key={title}><h3 className="mb-2 text-small text-ink-2">{title}</h3><ul className="grid gap-1.5">{list.map((x) => <li key={x} className="flex gap-2.5 leading-5"><Sign size={16} strokeWidth={2.6} className={cx('mt-0.5 shrink-0', tone)} />{x}</li>)}</ul></div>)}
-            </div>
-            <dl className="sheet lines">
-              <div className="grid gap-0.5 py-3"><dt className="text-small text-ink-2">{r.openings}</dt><dd className="font-medium">{t.personas[id].openings}</dd></div>
-              <div className="grid gap-0.5 py-3"><dt className="text-small text-ink-2">{r.history}</dt><dd className="font-medium">{past?.games ? <>{t.front.headToHead(past.wins, past.draws, past.losses)}{past.last && <span className="block text-small font-normal text-ink-2">{r.lastOne} {ago(t, locale, past.last.at)}{past.quickest ? `. ${r.quickest(past.quickest)}` : ''}</span>}</> : r.none}</dd></div>
-            </dl>
+    <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
+      <h1 className="headline mb-5 text-[2.25rem] min-[900px]:mb-8 min-[900px]:text-display">{r.title}</h1>
+      <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
+        <Stage cut={false} className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+          <Portrait key={id} id={id} size="100%" bare className="cut-in absolute bottom-0 right-0 !h-[94%] !w-auto" />
+          <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
+            <div><h2 className="headline max-w-[7ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{persona.name}</h2><p className="mt-1 text-ink-2">{t.personas[id].style}</p></div>
+            <p className="figure text-[2.75rem] min-[900px]:text-[4rem]"><span className="sr-only">{id === 'architect' ? t.computer.beyond : r.level} </span>{strength(t, id).replace('≈ ', '')}</p>
           </div>
-        </div>
-        <div className="grid content-start gap-5 max-[899px]:order-3 min-[900px]:max-[1159px]:col-span-2 min-[1160px]:sticky min-[1160px]:top-8 min-[1160px]:self-start">
-          <h2 className="text-section font-semibold">{r.setup}</h2>
-          <div className="grid gap-1.5"><span className="text-small text-ink-2">{t.quick.color}</span><ColorPicker value={color} onChange={(c) => set({ color: c })} /></div>
-          <StartOptions options={options} />
+        </Stage>
+        <div className="flex flex-col justify-center gap-5 min-[900px]:gap-6">
+          <div role="radiogroup" aria-label={t.computer.choose} className="grid grid-cols-4 gap-2 min-[900px]:gap-3">
+            {PERSONA_ORDER.map((key) => (
+              <label key={key} data-on={key === id} className="tile relative grid cursor-pointer justify-items-center gap-1 rounded-lg p-1.5 pb-2 has-focus-visible:outline-2 has-focus-visible:outline-ink">
+                <input type="radio" name="persona" className="absolute inset-0 z-10 cursor-pointer opacity-0" checked={key === id} onChange={() => set({ opponent: key })} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}${beaten.has(key) ? `, ${r.beaten}` : ''}`} />
+                <span className="relative w-full overflow-hidden rounded-md min-[900px]:max-w-[92px]"><Portrait id={key} size="100%" /></span>
+                <span className="flex max-w-full items-center gap-1 text-small font-semibold"><span className="truncate">{PERSONAS[key].name.replace('The ', '')}</span>{beaten.has(key) && <Check size={13} strokeWidth={3.4} className={key === id ? '' : 'text-emerald'} />}</span>
+              </label>
+            ))}
+          </div>
           <Button variant="primary" size="xl" disabled={options.invalid} onClick={() => { if (options.control) set({ control: options.control }); start({ persona: id, control: options.control, fen: options.startFen, chess960: options.chess960 }); }}>{r.defy} {persona.name}</Button>
-          <p className="text-small text-ink-2">{rated ? t.arenaPlay.counts : t.front.notCounted}</p>
+          <button type="button" onClick={() => setSettings(true)} className="mx-auto rounded-sm py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[6px] hover:text-ink">{options.invalid ? t.setup.invalidFen : summary}</button>
         </div>
       </div>
+      <section className="mt-9 min-[900px]:mt-12">
+        <p className="mb-5 max-w-prose text-[1.0625rem] leading-7">{t.personas[id].text}</p>
+        <dl className="sheet grid !py-4 min-[900px]:grid-cols-3">{facts.map(([title, lines]) => <div key={title} className="grid content-start gap-1 py-2.5"><dt className="text-small text-ink-2">{title}</dt>{lines.map((line) => <dd key={line} className="font-medium">{line}</dd>)}</div>)}</dl>
+      </section>
+      <Dialog open={settings} onClose={() => setSettings(false)} title={r.setup} width={460}>
+        <div className="grid gap-5">
+          <div className="grid gap-1.5"><span className="text-small text-ink-2">{t.quick.color}</span><ColorPicker value={color} onChange={(c) => set({ color: c })} /></div>
+          <StartOptions options={options} />
+          <p className="text-small text-ink-2">{rated ? t.arenaPlay.counts : t.front.notCounted}</p>
+          <Button variant="primary" size="xl" onClick={() => setSettings(false)}>{t.common.confirm}</Button>
+        </div>
+      </Dialog>
     </div>
   );
 }

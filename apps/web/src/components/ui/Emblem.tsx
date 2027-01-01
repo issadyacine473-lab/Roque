@@ -11,16 +11,17 @@ export const MATERIAL: Record<TierId, [string, string, string, string]> = {
 const SHAPES = ['M9 8h46v30L32 60 9 38Z', 'M32 3 57 13v25L32 61 7 38V13Z', 'M7 10l12 7L32 4l13 13 12-7v28L32 61 7 38Z'];
 
 /** Tier badge: a shield parted by the brand diagonal, with one to three bars. */
-export function Emblem({ tier, size = 48, className }: { tier: TierId; size?: number; className?: string }) {
+export function Emblem({ tier, size = 48, relief, className }: { tier: TierId; size?: number; /** Poster size: a fold down the middle and lit edges. */ relief?: boolean; className?: string }) {
   const id = useId(), index = TIERS.findIndex((t) => t.id === tier), [hi, lo, foot, mark] = MATERIAL[tier], shape = SHAPES[Math.floor(index / 3)]!, bars = (index % 3) + 1;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}g`} x1="14" y1="4" x2="46" y2="48" gradientUnits="userSpaceOnUse"><stop stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient>
-        <clipPath id={`${id}a`}><path d="M0 0h64v31.5L0 47.5Z" /></clipPath><clipPath id={`${id}b`}><path d="M0 51 64 35v29H0Z" /></clipPath>
+        <clipPath id={`${id}a`}><path d="M0 0h64v31.5L0 47.5Z" /></clipPath><clipPath id={`${id}b`}><path d="M0 51 64 35v29H0Z" /></clipPath>{relief && <clipPath id={`${id}s`}><path d={shape} /></clipPath>}
       </defs>
       <path d={shape} fill={`url(#${id}g)`} clipPath={`url(#${id}a)`} /><path d={shape} fill={foot} clipPath={`url(#${id}b)`} />
-      <path d={shape} fill="none" stroke={hi} strokeOpacity=".55" clipPath={`url(#${id}a)`} />
+      {relief && <><path d="M32 0H0v64h32Z" fill="#000" fillOpacity=".2" clipPath={`url(#${id}s)`} /><path d="M7 51.4 57 38.9" stroke={hi} strokeOpacity=".8" strokeWidth=".6" clipPath={`url(#${id}s)`} /></>}
+      <path d={shape} fill="none" stroke={hi} strokeOpacity={relief ? 1 : 0.55} strokeWidth={relief ? 0.7 : 1} clipPath={`url(#${id}a)`} />
       {Array.from({ length: bars }, (_, i) => <path key={i} d={`M20 ${(34.6 - i * 7.4).toFixed(1)}l24-6v4.2l-24 6Z`} fill={mark} />)}
     </svg>
   );
