@@ -26,7 +26,7 @@ export function Section({ title, aside, children, className, bare }: { title: st
   return (
     <section className={className}>
       <div className="mb-2 flex min-h-9 items-center justify-between gap-4"><h2 className="headline text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{title}</h2>{aside}</div>
-      {bare ? children : <div className="sheet lines">{children}</div>}
+      {bare ? children : <div className="sheet">{children}</div>}
     </section>
   );
 }

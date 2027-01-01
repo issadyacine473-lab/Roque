@@ -1,35 +1,34 @@
 import { useId } from 'react';
-import { ART, type Ink } from './portraits-art.ts';
+import { FOOT, HEADS } from './portraits-art.ts';
 
-/** Supplied artwork, by opponent. Whoever is missing keeps the drawn profile below. See apps/web/public/opponents/README.md. */
-const IMAGES: Record<string, string> = {};
-
-/** Lit and shaded end of each ink, and the edge that catches the light. */
-const INKS: Record<Exclude<Ink, 'ground' | 'shade' | 'shine'>, [hi: string, lo: string, edge: string]> = {
-  white: ['#ffffff', '#d2d2d8', '#ffffff'], light: ['#d6d6dc', '#a4a4ac', '#f2f2f5'], mid: ['#96969e', '#63636b', '#c2c2ca'], dark: ['#5b5b62', '#34343a', '#8d8d96'],
-  emerald: ['var(--portrait-emerald, #55e0ad)', 'var(--portrait-emerald-lo, #1f9a6b)', '#b9f5dc'], apricot: ['var(--portrait-apricot, #fad7ba)', 'var(--portrait-apricot-lo, #e09a64)', '#fff0e2'],
-};
-const FLAT: Record<Ink, string> = { white: '#f7f7f8', light: '#c4c4cb', mid: '#85858d', dark: '#4a4a50', emerald: 'var(--portrait-emerald, #3dce98)', apricot: 'var(--portrait-apricot, #f2b98b)', ground: 'var(--portrait-ground, #18181a)', shade: 'rgb(9 9 11 / 0.2)', shine: 'rgb(255 255 255 / 0.16)' };
-export const PORTRAITS = Object.keys(ART);
+export const PORTRAITS = Object.keys(HEADS);
+/** Lit and shaded end of the head, then of the foot, then the edge that catches the light. */
+const TONES = {
+  silver: ['#ffffff', '#dfe1e5', '#95a0a8', '#6c7881', '#ffffff'],
+  emerald: ['#63eaa4', '#3dce8c', '#0a7f55', '#05613f', '#a5f7d0'],
+  night: ['#5d5d66', '#2b2b30', '#a6a6af', '#6b6b74', '#8d8d96'],
+} as const;
+export type PortraitTone = keyof typeof TONES;
 
 /**
- * A profile on its own dark plate, in every theme. `bare` leaves the plate out:
- * give it `--portrait-ground`, the colour behind. Small sizes drop the relief.
+ * One opponent on a dark plate, in every theme. `bare` leaves the plate out.
+ * `relief` is for poster sizes: it adds the fold and the long fall of light the large pieces have.
  */
-export function Portrait({ id, size = 48, className, bare }: { id: string; size?: number | string; className?: string; bare?: boolean }) {
-  const key = useId(), shapes = ART[id] ?? ART.architect!, flat = typeof size === 'number' && size < 60;
-  const frame = { borderRadius: bare ? 0 : typeof size === 'number' ? Math.min(8, Math.max(4, size * 0.14)) : 8, background: bare ? undefined : FLAT.ground, flexShrink: 0, display: 'block' } as const;
-  if (IMAGES[id]) return <img src={IMAGES[id]} alt="" width={size} height={size} className={className} loading="lazy" decoding="async" style={{ ...frame, width: size, height: size, objectFit: 'cover', objectPosition: '50% 0' }} />;
-  const inks = flat ? [] : [...new Set(shapes.map((s) => s.ink))].filter((ink): ink is keyof typeof INKS => ink in INKS);
+export function Portrait({ id, size = 48, className, bare, tone = 'silver', relief }: { id: string; size?: number | string; className?: string; bare?: boolean; tone?: PortraitTone; relief?: boolean }) {
+  const key = useId(), head = HEADS[id] ?? HEADS.architect!, [hi, lo, footHi, footLo, edge] = TONES[tone], url = (name: string) => `url(#${key}${name})`;
+  const plate = bare ? undefined : { borderRadius: typeof size === 'number' ? Math.max(6, size * 0.24) : 14, background: 'var(--portrait-ground, #1b1b1e)' };
   return (
-    <svg viewBox={bare ? '4 0 92 96' : '8 2 84 84'} width={size} height={size} className={className} aria-hidden="true" style={frame}>
-      {!flat && <defs>{inks.map((ink) => <linearGradient key={ink} id={key + ink} x1="62" y1="10" x2="30" y2="92" gradientUnits="userSpaceOnUse"><stop stopColor={INKS[ink][0]} /><stop offset="1" stopColor={INKS[ink][1]} /></linearGradient>)}</defs>}
-      {shapes.map(({ ink, d, gap }, i) => {
-        const line = gap ? { stroke: FLAT.ground, strokeWidth: 2.4, paintOrder: 'stroke', strokeLinejoin: 'round' as const } : {};
-        if (flat || !(ink in INKS)) return <path key={i} d={d} fillRule="evenodd" fill={FLAT[ink]} {...line} />;
-        // The edge is the shape itself, seen behind a copy moved a hair down and left.
-        return <g key={i}><clipPath id={`${key}c${i}`}><path d={d} /></clipPath><path d={d} fill={INKS[ink as keyof typeof INKS][2]} {...line} /><path d={d} clipPath={`url(#${key}c${i})`} transform="translate(-.55 .6)" fill={`url(#${key + ink})`} /></g>;
-      })}
+    <svg viewBox={bare ? '-2 10 160 162' : '-22 -8 200 200'} width={size} height={size} className={className} aria-hidden="true" style={{ ...plate, flexShrink: 0, display: 'block' }}>
+      <defs>
+        <linearGradient id={`${key}h`} x1="40" y1="20" x2="110" y2="128" gradientUnits="userSpaceOnUse"><stop stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient>
+        <linearGradient id={`${key}f`} x1="30" y1="120" x2="110" y2="170" gradientUnits="userSpaceOnUse"><stop stopColor={footHi} /><stop offset="1" stopColor={footLo} /></linearGradient>
+        <clipPath id={`${key}a`}><path d={head} clipRule="evenodd" /></clipPath><clipPath id={`${key}b`}><path d={FOOT} /></clipPath>
+        {relief && <linearGradient id={`${key}s`} x1="96" y1="50" x2="18" y2="132" gradientUnits="userSpaceOnUse"><stop stopColor="#1b1b22" stopOpacity="0" /><stop offset="1" stopColor="#1b1b22" stopOpacity="0.62" /></linearGradient>}
+      </defs>
+      <path d={head} fillRule="evenodd" fill={url('h')} />
+      {relief && <path d={head} fillRule="evenodd" fill={url('s')} />}
+      <path d={FOOT} fill={url('f')} />
+      <g fill="none" stroke={edge} strokeWidth={relief ? 1.6 : 2}><path d={FOOT} clipPath={url('b')} strokeOpacity="0.55" />{relief && <path d={head} clipPath={url('a')} />}</g>
     </svg>
   );
 }

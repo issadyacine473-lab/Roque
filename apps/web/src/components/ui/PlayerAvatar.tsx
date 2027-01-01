@@ -25,7 +25,7 @@ export function parseAvatar(avatar: string | null | undefined, name: string): { 
 export function PlayerAvatar({ name, avatar, image, persona, size = 40, online, className }: { name: string; avatar?: string | null; image?: string | null; persona?: string | null; size?: number; online?: boolean; className?: string }) {
   const look = parseAvatar(avatar, name), radius = Math.min(10, Math.max(4, size * 0.16));
   return (
-    <span aria-hidden="true" className={cx('relative inline-grid shrink-0 place-items-center', className)} style={{ width: size, height: size }}>
+    <span aria-hidden="true" className={cx('hue relative inline-grid shrink-0 place-items-center', className)} style={{ width: size, height: size }}>
       {persona ? <Portrait id={persona} size={size} /> : (
         <span className="grid size-full place-items-center overflow-hidden" style={{ ...INK, borderRadius: radius, background: AVATAR_COLORS[look.back] }}>
           {image ? <img src={image} alt="" width={size} height={size} className="size-full object-cover" /> : <span style={{ width: '80%', height: '80%' }}><PieceGlyph color={look.color} type={look.type} look="roque" simple={size < 56} /></span>}

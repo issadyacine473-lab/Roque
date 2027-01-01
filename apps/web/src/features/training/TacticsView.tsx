@@ -14,13 +14,13 @@ import { useSolver } from './useSolver';
 import { database } from '@/lib/storage';
 
 /** What the puzzle was about: shown only once it is over, since naming the theme gives the answer away. */
-function PuzzleFacts({ puzzle, done, children }: { puzzle: Puzzle; done: boolean; children?: React.ReactNode }) {
+function PuzzleFacts({ puzzle, children }: { puzzle: Puzzle; children?: React.ReactNode }) {
   const t = useT();
   return (
     <dl className="grid gap-2 rounded-lg bg-raised p-4 text-body">
+      <div className="flex justify-between"><dt className="text-ink-2">{t.training.difficulty}</dt><dd className="tabular font-semibold">{puzzle.rating}</dd></div>
+        <div className="flex justify-between gap-6"><dt className="text-ink-2">{t.training.theme}</dt><dd className="text-right">{puzzle.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 4).map((x) => t.puzzleThemes[x]).join(', ') || '–'}</dd></div>
       <div className="flex justify-between"><dt className="text-ink-2">{t.training.source}</dt><dd className="text-small text-ink-2">{puzzle.id}</dd></div>
-      {done && <><div className="flex justify-between"><dt className="text-ink-2">{t.training.difficulty}</dt><dd className="tabular font-semibold">{puzzle.rating}</dd></div>
-        <div className="flex justify-between gap-6"><dt className="text-ink-2">{t.training.theme}</dt><dd className="text-right">{puzzle.themes.filter((x) => t.puzzleThemes[x] && !['short', 'long', 'veryLong', 'opening', 'middlegame', 'endgame'].includes(x)).slice(0, 4).map((x) => t.puzzleThemes[x]).join(', ') || '–'}</dd></div></>}
       {children}
     </dl>
   );
@@ -70,7 +70,7 @@ export function TacticsView() {
         <>
           <div title={t.training.strengthHint}>
             <p className="text-small text-ink-2">{t.training.strength}</p>
-            <p className="flex items-baseline gap-2"><span className="tabular text-display font-bold">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-emerald' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
+            <p className="flex items-baseline gap-2"><span className="figure text-[3.5rem]">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-emerald' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
           </div>
           <label className="grid gap-1.5 text-small text-ink-2">{t.training.theme}
             <Select value={theme ?? ''} className="w-full [&>select]:w-full" onChange={(e) => router.replace(e.target.value ? `/training/tactics?theme=${e.target.value}` : '/training/tactics', { scroll: false })}>
@@ -79,7 +79,7 @@ export function TacticsView() {
           </label>
           <Switch label={t.training.rated} checked={rated} onChange={setRated} disabled={results.length > 0 && !solver.finished} />
           <Marks results={results} />
-          {puzzle && <PuzzleFacts puzzle={puzzle} done={solver.finished} />}
+          {puzzle && solver.finished && <PuzzleFacts puzzle={puzzle} />}
           {solver.finished && <div><ButtonLink size="sm" href={fenLink(solver.position)}>{t.training.analyse}</ButtonLink></div>}
         </>
       }
@@ -101,8 +101,8 @@ export function DailyView() {
       title={t.training.daily} back="/training" board={<SolverBoard solver={solver} />}
       status={failed ? <><p role="alert" className="flex-1 text-body text-danger">{t.training.loadFailed}</p><Button onClick={load}>{t.common.retry}</Button></> : <SolverStatus solver={solver}><ButtonLink href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink></SolverStatus>}
       panel={<>
-        <p className="text-small text-ink-3">{done && !solver.finished ? (done.solved ? t.training.dailyDone : t.training.dailyMissed) : t.training.dailyNote}</p>
-        {puzzle && <PuzzleFacts puzzle={puzzle} done={solver.finished} />}
+        <p className="text-[1.0625rem] leading-7 text-ink-2">{done && !solver.finished ? (done.solved ? t.training.dailyDone : t.training.dailyMissed) : t.training.dailyNote}</p>
+        {puzzle && solver.finished && <PuzzleFacts puzzle={puzzle} />}
         {solver.finished && <div className="flex gap-2"><Button size="sm" onClick={solver.again}>{t.training.again}</Button><ButtonLink size="sm" href={fenLink(solver.position)}>{t.training.analyse}</ButtonLink></div>}
       </>}
     />

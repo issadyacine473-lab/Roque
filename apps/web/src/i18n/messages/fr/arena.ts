@@ -4,7 +4,7 @@ import type { TierId } from '@/lib/standing';
 const s = (n: number) => (n > 1 ? 's' : '');
 export const arena = {
   compete: {
-    title: 'Compétition', lead: 'Tes classements, tes adversaires et les défis de la semaine.', rating: 'Classement', estimated: 'Estimé contre l’ordinateur', provisional: 'Provisoire', peak: 'Record', games: 'Parties', none: 'Pas encore classé',
+    title: 'Compétition', lead: 'Tes classements, tes adversaires et les défis de la semaine.', rating: 'Classement', ratingIn: (pace: string) => `Classement ${pace.toLowerCase()}`, estimated: 'Estimé contre l’ordinateur', provisional: 'Provisoire', peak: 'Record', games: 'Parties', none: 'Pas encore classé',
     how: 'Ce classement est calculé sur cet appareil, à partir de tes parties à la pendule contre des adversaires dont la force a été mesurée. Les parties sans pendule, Chess960 ou depuis une position choisie ne comptent pas. Ce n’est pas un Elo officiel.',
     placement: (n: number) => `Encore ${n} partie${s(n)} à la pendule pour obtenir un palier`, toNext: (points: number, tier: string) => `${points} points avant ${tier}`, top: 'Dernier palier atteint', start: 'Jouer une partie classante', ladders: 'Par cadence', noGames: 'Aucune partie', evolution: 'Évolution', tiers: 'Paliers', from: (n: number) => `Dès ${n}`, below: (n: number) => `Moins de ${n}`, you: 'Tu es ici',
     tier: { slate: 'Ardoise', basalt: 'Basalte', graphite: 'Graphite', steel: 'Acier', titanium: 'Titane', silver: 'Argent', ivory: 'Ivoire', emerald: 'Émeraude', obsidian: 'Obsidienne' } as Record<TierId, string>,

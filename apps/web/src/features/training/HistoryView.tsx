@@ -36,7 +36,7 @@ function List() {
     <Page width="lg" title={t.training.history} lead={t.training.historyNote}>
       <ul className="grid gap-4 sm:grid-cols-2 min-[1100px]:grid-cols-3">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
         <li key={c.id}><Link href={`/training/history?id=${c.id}`} className="group block">
-          <Stage className="h-52 rounded-lg"><BigPiece color={c.side} type={hero(c)} className="-bottom-[16%] -right-[6%] h-[112%]" /><span className="figure absolute left-4 top-4 text-[3.25rem]">{c.year}</span><span className="absolute bottom-4 left-4">{stats?.solved.has(`history:${c.id}`) && <Done done />}</span></Stage>
+          <Stage className="h-52 rounded-xl"><BigPiece color={c.side} type={hero(c)} className="-bottom-[16%] -right-[6%] h-[112%]" /><span className="figure absolute left-4 top-4 text-[3.25rem]">{c.year}</span><span className="absolute bottom-4 left-4">{stats?.solved.has(`history:${c.id}`) && <Done done />}</span></Stage>
           <span className="block pt-3"><span className="block truncate text-section font-semibold group-hover:underline">{text(c.title)}</span><span className="block truncate text-body text-ink-2">{c.white}, {c.black}</span></span>
         </Link></li>
       ))}</ul>

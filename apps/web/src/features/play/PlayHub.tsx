@@ -36,7 +36,7 @@ export function PlayHub() {
       <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
         <Link href="/play/computer" aria-label={`${PERSONAS[opponent].name}, ${p.change}`} className="block rounded-xl">
           <Stage cut={false} className="h-[264px] rounded-xl min-[900px]:h-[440px]">
-            <Portrait id={opponent} size="100%" bare className="absolute bottom-0 right-0 !h-[94%] !w-auto" />
+            <Portrait id={opponent} size="100%" bare relief className="absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
             <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
               <div><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{PERSONAS[opponent].name}</p><p className="mt-1 text-ink-2">{strength(t, opponent).replace('≈ ', '')}</p></div>
               <span className="tile self-start rounded-full px-4 py-2 text-small font-semibold">{p.change}</span>

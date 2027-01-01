@@ -29,7 +29,7 @@ function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
       <div className="flex h-[calc(min(600px,100svh-150px)+var(--hero-top)-12px)] min-h-[480px] flex-col justify-end gap-7 p-5 min-[900px]:h-[460px] min-[900px]:justify-center min-[900px]:gap-9 min-[900px]:p-14">
         {!own ? <div className="h-28" aria-busy="true" /> : main ? (
           <Link href="/compete" className="justify-self-start rounded-md">
-            <span className="block font-medium text-ink-2">{t.compete.rating} {t.time[main.id].toLowerCase()}{placed(main) && `, ${t.compete.tier[tierOf(main.value).id]}`}</span>
+            <span className="block font-medium text-ink-2">{t.compete.ratingIn(t.time[main.id])}{placed(main) && `, ${t.compete.tier[tierOf(main.value).id]}`}</span>
             <span className="mt-2 flex items-baseline gap-4"><span className="figure text-[6.25rem] min-[900px]:text-[9rem]">{main.value}</span>{last && <Delta change={own.standing.changes.get(last.id)} className="text-[1.125rem]" />}</span>
           </Link>
         ) : <h2 className="headline max-w-[9ch] text-[3.25rem] min-[900px]:text-[5.25rem]">{t.front.line}</h2>}

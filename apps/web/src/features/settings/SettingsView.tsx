@@ -25,7 +25,7 @@ const SAMPLE = Position.fromFen('r1bq1rk1/pp2bppp/2n1pn2/3p4/3P1B2/2NBPN2/PP3PPP
 const LANGUAGES = { fr: 'Français', en: 'English' } as const;
 
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{title}</h2><div className="sheet lines">{children}</div></section>;
+  return <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20"><h2 id={`${id}-title`} className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{title}</h2><div className="sheet">{children}</div></section>;
 }
 const Row = ({ label, children }: { label: string; children: ReactNode }) => <div className="flex min-h-11 items-center justify-between gap-x-6 gap-y-2 py-2 max-sm:flex-col max-sm:items-stretch"><span className="text-body">{label}</span>{children}</div>;
 
@@ -42,6 +42,7 @@ export function SettingsView() {
   const [can, setCan] = useState({ haptics: false });
   useEffect(() => setCan({ haptics: 'vibrate' in navigator && matchMedia('(pointer: coarse)').matches }), []);
   const l = t.settings;
+  const [tab, setTab] = useState<'board' | 'display' | 'play' | 'data'>('board');
 
   const download = async () => {
     const blob = new Blob([JSON.stringify(await exportEverything())], { type: 'application/json' });
@@ -58,10 +59,37 @@ export function SettingsView() {
 
   return (
     <Page title={l.title} width="lg">
+      <Segmented label={l.title} value={tab} onChange={setTab} options={(['board', 'display', 'play', 'data'] as const).map((value) => ({ value, label: l[value] }))} className="mb-6 min-[900px]:mb-9 min-[900px]:max-w-xl" />
+      {tab !== 'board' ? (
+        <div className="grid max-w-3xl gap-8">
+          {tab === 'display' && <Group id="display" title={l.display}>
+            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set(appearance === 'mono' && s.theme === 'original' ? { appearance, theme: 'competition' } : { appearance })} options={(['dark', 'light', 'mono', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
+            <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
+            <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
+          </Group>}
+          {tab === 'play' && <><Group id="play" title={l.play}>
+            <Switch label={l.premoves} description={l.premovesHint} checked={s.premoves} onChange={(premoves) => s.set({ premoves })} />
+            <Switch label={l.autoQueen} checked={s.autoQueen} onChange={(autoQueen) => s.set({ autoQueen })} />
+            <Switch label={l.confirmResign} checked={s.confirmResign} onChange={(confirmResign) => s.set({ confirmResign })} />
+            <Switch label={t.computer.reactions} checked={s.reactions} onChange={(reactions) => s.set({ reactions })} />
+            {features.online && <Switch label={l.chat} description={l.chatHint} checked={s.chat} onChange={(chat) => s.set({ chat })} />}
+            <Row label={l.panel}><Segmented label={l.panel} value={s.panel} onChange={(panel) => s.set({ panel })} options={(['left', 'right'] as const).map((value) => ({ value, label: l.panels[value] }))} /></Row>
+          </Group><Group id="sound" title={l.sound}>
+            <Switch label={l.sounds} checked={s.sound} onChange={(sound) => { s.set({ sound }); if (sound) play('move'); }} />
+            {s.sound && <div onPointerUp={() => play('move')}><Slider label={l.volume} value={Math.round(s.volume * 100)} min={0} max={100} step={5} onChange={(v) => s.set({ volume: v / 100 })} format={(v) => `${v} %`} /></div>}
+            {can.haptics && <Switch label={l.haptics} checked={s.haptics} onChange={(haptics) => s.set({ haptics })} />}
+          </Group></>}
+          {tab === 'data' && <Group id="data" title={l.data}>
+            <p className="max-w-prose py-4 text-small text-ink-2">{l.exportHint}</p>
+            <div className="flex flex-wrap gap-2 py-4"><Button onClick={() => void download()}>{l.exportData}</Button><Button variant="danger" onClick={() => setClearing(true)}>{l.clearData}</Button></div>
+            <p className="py-4 text-small"><Link href="/licences" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{l.licences}</Link></p>
+          </Group>}
+        </div>
+      ) : (
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-8 min-[1100px]:grid-cols-[minmax(0,1fr)_380px]">
         <div className="order-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 min-[1100px]:order-1">
           <section id="board" aria-labelledby="board-title" className="scroll-mt-20">
-            <h2 id="board-title" className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{l.board}</h2>
+            <h2 id="board-title" className="sr-only">{l.board}</h2>
             <div role="radiogroup" aria-label={l.theme} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
               {THEME_IDS.map((id) => {
                 const theme = THEMES[id];
@@ -88,34 +116,12 @@ export function SettingsView() {
               <Switch label={l.targets} checked={s.targets} onChange={(targets) => s.set({ targets })} />
             </div>
           </section>
-          <Group id="display" title={l.display}>
-            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set(appearance === 'mono' && s.theme === 'original' ? { appearance, theme: 'competition' } : { appearance })} options={(['dark', 'light', 'mono', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
-            <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
-            <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
-          </Group>
-          <Group id="play" title={l.play}>
-            <Switch label={l.premoves} description={l.premovesHint} checked={s.premoves} onChange={(premoves) => s.set({ premoves })} />
-            <Switch label={l.autoQueen} checked={s.autoQueen} onChange={(autoQueen) => s.set({ autoQueen })} />
-            <Switch label={l.confirmResign} checked={s.confirmResign} onChange={(confirmResign) => s.set({ confirmResign })} />
-            <Switch label={t.computer.reactions} checked={s.reactions} onChange={(reactions) => s.set({ reactions })} />
-            {features.online && <Switch label={l.chat} description={l.chatHint} checked={s.chat} onChange={(chat) => s.set({ chat })} />}
-            <Row label={l.panel}><Segmented label={l.panel} value={s.panel} onChange={(panel) => s.set({ panel })} options={(['left', 'right'] as const).map((value) => ({ value, label: l.panels[value] }))} /></Row>
-          </Group>
-          <Group id="sound" title={l.sound}>
-            <Switch label={l.sounds} checked={s.sound} onChange={(sound) => { s.set({ sound }); if (sound) play('move'); }} />
-            {s.sound && <div onPointerUp={() => play('move')}><Slider label={l.volume} value={Math.round(s.volume * 100)} min={0} max={100} step={5} onChange={(v) => s.set({ volume: v / 100 })} format={(v) => `${v} %`} /></div>}
-            {can.haptics && <Switch label={l.haptics} checked={s.haptics} onChange={(haptics) => s.set({ haptics })} />}
-          </Group>
-          <Group id="data" title={l.data}>
-            <p className="max-w-prose py-4 text-small text-ink-2">{l.exportHint}</p>
-            <div className="flex flex-wrap gap-2 py-4"><Button onClick={() => void download()}>{l.exportData}</Button><Button variant="danger" onClick={() => setClearing(true)}>{l.clearData}</Button></div>
-            <p className="py-4 text-small"><Link href="/licences" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{l.licences}</Link></p>
-          </Group>
         </div>
         <div className="order-1 min-[1100px]:sticky min-[1100px]:top-10 min-[1100px]:order-2 min-[1100px]:self-start">
           <div className="mx-auto w-full max-w-[380px] [--board-radius:6px]"><PlayBoard position={SAMPLE} lastMove={{ from: 2, to: 29 }} /></div>
         </div>
       </div>
+      )}
       <Dialog open={clearing} onClose={() => setClearing(false)} title={l.clearTitle} footer={<><Button onClick={() => setClearing(false)}>{t.common.cancel}</Button><Button variant="danger" onClick={() => void erase()}>{t.common.delete}</Button></>}>
         <p className="text-body text-ink-2">{l.clearText}</p>
       </Dialog>

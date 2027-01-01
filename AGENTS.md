@@ -15,22 +15,22 @@ Plusieurs agents travaillent sur ce dépôt à tour de rôle (Claude Code, Codex
 
 ## Direction artistique en vigueur
 
-« ROQUE, la culture de la compétition appliquée aux échecs. » Fixée par l'utilisateur le 1er janvier 2027 au soir, avec sa planche de logos monochromes pour référence. Elle remplace toute version antérieure, y compris les cartes blanches arrondies, l'émeraude vif en aplat et les illustrations multicolores.
+« ROQUE, la culture de la compétition appliquée aux échecs. » Validée par l'utilisateur le 1er janvier 2027. Elle remplace toute version antérieure.
 
-- **Priorité du 1er janvier 2027, tard le soir** : l'utilisateur a jugé la version précédente trop plate, puis bordélique. Référence pour le calme et la hiérarchie : Revolut. **Une seule chose par écran, un seul bel objet, deux ou trois blocs au plus.** Ne montre pas deux fois la même information, une seule action principale, pas de mini-échiquiers dans les listes. Le relief se concentre sur l'objet principal (`components/ui/Knight.tsx`), les surfaces restent unies et sans bordure, rayons de 18 à 28 px, boutons en pilule. Là où les points suivants disent autre chose, celui-ci l'emporte. Modèles à suivre : `/home` et `/play`.
-- **Intention** : une marque de sport, pas une application pour enfants ni un tableau de bord SaaS. Puissance, précision, assurance. Dense et utile : chaque écran propose une activité, une découverte ou une progression.
-- **Couleur** : environ 85 % de noir, blanc et gris, 10 % d'émeraude, 5 % d'orange pâle. Le bouton principal est blanc sur noir (noir sur blanc en clair). L'émeraude signale sélection, victoire, progression. L'orange pâle (`apricot`) est réservé aux défis, séries et événements. Uniquement les rôles de `apps/web/src/app/globals.css`, jamais de couleur en dur dans un composant.
-- **Thèmes** : sombre par défaut, clair, monochrome intégral, ou celui de l'appareil (`appearance`).
-- **Formes** : rayons de 4 à 12 px, filets fins, sections séparées par l'espace et la typographie. Une surface seulement quand un groupe en a besoin. Pas de capsules, pas d'ombres appuyées.
-- **Logo** : le cavalier coupé en diagonale, silhouette et proportions intactes, monochrome dans la navigation. Sa coupe est un motif à employer avec retenue : confrontation, victoire, bannières, emblèmes.
-- **Illustrations** : pièces de l'utilisateur en très grand, dessinées en vectoriel, monochromes, avec reflets et arêtes lumineuses comme le cavalier en relief de la planche, cadrées serré. Jamais de multicolore ni de modélisation 3D.
-- **Adversaires** : profils vectoriels géométriques, noir, blanc et gris, tournés vers la droite et coupés par la diagonale comme le logo, avec arêtes et reflets dessinés ; émeraude ou orange pâle en touche (`packages/ui/src/portraits-art.ts`). **Provisoires** : l'utilisateur fait réaliser les portraits définitifs par ChatGPT, voir `apps/web/public/opponents/README.md`. Ne les redessine pas.
-- **Typographie** : Geist pour l'interface, Space Grotesk pour les grands titres et les chiffres, Geist Mono pour les pendules et la notation. Les chiffres (classement, précision, séries) sont des éléments graphiques. Capitales rares : catégories et événements.
-- **Navigation** : mobile, barre basse fixe et discrète (Accueil, Apprendre, Jouer, Analyse, Profil), le cavalier sert d'icône à Jouer ; ordinateur, barre latérale rétractable et toute la largeur utile exploitée.
+- **Une seule chose par écran** : un bel objet, une action principale, deux ou trois blocs au plus. Calme et hiérarchie de Revolut, puissance d'une marque de sport. Ne montre pas deux fois la même information ; pas de mini-échiquiers dans les listes. Modèles : `/home`, `/play`, `/compete`.
+- **Gabarit** : colonne de 1180 px, titre en `headline`, puis deux moitiés, l'objet sur une scène noire (`components/ui/Stage.tsx`) et les commandes. Sur téléphone, l'objet passe au-dessus. Le reste vient dessous ou dans des onglets.
+- **Couleur** : environ 85 % de noir, blanc et gris, 10 % d'émeraude, 5 % d'orange pâle. Bouton principal blanc sur noir (noir sur blanc en clair). Émeraude : sélection, victoire, progression. Orange pâle (`apricot`) : défis, séries, événements. Uniquement les rôles de `globals.css`, sauf dans les illustrations.
+- **Thèmes** : sombre par défaut, clair, monochrome intégral (classe `hue` sur ce qui doit y passer en gris), ou celui de l'appareil.
+- **Formes** : surfaces unies, sans bordure ni ombre appuyée, rayons de 18 à 28 px, boutons en pilule. Le relief est réservé à l'objet principal.
+- **Logo** : le cavalier coupé en diagonale, silhouette et proportions intactes, monochrome dans la navigation.
+- **Illustrations** : pièces de l'utilisateur en très grand (`components/ui/Relief.tsx`, `Knight.tsx`), vectorielles et monochromes, avec pli, reflets et arêtes lumineuses dessinés.
+- **Adversaires** : huit animaux fournis par l'utilisateur, **définitifs** : Arthur l'ours, Noa le renard, Viktor le loup, Elena le cygne, Elias le rhinocéros, Akira l'aigle, Sofia la chouette, The Architect le cavalier ROQUE. Vectorisés dans `packages/ui/src/portraits-art.ts` ; ne change pas les silhouettes. Version émeraude quand l'adversaire a été battu.
+- **Typographie** : Geist pour l'interface, Space Grotesk pour les titres et les chiffres (`figure`), Geist Mono pour les pendules et la notation. Capitales rares.
+- **Navigation** : mobile, barre basse (Accueil, Apprendre, Jouer, Analyse, Profil), le cavalier sert d'icône à Jouer ; ordinateur, barre latérale rétractable.
 - **Mouvement** : 150 à 300 ms, jamais bloquant, mouvement réduit respecté.
 - **Ton** : tutoiement en français, phrases courtes et concrètes, aucun slogan artificiel.
 
-À ne pas faire : **aucune modélisation 3D** (ni échiquier, ni pièces, ni personnages, ni rendus : l'utilisateur l'a refusée deux fois ; les reflets et le relief dessinés sont bienvenus), néons, halos, verre dépoli, dégradés décoratifs, carrousels systématiques et cartes coupées au bord, graphiques vides, points d'interrogation à la place de statistiques, emojis en guise d'icônes, animations permanentes, esthétique militaire ou futuriste.
+À ne pas faire : **aucune modélisation 3D** (l'utilisateur l'a refusée deux fois ; les reflets et le relief dessinés sont bienvenus), néons, halos, verre dépoli, dégradés décoratifs, carrousels et cartes coupées au bord, graphiques vides, points d'interrogation à la place de statistiques, emojis en guise d'icônes, animations permanentes, esthétique enfantine, militaire ou futuriste.
 
 ## Règles du produit
 

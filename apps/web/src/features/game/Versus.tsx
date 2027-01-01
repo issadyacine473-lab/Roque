@@ -12,10 +12,10 @@ export function Versus({ you, them, control, meeting, label }: { you: Corner; th
     <div role="status" aria-label={label} className="versus fixed inset-0 z-50">
       <Stage cut={false} className="h-full">
         <div className="absolute inset-0 bg-stage-2" style={{ clipPath: 'polygon(0 0, 100% 0, 100% 36%, 0 58%)' }}>
-          <div className="from-r absolute inset-0"><Portrait id={them.persona ?? 'architect'} size="100%" bare className="absolute right-[2%] top-[4%] !h-[46%] !w-auto [--portrait-ground:var(--color-stage-2)] min-[900px]:right-[14%]" /><Name corner={them} className="left-5 top-[calc(24px+env(safe-area-inset-top))] min-[900px]:left-[14%] min-[900px]:top-[12%]" /></div>
+          <div className="from-r absolute inset-0"><Portrait id={them.persona ?? 'architect'} size="100%" bare relief className="absolute right-[4%] top-[9%] !h-[36%] !w-auto min-[900px]:right-[14%] min-[900px]:top-[5%] min-[900px]:!h-[44%]" /><Name corner={them} className="left-5 top-[calc(24px+env(safe-area-inset-top))] min-[900px]:left-[14%] min-[900px]:top-[12%]" /></div>
         </div>
         <div className="absolute inset-0" style={{ clipPath: 'polygon(0 60.5%, 100% 38.5%, 100% 100%, 0 100%)' }}>
-          <div className="from-l absolute inset-0"><BigPiece type={look.type} color={look.color} className="bottom-[3%] left-[-4%] h-[42%] min-[900px]:left-[12%]" /><Name corner={you} className="bottom-[calc(28px+env(safe-area-inset-bottom))] right-5 text-right min-[900px]:bottom-[12%] min-[900px]:right-[14%]" /></div>
+          <div className="from-l absolute inset-0"><BigPiece type={look.type} color={look.color} className="bottom-[7%] left-[2%] h-[38%] min-[900px]:bottom-[4%] min-[900px]:left-[13%] min-[900px]:h-[44%]" /><Name corner={you} className="bottom-[calc(28px+env(safe-area-inset-bottom))] right-5 text-right min-[900px]:bottom-[12%] min-[900px]:right-[14%]" /></div>
         </div>
         <div className="absolute right-5 top-[46%] grid justify-items-end gap-1.5 text-right min-[900px]:right-[14%]"><span className="figure text-[3rem] min-[900px]:text-[4.5rem]">{control}</span><span className="text-small text-ink-2">{meeting}</span></div>
       </Stage>

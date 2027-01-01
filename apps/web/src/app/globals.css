@@ -191,6 +191,8 @@
 }
 
 @utility tabular { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero' 0; }
+:root[data-theme='mono'] .hue { filter: grayscale(1); }
+
 /* Figures and headlines at poster size. */
 @utility figure { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.045em; line-height: 0.92; font-variant-numeric: proportional-nums; }
 @utility headline { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; line-height: 0.96; text-wrap: balance; }

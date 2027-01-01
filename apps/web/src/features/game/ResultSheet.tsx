@@ -39,7 +39,7 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
       <Stage cut={false}>
         <span aria-hidden="true" className={`cut-in absolute inset-0 ${won ? 'bg-emerald-deep' : 'bg-stage-3'}`} style={{ clipPath: 'polygon(0 100%, 100% 44%, 100% 100%)' }} />
         <div className="relative h-56">
-          {persona && !won ? <Portrait id={persona} size="100%" bare className="absolute bottom-0 right-0 !h-[92%] !w-auto [--portrait-ground:var(--color-stage-3)]" /> : <BigPiece type="k" color={won ? 'w' : 'b'} className="-bottom-10 -right-6 h-[118%]" />}
+          {persona && !won ? <Portrait id={persona} size="100%" bare relief className="absolute -bottom-[6%] right-[-1%] !h-[94%] !w-auto" /> : <BigPiece type="k" color={won ? 'w' : 'b'} className="-bottom-10 -right-6 h-[118%]" />}
           <div className="absolute inset-y-0 left-5 grid max-w-[62%] content-center gap-1"><p className="headline text-[2.75rem]">{title}</p><p className="font-medium">{detail}</p></div>
         </div>
       </Stage>
@@ -123,7 +123,7 @@ function Facts({ id }: { id: string }) {
       </dl>
       {reviewing && !review && <div className="grid gap-2" role="status"><span className="text-small text-ink-2">{a.analysing}</span><Bar value={progress} /></div>}
       {keys.length > 0 && (
-        <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="sheet lines">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&ply=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
+        <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="sheet">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&ply=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
       )}
     </>
   );
