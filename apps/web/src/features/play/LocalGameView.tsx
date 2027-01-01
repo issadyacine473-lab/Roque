@@ -175,12 +175,12 @@ export function LocalGameView() {
           />
         }
         strip={<MoveList layout="strip" moves={moves} current={ply} onSelect={go} startPly={startPly(game)} className="h-10" />}
-        bar={<div className="grid gap-2 px-3 pb-2 pt-1">{result}{notice}<div className="flex">{actions}</div></div>}
+        bar={<div className="mx-4 mt-2 grid gap-2 rounded-xl bg-surface p-3">{result}{notice}<div className="flex">{actions}</div></div>}
         side={
-          <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
-            {result && <div className="pb-4">{result}</div>}
-            <div className="flex items-center justify-between border-b border-line pb-1">
-              <h2 className="text-body font-medium">{persona ? persona.name : t.local.title}</h2>
+          <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-surface p-4 max-[899px]:hidden">
+            {result && <div className="mb-3 rounded-lg bg-raised px-3.5 py-2.5">{result}</div>}
+            <div className="flex items-center justify-between border-b border-line pb-2">
+              <h2 className="text-body font-semibold text-ink">{persona ? persona.name : t.local.title}</h2>
               <HistoryNav ply={ply} last={last} go={go} className="-mr-2" />
             </div>
             <MoveList moves={moves} current={ply} onSelect={go} startPly={startPly(game)} className="min-h-0 flex-1 py-2" />

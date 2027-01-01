@@ -90,7 +90,7 @@ export function Editor() {
           })}
         </div>
       </div>
-      <div className="grid content-start gap-5 px-4 min-[900px]:px-0">
+      <div className="mx-4 grid content-start gap-5 rounded-xl bg-surface p-5 min-[900px]:mx-0 min-[900px]:self-start">
         <h1 className="text-section">{t.editor.title}</h1>
         <div className="grid gap-2" role="group" aria-label={t.editor.tray}>{tray('w')}{tray('b')}
           <div className="flex items-center gap-1">

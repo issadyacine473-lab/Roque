@@ -1,9 +1,10 @@
 'use client';
 
+import { Icon } from '@roque/ui/icons';
 import { THEME_IDS } from '@roque/ui/themes';
-import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, UserRound, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useT } from '@/i18n';
 import { LOCALE_COOKIE } from '@/i18n/config';
 import { cx } from '@/lib/cx';
@@ -11,7 +12,7 @@ import { useSettings } from '@/stores/settings';
 import { PRIMARY, SOCIAL } from './destinations';
 import { closePalette, openPalette, usePalette } from './palette-store';
 
-interface Command { id: string; group: string; label: string; icon: LucideIcon; run: () => void; words?: string }
+interface Command { id: string; group: string; label: string; icon: ReactNode; run: () => void; words?: string }
 
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
@@ -36,7 +37,7 @@ export function CommandPalette() {
   }, [open]);
   const t = useT();
   return (
-    <dialog ref={dialog} aria-label={t.palette.hint} onClose={closePalette} onPointerDown={(e) => { if (e.target === e.currentTarget) closePalette(); }} className="pop mt-[14vh] w-[calc(100vw-24px)] max-w-lg overflow-hidden rounded-xl bg-raised shadow-pop">
+    <dialog ref={dialog} aria-label={t.palette.hint} onClose={closePalette} onPointerDown={(e) => { if (e.target === e.currentTarget) closePalette(); }} className="pop mt-[14vh] w-[calc(100vw-24px)] max-w-lg overflow-hidden rounded-xl bg-surface shadow-pop">
       {open ? <PaletteBody /> : null}
     </dialog>
   );
@@ -53,19 +54,20 @@ function PaletteBody() {
 
   const commands = useMemo<Command[]>(() => {
     const go = (href: string) => () => router.push(href);
+    const small = { size: 16, strokeWidth: 1.6 } as const;
     return [
-      { id: 'new', group: t.palette.actions, label: t.palette.newGame, icon: Plus, run: go('/play') },
-      { id: 'cpu', group: t.palette.actions, label: t.palette.computer, icon: Bot, run: go('/play/computer') },
-      { id: 'local', group: t.palette.actions, label: t.palette.local, icon: Users, run: go('/play/local') },
-      { id: 'daily', group: t.palette.actions, label: t.palette.daily, icon: CalendarDays, run: go('/training/daily') },
-      { id: 'tactics', group: t.palette.actions, label: t.palette.tactics, icon: Crosshair, run: go('/training/tactics') },
-      { id: 'editor', group: t.palette.actions, label: t.palette.editor, icon: SquarePen, run: go('/analysis/editor'), words: 'fen' },
-      { id: 'pgn', group: t.palette.actions, label: t.palette.importPgn, icon: FileInput, run: go('/analysis?import=1'), words: 'fen' },
-      ...[...PRIMARY, ...SOCIAL].map(({ key, href, icon }) => ({ id: href, group: t.palette.pages, label: t.nav[key], icon, run: go(href) })),
-      { id: '/profile', group: t.palette.pages, label: t.nav.profile, icon: UserRound, run: go('/profile'), words: 'dna' },
-      { id: '/settings', group: t.palette.pages, label: t.nav.settings, icon: Settings, run: go('/settings') },
-      ...THEME_IDS.map((id) => ({ id: `theme-${id}`, group: t.settings.theme, label: t.palette.theme(t.themes[id]), icon: LayoutGrid, run: () => set({ theme: id }) })),
-      { id: 'locale', group: t.palette.actions, label: t.palette.language, icon: Globe, run: () => switchLocale(locale === 'fr' ? 'en' : 'fr') },
+      { id: 'new', group: t.palette.actions, label: t.palette.newGame, icon: <Plus {...small} />, run: go('/play') },
+      { id: 'cpu', group: t.palette.actions, label: t.palette.computer, icon: <Bot {...small} />, run: go('/play/computer') },
+      { id: 'local', group: t.palette.actions, label: t.palette.local, icon: <Users {...small} />, run: go('/play/local') },
+      { id: 'daily', group: t.palette.actions, label: t.palette.daily, icon: <CalendarDays {...small} />, run: go('/training/daily') },
+      { id: 'tactics', group: t.palette.actions, label: t.palette.tactics, icon: <Crosshair {...small} />, run: go('/training/tactics') },
+      { id: 'editor', group: t.palette.actions, label: t.palette.editor, icon: <SquarePen {...small} />, run: go('/analysis/editor'), words: 'fen' },
+      { id: 'pgn', group: t.palette.actions, label: t.palette.importPgn, icon: <FileInput {...small} />, run: go('/analysis?import=1'), words: 'fen' },
+      ...[...PRIMARY, ...SOCIAL].map(({ key, href, icon }) => ({ id: href, group: t.palette.pages, label: t.nav[key], icon: <Icon name={icon} size={17} flat />, run: go(href) })),
+      { id: '/profile', group: t.palette.pages, label: t.nav.profile, icon: <UserRound {...small} />, run: go('/profile'), words: 'dna' },
+      { id: '/settings', group: t.palette.pages, label: t.nav.settings, icon: <Settings {...small} />, run: go('/settings') },
+      ...THEME_IDS.map((id) => ({ id: `theme-${id}`, group: t.settings.theme, label: t.palette.theme(t.themes[id]), icon: <LayoutGrid {...small} />, run: () => set({ theme: id }) })),
+      { id: 'locale', group: t.palette.actions, label: t.palette.language, icon: <Globe {...small} />, run: () => switchLocale(locale === 'fr' ? 'en' : 'fr') },
     ];
   }, [t, router, set, locale]);
 
@@ -108,8 +110,8 @@ function PaletteBody() {
             {ordered.filter((c) => c.group === group).map((command) => {
               const i = ordered.indexOf(command);
               return (
-                <div key={command.id} id={`cmd-${command.id}`} role="option" aria-selected={i === active} data-active={i === active} onPointerMove={() => setIndex(i)} onClick={() => pick(command)} className={cx('flex h-9 cursor-pointer items-center gap-3 rounded-md px-2.5 text-body', i === active ? 'bg-hover text-ink' : 'text-ink-2')}>
-                  <command.icon size={16} strokeWidth={1.6} className="text-ink-3" />
+                <div key={command.id} id={`cmd-${command.id}`} role="option" aria-selected={i === active} data-active={i === active} onPointerMove={() => setIndex(i)} onClick={() => pick(command)} className={cx('flex h-10 cursor-pointer items-center gap-3 rounded-md px-2.5 text-body', i === active ? 'bg-raised text-ink' : 'text-ink-2')}>
+                  <span className="text-ink-3">{command.icon}</span>
                   {command.label}
                 </div>
               );

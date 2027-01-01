@@ -28,9 +28,14 @@ function List() {
   const stats = useStored(progress);
   return (
     <Page title={t.training.learn} lead={t.training.learnNote}>
-      <div className="grid gap-10">{(['base', 'tactics', 'strategy'] as const).map((branch) => (
+      <div className="grid gap-8">{(['base', 'tactics', 'strategy'] as const).map((branch) => (
         <Section key={branch} title={t.training.branches[branch]}>
-          <ul>{LESSONS.filter((l) => l.branch === branch).map((l) => <li key={l.id} className="border-t border-line"><Link href={`/training/learn?id=${l.id}`} className="-mx-2 flex items-center gap-4 rounded-md px-2 py-3 text-body transition-colors duration-100 hover:bg-surface"><span className="flex-1">{text(l.title)}</span><span className="grid w-5 place-items-center text-emerald">{stats?.solved.has(`lesson:${l.id}`) && <Check size={16} strokeWidth={2} aria-label={t.training.step.done} />}</span></Link></li>)}</ul>
+          <div className="grid gap-0.5">{LESSONS.filter((l) => l.branch === branch).map((l) => (
+            <Link key={l.id} href={`/training/learn?id=${l.id}`} className="flex min-h-12 items-center gap-4 rounded-md px-3 py-2.5 text-body transition-colors duration-100 hover:bg-raised">
+              <span className="flex-1 font-medium text-ink">{text(l.title)}</span>
+              <span className="grid w-5 place-items-center text-emerald">{stats?.solved.has(`lesson:${l.id}`) && <Check size={16} strokeWidth={2} aria-label={t.training.step.done} />}</span>
+            </Link>
+          ))}</div>
         </Section>
       ))}</div>
     </Page>

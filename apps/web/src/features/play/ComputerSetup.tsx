@@ -3,11 +3,12 @@
 import { chess960Fen, CLASSICAL_INDEX, Position } from '@roque/chess-core';
 import calibration from '@roque/chess-engine/calibration';
 import { PERSONA_ORDER, PERSONAS, type PersonaId } from '@roque/chess-engine';
-import { Portrait } from '@roque/ui/portraits';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Page } from '@/components/ui/Page';
+import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
 import { Field, Input, Slider } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
 import { useT } from '@/i18n';
@@ -59,7 +60,9 @@ export function StartOptions({ options }: { options: ReturnType<typeof useStartO
 
 export function ComputerSetup() {
   const t = useT();
-  const initialFen = useSearchParams().get('fen');
+  const params = useSearchParams();
+  const initialFen = params.get('fen');
+  const initialOpponent = params.get('opponent');
   const router = useRouter();
   const begin = useLocalGame((s) => s.begin);
   const { color, opponent: id, set } = useSettings();
@@ -67,6 +70,9 @@ export function ComputerSetup() {
   const options = useStartOptions(null);
   const [seeded, setSeeded] = useState(false);
   if (initialFen && !seeded) { setSeeded(true); options.setVariant('custom'); options.setFen(initialFen); }
+  useEffect(() => {
+    if (initialOpponent && PERSONA_ORDER.includes(initialOpponent as PersonaId)) set({ opponent: initialOpponent as PersonaId });
+  }, [initialOpponent, set]);
   const persona = PERSONAS[id];
   const estimate = estimates[id];
 
@@ -79,35 +85,41 @@ export function ComputerSetup() {
 
   return (
     <Page title={t.computer.title} lead={t.computer.lead} width="lg">
-      <div className="grid gap-x-12 gap-y-8 min-[900px]:grid-cols-[1fr_320px]">
-        <div role="radiogroup" aria-label={t.computer.choose} className="grid content-start sm:grid-cols-2 sm:gap-x-8">
+      <div className="grid gap-8 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
+        <div role="radiogroup" aria-label={t.computer.choose} className="grid content-start gap-3 sm:grid-cols-2">
           {PERSONA_ORDER.map((key) => {
             const p = PERSONAS[key];
             const selected = key === id;
             return (
-              <label key={key} className={cx('relative -mx-3 flex items-center gap-4 rounded-lg px-3 py-3 transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-emerald', selected ? 'bg-raised' : 'hover:bg-surface')}>
+              <label key={key} className={cx('relative flex items-center gap-4 rounded-xl bg-surface p-4 transition-colors duration-100 has-focus-visible:outline-2 has-focus-visible:outline-emerald', selected ? 'ring-2 ring-emerald' : 'hover:bg-raised')}>
                 <input type="radio" name="persona" className="absolute inset-0 opacity-0" checked={selected} onChange={() => setId(key)} aria-label={`${p.name}, ${t.personas[key].style}`} />
-                <Portrait id={key} size={64} />
+                <PlayerAvatar name={p.name} persona={key} size={56} />
                 <span className="grid min-w-0 gap-0.5">
-                  <span className="text-section font-medium">{p.name}</span>
+                  <span className="text-section font-semibold text-ink">{p.name}</span>
                   <span className="text-small text-ink-2">{t.personas[key].style}</span>
                   <span className="tabular font-mono text-meta text-ink-3">{strength(t, key)}</span>
                 </span>
-                {selected && <span className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-emerald" />}
               </label>
             );
           })}
         </div>
-        <div className="grid content-start gap-6 min-[900px]:sticky min-[900px]:top-10">
-          <div className="grid gap-2">
+        <Card className="grid content-start gap-5 min-[900px]:sticky min-[900px]:top-9 min-[900px]:self-start">
+          <div className="flex items-center gap-3.5">
+            <PlayerAvatar name={persona.name} persona={id} size={48} />
+            <div className="min-w-0">
+              <p className="text-section font-semibold text-ink">{persona.name}</p>
+              <p className="text-small text-ink-3">{strength(t, id)}</p>
+            </div>
+          </div>
+          <div className="grid gap-1.5">
             <p className="text-body text-ink-2">{t.personas[id].text}</p>
             <p className="text-small text-ink-3">{t.personas[id].openings}</p>
           </div>
           <div className="grid gap-1.5"><span className="text-small text-ink-2">{t.quick.color}</span><ColorPicker value={color} onChange={(c) => set({ color: c })} /></div>
           <StartOptions options={options} />
-          <Button variant="primary" size="lg" disabled={options.invalid} onClick={start}>{t.computer.start}</Button>
+          <Button variant="primary" size="lg" className="w-full" disabled={options.invalid} onClick={start}>{t.computer.start}</Button>
           {id !== 'architect' && estimate && <p className="text-meta text-ink-3">{t.computer.estimateHint(estimate.games)}</p>}
-        </div>
+        </Card>
       </div>
     </Page>
   );

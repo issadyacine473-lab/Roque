@@ -23,8 +23,8 @@ export function ExerciseLayout({ title, back, aside, board, status, panel }: { t
       top={<div className="flex h-12 items-center gap-1 px-2 min-[900px]:px-0"><Link href={back} aria-label={t.common.back} className="grid size-9 place-items-center rounded-md text-ink-2 transition-colors duration-100 hover:bg-hover hover:text-ink min-[900px]:-ml-2"><ArrowLeft size={17} strokeWidth={1.6} /></Link><h1 className="min-w-0 flex-1 truncate text-section">{title}</h1>{aside}</div>}
       board={board}
       bottom={<div className="flex min-h-12 items-center px-4 max-[899px]:py-2 min-[900px]:px-0" aria-live="polite">{status}</div>}
-      bar={<div className="grid gap-4 px-4 pb-8 pt-2">{panel}</div>}
-      side={<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pt-12 scroll-slim max-[899px]:hidden">{panel}</div>}
+      bar={<div className="mx-4 my-3 grid gap-4 rounded-xl bg-surface p-5">{panel}</div>}
+      side={<div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto rounded-xl bg-surface p-5 scroll-slim max-[899px]:hidden">{panel}</div>}
     />
   );
 }

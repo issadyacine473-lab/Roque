@@ -229,19 +229,19 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
         bottom={bottom ?? <div className="min-[900px]:h-12" />}
         board={<div className="with-eval"><EvalBar score={score} orientation={orientation} mated={mated} /><PlayBoard position={position} orientation={orientation} movable={position.hasLegalMove() ? 'both' : null} onMove={onMove} lastMove={shownMove} shapes={shapes} drawable badge={!demo && judged && shownMove && (NOTABLE.has(judged.quality) || judged.quality === 'best') ? { square: shownMove.to, node: <QualityMark quality={judged.quality} size={22} /> } : null} /></div>}
         bar={
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-1 px-4 pb-6 pt-2">
+          <div className="mx-4 my-3 grid grid-cols-[minmax(0,1fr)] gap-1 rounded-xl bg-surface p-4">
             <div className="flex items-center gap-2">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
-            {note && <div className="border-t border-line py-3">{note}</div>}
+            {note && <div className="mt-1 rounded-lg bg-raised p-3">{note}</div>}
             {reviewPanel}{enginePanel}{empty}
             {moves && <TreeView root={tree.root} at={at} review={review} revision={revision} className="max-h-72 py-2" />}
             {annotations}{footer}
           </div>
         }
         side={
-          <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
+          <div className="flex min-h-0 flex-1 flex-col rounded-xl bg-surface p-4 max-[899px]:hidden">
             <div className="flex items-center gap-2 pb-1">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
             {enginePanel}{reviewPanel}
-            {note && <div className="border-t border-line py-3">{note}</div>}
+            {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
             {empty}
             {moves ? <TreeView root={tree.root} at={at} review={review} revision={revision} className="min-h-24 flex-1 border-t border-line py-2" /> : <div className="flex-1" />}
             {annotations}
@@ -328,26 +328,32 @@ function Turning({ review, go }: { review: Review; go: (ply: number) => void }) 
   const rows = (['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'miss', 'mistake', 'blunder'] as const).filter((q) => review.white.counts[q] + review.black.counts[q] > 0);
   const phase = (v: { accuracy: number | null }) => (v.accuracy === null ? '–' : Math.round(v.accuracy));
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 pb-16 pt-4 min-[900px]:grid-cols-2 min-[900px]:px-8">
-      <section aria-labelledby="turning"><h2 id="turning" className="mb-1 text-body font-medium">{t.analysis.turning}</h2>
-        {moments.length === 0 && <p className="border-t border-line py-4 text-small text-ink-3">{t.analysis.turningNone}</p>}
-        <ol>{moments.map((m) => (
-          <li key={m.ply} className="border-t border-line"><button type="button" onClick={() => go(m.ply)} className="-mx-2 grid w-[calc(100%+1rem)] grid-cols-[20px_6.5rem_1fr] items-start gap-3 rounded-md px-2 py-2.5 text-left transition-colors duration-100 hover:bg-surface">
-            <QualityMark quality={m.quality} size={18} label={t.analysis.quality[m.quality]} className="mt-0.5" />
-            <span className="text-body"><span className="tabular mr-1 font-mono text-small text-ink-3">{Math.ceil(m.ply / 2)}{m.ply % 2 ? '.' : '…'}</span>{localSan(m.san, locale)}</span>
-            <span className="text-small text-ink-2">{m.explanation ? t.motif(m.explanation.motif) : m.quality === 'brilliant' ? t.analysis.sacrificeNote : ''}</span>
-          </button></li>
-        ))}</ol>
+    <div className="mx-auto grid max-w-6xl gap-x-10 gap-y-8 px-4 pb-16 pt-4 min-[900px]:grid-cols-2 min-[900px]:px-8">
+      <section aria-labelledby="turning">
+        <h2 id="turning" className="mb-3 px-1 text-section">{t.analysis.turning}</h2>
+        <div className="rounded-xl bg-surface p-4">
+          {moments.length === 0 && <p className="py-2 text-small text-ink-3">{t.analysis.turningNone}</p>}
+          <ol className="grid gap-1">{moments.map((m) => (
+            <li key={m.ply}><button type="button" onClick={() => go(m.ply)} className="grid w-full grid-cols-[20px_6.5rem_1fr] items-start gap-3 rounded-md px-2.5 py-2.5 text-left transition-colors duration-100 hover:bg-raised">
+              <QualityMark quality={m.quality} size={18} label={t.analysis.quality[m.quality]} className="mt-0.5" />
+              <span className="text-body font-medium"><span className="tabular mr-1 font-mono text-small font-normal text-ink-3">{Math.ceil(m.ply / 2)}{m.ply % 2 ? '.' : '…'}</span>{localSan(m.san, locale)}</span>
+              <span className="text-small text-ink-2">{m.explanation ? t.motif(m.explanation.motif) : m.quality === 'brilliant' ? t.analysis.sacrificeNote : ''}</span>
+            </button></li>
+          ))}</ol>
+        </div>
       </section>
-      <section aria-labelledby="tally"><h2 id="tally" className="mb-1 text-body font-medium">{t.analysis.moves}</h2>
-        <table className="w-full text-body">
-          <thead className="text-small text-ink-3"><tr className="border-t border-line"><th className="py-2 text-left font-normal" /><th className="w-20 py-2 text-right font-normal">{t.common.white}</th><th className="w-20 py-2 text-right font-normal">{t.common.black}</th></tr></thead>
-          <tbody className="[&_td]:text-right [&_td]:font-mono [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">
-            {rows.map((q) => <tr key={q} className="border-t border-line"><th scope="row" className="flex items-center gap-3 py-2"><QualityMark quality={q} size={16} />{t.analysis.quality[q]}</th><td>{review.white.counts[q]}</td><td>{review.black.counts[q]}</td></tr>)}
-            {(['opening', 'middlegame', 'endgame'] as const).filter((p) => review.white.phases[p].moves + review.black.phases[p].moves > 0).map((p) => <tr key={p} className="border-t border-line text-ink-2"><th scope="row" className="py-2">{t.analysis.accuracy}, {t.analysis.phase[p].toLowerCase()}</th><td>{phase(review.white.phases[p])}</td><td>{phase(review.black.phases[p])}</td></tr>)}
-          </tbody>
-        </table>
-        <p className="mt-4 text-small"><Link href="/method" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p>
+      <section aria-labelledby="tally">
+        <h2 id="tally" className="mb-3 px-1 text-section">{t.analysis.moves}</h2>
+        <div className="rounded-xl bg-surface p-5">
+          <table className="w-full text-body">
+            <thead className="text-small text-ink-3"><tr><th className="pb-2 text-left font-normal" /><th className="w-20 pb-2 text-right font-normal">{t.common.white}</th><th className="w-20 pb-2 text-right font-normal">{t.common.black}</th></tr></thead>
+            <tbody className="[&_td]:text-right [&_td]:font-mono [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">
+              {rows.map((q) => <tr key={q} className="border-t border-line"><th scope="row" className="flex items-center gap-3 py-2"><QualityMark quality={q} size={16} />{t.analysis.quality[q]}</th><td>{review.white.counts[q]}</td><td>{review.black.counts[q]}</td></tr>)}
+              {(['opening', 'middlegame', 'endgame'] as const).filter((p) => review.white.phases[p].moves + review.black.phases[p].moves > 0).map((p) => <tr key={p} className="border-t border-line text-ink-2"><th scope="row" className="py-2">{t.analysis.accuracy}, {t.analysis.phase[p].toLowerCase()}</th><td>{phase(review.white.phases[p])}</td><td>{phase(review.black.phases[p])}</td></tr>)}
+            </tbody>
+          </table>
+          <p className="mt-4 text-small"><Link href="/method" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p>
+        </div>
       </section>
     </div>
   );

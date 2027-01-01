@@ -4,6 +4,7 @@ import { Position, toSan, parseUci } from '@roque/chess-core';
 import { winPercent } from '@roque/chess-engine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Empty, Page } from '@/components/ui/Page';
 import { useLocale, useT } from '@/i18n';
 import { engine } from '@/lib/engine';
@@ -11,7 +12,7 @@ import type { MistakeData } from '@/lib/insights';
 import { openingName } from '@/lib/openings';
 import type { Puzzle } from '@/lib/puzzles';
 import { localSan } from '@/lib/san';
-import type { Card } from '@/lib/storage';
+import type { Card as StudyCard } from '@/lib/storage';
 import { dueCards, gradeCard, progress, recordAttempt, removeCard } from '@/lib/training';
 import { useStored } from '@/lib/useStored';
 import { LineTrainer, type LineData } from './LineTrainer';
@@ -26,7 +27,7 @@ const judge = (score: MistakeData['score']): Task['judge'] => async (position, m
 
 export function ReviewView() {
   const t = useT();
-  const [queue, setQueue] = useState<Card[] | null>(null);
+  const [queue, setQueue] = useState<StudyCard[] | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
   const stats = useStored(progress);
   const locale = useLocale();
@@ -41,14 +42,16 @@ export function ReviewView() {
   if (!queue) return <Page title={t.training.review}><div className="h-64" /></Page>;
   if (!card) return (
     <Page title={t.training.review} lead={t.training.reviewNote} width="sm">
-      <Empty title={results.length ? t.training.allDone : t.training.nothingDue} action={<div className="flex gap-2"><ButtonLink href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink><ButtonLink href="/profile/dna">{t.dna.analyse}</ButtonLink></div>}>{stats?.nextDue ? `${t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))}.` : t.training.allDoneHint}</Empty>
-      <div className="mt-6"><Marks results={results} /></div>
+      <Card>
+        <Empty title={results.length ? t.training.allDone : t.training.nothingDue} action={<div className="flex flex-wrap gap-2"><ButtonLink href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink><ButtonLink href="/profile/dna">{t.dna.analyse}</ButtonLink></div>}>{stats?.nextDue ? `${t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))}.` : t.training.allDoneHint}</Empty>
+        {results.length > 0 && <div className="mt-4 px-3"><Marks results={results} /></div>}
+      </Card>
     </Page>
   );
   const common = { card, results, left: queue.length, onGrade: grade };
   return card.kind === 'opening' ? <LineCard key={`${card.id}${results.length}`} {...common} /> : <MoveCard key={`${card.id}${results.length}`} {...common} />;
 }
-interface CardProps { card: Card; results: boolean[]; left: number; onGrade: (grade: 'again' | 'hard' | 'good' | 'remove', ok: boolean) => void }
+interface CardProps { card: StudyCard; results: boolean[]; left: number; onGrade: (grade: 'again' | 'hard' | 'good' | 'remove', ok: boolean) => void }
 
 function Grades({ ok, onGrade }: { ok: boolean; onGrade: CardProps['onGrade'] }) {
   const t = useT();

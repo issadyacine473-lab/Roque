@@ -1,8 +1,8 @@
 # État du projet
 
-Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
+Mis à jour le 1er janvier 2027 par Antigravity (branche `antigravity/ui-redesign`, à partir de `claude/happy-archimedes-z0ict9`). Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-**Le projet est au milieu d'une refonte visuelle.** Les fondations (couleurs, cartes, contrôles) sont en place, mais les écrans utilisent encore l'ancienne composition. L'accueil en particulier est visuellement cassé tant que sa nouvelle version n'est pas écrite.
+**La refonte visuelle principale est terminée** sur l'ensemble des écrans existants (navigation mobile/desktop, accueil, `/play`, `/profile`, réglages, jeu, analyse, DNA, méthode et entraînement), dans les thèmes clair et sombre.
 
 ## Lancer
 
@@ -18,44 +18,38 @@ Utilise `dev:web` : `pnpm dev`, `pnpm build` et `pnpm test:e2e` visent aussi un 
 ## Fonctionne
 
 - Règles complètes, Chess960 compris (`chess-core`), vérifiées par perft.
-- Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker) et à deux sur le même appareil.
+- Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker, sélection par `?opponent=`) et à deux sur le même appareil.
 - Analyse : import PGN, revue de partie, notes, variantes, éditeur de position.
-- ROQUE DNA (`/profile/dna`), page de méthode, réglages, neuf collections d'échiquier, français et anglais.
+- Entraînement : hub `/training` et routes `/training/{daily,tactics,rush,review,endgames,learn,history}`.
+- Profil « Toi » (`/profile`) : édition du profil local (nom, pièce, couleur, fond), chiffres réels, catégories jouées, médailles, temps de jeu (semaine/mois), historique filtrable et suppression.
+- ROQUE DNA (`/profile/dna`), page de méthode (`/method`), réglages avec sélecteur d'apparence (`Automatique` / `Clair` / `Sombre`), neuf collections d'échiquier, français et anglais.
 
-## En cours : refonte UI/UX (Claude Code)
+## Fait lors du relais (Antigravity)
 
-Fichiers à ne pas modifier en parallèle : `apps/web/src/app/globals.css`, `components/shell/*`, `components/ui/*`, `features/home/*`, `features/play/*`, `features/profile/*`, `features/settings/*`, `packages/ui/src/icons/*`.
-
-Fait :
-- thèmes clair et sombre, réglage `appearance` appliqué avant le premier affichage ;
-- `Card`, `Heading`, `PlayerAvatar`, `MiniBoard`, icônes à deux tons, contrôles agrandis ;
-- `lib/personal.ts` : médailles, temps de jeu et séries calculés à partir des données réelles ;
-- textes français passés au tutoiement, textes des nouveaux écrans (`messages/*/social.ts`).
-
-Reste, dans l'ordre :
-1. sélecteur d'apparence dans les réglages (le réglage existe, pas encore son contrôle) ;
-2. barre flottante mobile, barre du haut, barre latérale ;
-3. accueil : partie en cours, problème du jour, dernières parties, adversaires à défier ;
-4. `/play` : tuiles 2×2 puis grande carte « Au hasard » ;
-5. `/profile` (« Toi ») : niveau par catégorie, médailles, temps de jeu, historique ;
-6. réglages, analyse, partie et entraînement remis au nouveau style.
+- `packages/ui/src/board/index.ts` : ré-export de `MiniBoard`.
+- Réglages (`SettingsView.tsx`) : sélecteur d'apparence (`system` / `light` / `dark`), groupes en cartes sans bordure, lien mort `/licences` masqué, `Segmented` responsive sur 390 px.
+- Navigation (`destinations.ts`, `MobileBars.tsx`, `Sidebar.tsx`, `CommandPalette.tsx`) : barre flottante mobile arrondie (`bg-bar`, `shadow-bar`) avec bouton central émeraude Jouer, barre du haut sans verre dépoli, barre latérale desktop en `bg-surface` avec icônes bicolores `@roque/ui/icons` et `PlayerAvatar`, route `/openings` masquée tant qu'elle n'existe pas.
+- Accueil (`features/home/Home.tsx`, `GameRows.tsx`) : mise en page `.feed` (colonne centrale + rail droit), partie en cours (`MiniBoard`), problème du jour (`MiniBoard`), rail horizontal des dernières parties (avec précision si analysée), rail horizontal des adversaires à défier, carte profil/série/médailles et raccourcis.
+- `/play` (`PlayHub.tsx`, `QuickPlay.tsx`) : bannière de reprise, tuiles 2×2 (Ordinateur, Problèmes, À deux / Amis, Série) puis grande carte Partie rapide / Au hasard.
+- `/profile` (`app/[locale]/(app)/profile/page.tsx`, `ProfileView.tsx`) : écran « Toi » complet branché sur `lib/personal.ts` et `useSettings`.
+- Remise au nouveau style en cartes de `ComputerSetup`, `LocalSetup`, `LocalGameView`, `PlayerStrip`, `AnalysisView`, `AnalysisLists`, `Editor`, `DnaView`, `/method` et des vues d'entraînement (`parts.tsx`, `EndgameView`, `LessonView`, `HistoryView`, `ReviewView`), plus création de `TrainingHub` et des routes `/training/*`.
 
 ## Pas encore là
 
-- `/` (page d'accueil publique) et `/profile` répondent 404.
-- Entraînement : les vues existent dans `features/training`, mais aucune route ne les expose. Il manque le hub et `/training/{tactics,daily,rush,review,endgames,learn,history}`.
+- `/` (page d'accueil publique) répond 404 sans le cookie `roque_home`.
 - Explorateur d'ouvertures (`/openings`).
 - `apps/realtime`, `packages/database` et `supabase/` sont vides : pas de jeu en ligne, de comptes ni de fonctions sociales. Prévu : fil, commentaires, réactions, abonnements, clubs, messages, notifications, classements, tournois, blocage et signalement.
-- PWA, page de licences, pages d'erreur, CI, tests de bout en bout, configuration de déploiement.
+- PWA, page de licences (`/licences`), pages d'erreur, CI, tests de bout en bout, configuration de déploiement.
 
 ## Problèmes connus
 
-- `/analysis/game?classic=<id>`, lié depuis les parties historiques, n'est pas géré.
+- `/analysis/game?classic=<id>` (ou `/analysis?classic=<id>`), lié depuis les parties historiques, n'est pas géré.
 - `packages/chess-engine/src/calibration.json` donne à l'adversaire `architect` un classement sans valeur (huit victoires sur huit, marge énorme). L'interface ne l'affiche pas ; ne l'utilise pas ailleurs. Le script de calibration devrait l'ignorer.
 - Les problèmes tactiques viennent d'un extrait de la base Lichess, pas de la base complète.
 
 ## Vérifié
 
-- `pnpm test` : 128 tests sur 128. Typage de `apps/web` sans erreur.
-- À l'œil, avant la refonte : le parcours d'analyse en 390×844 et 1440×900.
-- Jamais vérifié : build de production, rendu du thème clair, vues d'entraînement, DNA, éditeur, autres résolutions, audit d'accessibilité.
+- `pnpm typecheck` : sans erreur sur le monorepo et `apps/web`.
+- `pnpm test` : 128 tests sur 128.
+- À l'œil (captures Chromium/Playwright en `390×844` et `1440×900`, thèmes clair et sombre) : `/home`, `/play`, `/profile`, `/settings`, `/training`, `/analysis` — 0 erreur console, 0 débordement horizontal, bascule `Automatique` / `Clair` / `Sombre` vérifiée, HTTP 200 sur les 18 routes de l'application.
+- Jamais vérifié : build de production, vues d'analyse/partie avec parties réelles en base, audit d'accessibilité automatisé complet.

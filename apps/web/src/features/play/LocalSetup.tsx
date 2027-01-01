@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Switch } from '@/components/ui/Field';
 import { Page } from '@/components/ui/Page';
 import { useT } from '@/i18n';
@@ -21,11 +22,11 @@ export function LocalSetup() {
   };
   return (
     <Page title={t.local.title} lead={t.local.lead} width="sm">
-      <div className="grid max-w-sm gap-4">
+      <Card className="grid max-w-md gap-5">
         <StartOptions options={options} />
         <Switch label={t.local.autoFlip} checked={autoFlip} onChange={setAutoFlip} />
-        <Button variant="primary" size="lg" disabled={options.invalid} onClick={start}>{t.local.start}</Button>
-      </div>
+        <Button variant="primary" size="lg" className="w-full" disabled={options.invalid} onClick={start}>{t.local.start}</Button>
+      </Card>
     </Page>
   );
 }

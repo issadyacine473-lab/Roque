@@ -31,13 +31,15 @@ function List() {
   const stats = useStored(progress);
   return (
     <Page title={t.training.history} lead={t.training.historyNote}>
-      <ul>{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
-        <li key={c.id} className="border-t border-line"><Link href={`/training/history?id=${c.id}`} className="-mx-2 grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-x-4 rounded-md px-2 py-4 transition-colors duration-100 hover:bg-surface">
-          <span className="tabular font-mono text-small text-ink-3">{c.year}</span>
-          <span className="min-w-0"><span className="block font-serif text-[1.375rem] leading-7">{text(c.title)}</span><span className="block truncate text-small text-ink-2">{c.white}, {c.black}</span></span>
-          <span className="flex items-center gap-3 text-small text-ink-3">{t.training.moments(c.moments.length)}{stats?.solved.has(`history:${c.id}`) && <Check size={16} strokeWidth={2} className="text-emerald" aria-label={t.training.step.done} />}</span>
-        </Link></li>
-      ))}</ul>
+      <div className="grid gap-1 rounded-xl bg-surface p-2">
+        {[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
+          <Link key={c.id} href={`/training/history?id=${c.id}`} className="grid grid-cols-[3.5rem_1fr_auto] items-baseline gap-x-4 rounded-md px-3 py-3.5 transition-colors duration-100 hover:bg-raised">
+            <span className="tabular font-mono text-small text-ink-3">{c.year}</span>
+            <span className="min-w-0"><span className="block font-serif text-[1.375rem] leading-7 text-ink">{text(c.title)}</span><span className="block truncate text-small text-ink-2">{c.white}, {c.black}</span></span>
+            <span className="flex items-center gap-3 text-small text-ink-3">{t.training.moments(c.moments.length)}{stats?.solved.has(`history:${c.id}`) && <Check size={16} strokeWidth={2} className="text-emerald" aria-label={t.training.step.done} />}</span>
+          </Link>
+        ))}
+      </div>
     </Page>
   );
 }

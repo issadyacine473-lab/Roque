@@ -31,12 +31,16 @@ function List() {
   const stats = useStored(progress);
   return (
     <Page title={t.training.endgames} lead={t.training.endgamesNote}>
-      <div className="grid gap-10">
+      <div className="grid gap-8">
         {(Object.keys(ENDGAME_GROUPS) as Endgame['group'][]).map((group) => (
           <Section key={group} title={text(ENDGAME_GROUPS[group])}>
-            <ul>{ENDGAMES.filter((e) => e.group === group).map((e) => (
-              <li key={e.id} className="border-t border-line"><Link href={`/training/endgames?id=${e.id}`} className="-mx-2 flex items-center gap-4 rounded-md px-2 py-3 text-body transition-colors duration-100 hover:bg-surface"><span className="flex-1">{text(e.title)}</span><span className="text-small text-ink-3">{e.goal === 'win' ? t.training.win : t.training.holdDraw}</span><span className="grid w-5 place-items-center text-emerald">{stats?.solved.has(`endgame:${e.id}`) && <Check size={16} strokeWidth={2} aria-label={t.training.step.done} />}</span></Link></li>
-            ))}</ul>
+            <div className="grid gap-0.5">{ENDGAMES.filter((e) => e.group === group).map((e) => (
+              <Link key={e.id} href={`/training/endgames?id=${e.id}`} className="flex min-h-12 items-center gap-4 rounded-md px-3 py-2.5 text-body transition-colors duration-100 hover:bg-raised">
+                <span className="flex-1 font-medium text-ink">{text(e.title)}</span>
+                <span className="text-small text-ink-3">{e.goal === 'win' ? t.training.win : t.training.holdDraw}</span>
+                <span className="grid w-5 place-items-center text-emerald">{stats?.solved.has(`endgame:${e.id}`) && <Check size={16} strokeWidth={2} aria-label={t.training.step.done} />}</span>
+              </Link>
+            ))}</div>
           </Section>
         ))}
       </div>

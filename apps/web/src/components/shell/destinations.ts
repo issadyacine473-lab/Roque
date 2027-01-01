@@ -1,21 +1,20 @@
-import { Crosshair, House, Library, Medal, Search, Swords, Trophy, Users, type LucideIcon } from 'lucide-react';
+import type { IconName } from '@roque/ui/icons';
 import { features } from '@/lib/env';
 
-export type NavKey = 'home' | 'play' | 'training' | 'analysis' | 'openings' | 'tournaments' | 'community' | 'rankings';
-export interface Destination { key: NavKey; href: string; icon: LucideIcon }
+export type NavKey = 'home' | 'play' | 'training' | 'analysis' | 'tournaments' | 'community' | 'rankings';
+export interface Destination { key: NavKey; href: string; icon: IconName }
 
 export const PRIMARY: Destination[] = [
-  { key: 'home', href: '/home', icon: House },
-  { key: 'play', href: '/play', icon: Swords },
-  { key: 'training', href: '/training', icon: Crosshair },
-  { key: 'analysis', href: '/analysis', icon: Search },
-  { key: 'openings', href: '/openings', icon: Library },
+  { key: 'home', href: '/home', icon: 'home' },
+  { key: 'training', href: '/training', icon: 'training' },
+  { key: 'analysis', href: '/analysis', icon: 'analysis' },
 ];
+
 export const SOCIAL: Destination[] = features.online
   ? [
-      { key: 'tournaments', href: '/tournaments', icon: Trophy },
-      { key: 'community', href: '/community', icon: Users },
-      { key: 'rankings', href: '/rankings', icon: Medal },
+      { key: 'community', href: '/community', icon: 'community' },
+      { key: 'tournaments', href: '/tournaments', icon: 'trophy' },
+      { key: 'rankings', href: '/rankings', icon: 'ranking' },
     ]
   : [];
 
