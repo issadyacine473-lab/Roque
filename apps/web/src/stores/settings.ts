@@ -30,12 +30,17 @@ export interface Settings {
   rated: boolean;
   color: 'white' | 'black' | 'random';
   opponent: PersonaId;
+  engineOn: boolean;
+  engineDepth: number;
+  engineLines: number;
+  reviewDepth: number;
+  level: 'simple' | 'standard';
 }
 
 export const DEFAULTS: Settings = {
   theme: 'original', pieces: 'roque', coordinates: true, targets: true, animation: 'normal', accent: 'theme', sound: true, volume: 0.6, haptics: true,
   premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, panel: 'right', chat: true, reactions: true,
-  sidebar: 'expanded', control: '3+2', rated: false, color: 'random', opponent: 'elena',
+  sidebar: 'expanded', control: '3+2', rated: false, color: 'random', opponent: 'elena', engineOn: true, engineDepth: 20, engineLines: 3, reviewDepth: 16, level: 'standard',
 };
 
 interface Store extends Settings {

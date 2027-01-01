@@ -4,7 +4,7 @@ import { chess960Fen, CLASSICAL_INDEX, Position } from '@roque/chess-core';
 import calibration from '@roque/chess-engine/calibration';
 import { PERSONA_ORDER, PERSONAS, type PersonaId } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Page } from '@/components/ui/Page';
@@ -57,8 +57,9 @@ export function StartOptions({ options }: { options: ReturnType<typeof useStartO
   );
 }
 
-export function ComputerSetup({ initialFen }: { initialFen?: string }) {
+export function ComputerSetup() {
   const t = useT();
+  const initialFen = useSearchParams().get('fen');
   const router = useRouter();
   const begin = useLocalGame((s) => s.begin);
   const { color, opponent: id, set } = useSettings();

@@ -150,3 +150,21 @@ dialog::backdrop { background: rgb(4 4 6 / 0.62); animation: fade 160ms ease-out
   .home-side, .home-lists { padding-inline: 0; }
   .home-lists { grid-column: 1 / -1; }
 }
+
+/* Evaluation bar: one element, turned on its side on phones. */
+.eval-bar { position: relative; overflow: hidden; background: #26262a; width: 100%; height: 18px; }
+.eval-fill { position: absolute; inset: 0; background: #e9e9ea; transform-origin: left; transform: scaleX(var(--w)); transition: transform 240ms var(--ease-out); }
+.eval-text { position: absolute; inset-block: 0; display: grid; align-items: center; padding-inline: 6px; font: 500 10.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.eval-text[data-side='w'] { left: 0; color: #18181b; }
+.eval-text[data-side='b'] { right: 0; color: #e9e9ea; }
+.with-eval { display: flex; flex-direction: column; }
+@media (min-width: 900px) {
+  .with-eval { flex-direction: row; gap: 8px; }
+  .with-eval > :last-child { flex: 1; min-width: 0; }
+  .eval-bar { width: 22px; height: auto; border-radius: 4px; flex-shrink: 0; }
+  .eval-fill { transform-origin: bottom; transform: scaleY(var(--w)); }
+  .eval-bar[data-flip='true'] .eval-fill { transform-origin: top; }
+  .eval-text { inset: auto 0; padding: 6px 0; justify-items: center; font-size: 9.5px; letter-spacing: -0.03em; }
+  .eval-bar .eval-text[data-side='w'], .eval-bar[data-flip='true'] .eval-text[data-side='b'] { left: 0; right: 0; bottom: 0; top: auto; }
+  .eval-bar .eval-text[data-side='b'], .eval-bar[data-flip='true'] .eval-text[data-side='w'] { left: 0; right: 0; top: 0; bottom: auto; }
+}

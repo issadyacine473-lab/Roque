@@ -1,7 +1,7 @@
 /**
  * Plays the opponents against each other and against Stockfish capped on its
  * own Elo scale, then fits a rating per opponent by maximum likelihood.
- *   pnpm exec tsx scripts/calibrate-opponents.ts [gamesPerPairing] [parallel]
+ *   pnpm exec tsx scripts/calibrate-opponents.ts [gamesPerPairing] [parallel] [--architect] [--dry]
  * Writes packages/chess-engine/src/calibration.json.
  */
 import { writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { createNodeEngine } from '../packages/chess-engine/src/node.ts';
 
 const rounds = Number(process.argv[2] ?? 12);
 const parallel = Number(process.argv[3] ?? 3);
-const ANCHORS = [1320, 1500, 1700, 1900, 2100, 2400, 2800];
+const ANCHORS = [1320, 1500, 1700, 1900, 2100, 2300, 2600];
 type Player = PersonaId | `sf${number}`;
 const anchorElo = (p: Player) => (p.startsWith('sf') ? Number(p.slice(2)) : null);
 
@@ -19,7 +19,7 @@ async function move(engine: Engine, game: Game, player: Player) {
   const elo = anchorElo(player);
   if (elo === null) return (await reply(engine, game, PERSONAS[player as PersonaId])).move;
   const moves = game.history.map((h) => toUci(h.move, game.chess960));
-  const { best } = await engine.search({ fen: game.startFen, moves, nodes: 60_000, elo, chess960: game.chess960 }).result;
+  const { best } = await engine.search({ fen: game.startFen, moves, nodes: 25_000, elo, chess960: game.chess960 }).result;
   return parseUci(game.position, best!)!;
 }
 
@@ -45,7 +45,9 @@ personas.forEach((a, i) => {
   for (const b of personas.slice(i + 1, i + 4)) pairings.push([a, b]);
   for (const elo of ANCHORS.slice(Math.max(0, i - 3), i + 2)) pairings.push([a, `sf${elo}`]);
 });
-pairings.push(['architect', 'sf2800'], ['architect', 'sofia']);
+// Slow, and only needed to confirm that the last opponent is out of reach.
+const summit = process.argv.includes('--architect');
+if (summit) pairings.push(['architect', 'sf2800'], ['architect', 'sofia']);
 
 const jobs = pairings.flatMap(([a, b]) => Array.from({ length: a === 'architect' ? 4 : rounds }, (_, i) => ({ white: i % 2 ? b : a, black: i % 2 ? a : b, opening: OPENINGS[i % OPENINGS.length]! })));
 const results: { white: Player; black: Player; score: number }[] = [];
@@ -73,12 +75,12 @@ for (let step = 0; step < 4000; step++) for (const p of rating.keys()) {
   }
   rating.set(p, rating.get(p)! + Math.max(-20, Math.min(20, (gradient / curvature) * (400 / Math.LN10) * 0.3)));
 }
-const report = Object.fromEntries(PERSONA_ORDER.map((p) => {
+const report = Object.fromEntries(PERSONA_ORDER.filter((p) => summit || p !== 'architect').map((p) => {
   const own = results.filter((r) => r.white === p || r.black === p);
   const information = own.reduce((sum, r) => { const e = expected(r.white, r.black); return sum + e * (1 - e); }, 0);
   const points = own.reduce((sum, r) => sum + (r.white === p ? r.score : 1 - r.score), 0);
   return [p, { elo: Math.round(rating.get(p)! / 10) * 10, margin: Math.round((1.96 * 400) / Math.LN10 / Math.sqrt(Math.max(information, 1e-6)) / 10) * 10, games: own.length, points }];
 }));
 console.table(report);
-writeFileSync(new URL('../packages/chess-engine/src/calibration.json', import.meta.url), `${JSON.stringify({ scale: 'Stockfish 19 UCI_Elo, 60k nodes per move', rounds, opponents: report }, null, 2)}\n`);
+if (!process.argv.includes('--dry')) writeFileSync(new URL('../packages/chess-engine/src/calibration.json', import.meta.url), `${JSON.stringify({ scale: 'Stockfish 19 UCI_Elo, 25k nodes per move', rounds, opponents: report }, null, 2)}\n`);
 process.exit(0);
