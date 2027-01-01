@@ -1,6 +1,6 @@
 'use client';
 
-import { PROTOCOL_VERSION, type ChallengeView, type ClientMessageInput, type GameSetup, type GameView, type ServerMessage } from '@roque/shared';
+import { PROTOCOL_VERSION, type ChallengeView, type ClientMessageInput, type GameSetup, type GameView, type LiveGameSummary, type MyGameSummary, type ServerMessage } from '@roque/shared';
 import { create } from 'zustand';
 import { features, REALTIME_URL } from '@/lib/env';
 import { accountToken } from '@/lib/supabase';
@@ -25,6 +25,8 @@ interface State {
   games: Record<string, OnlineGame>;
   missing: Record<string, true>;
   activeGames: string[];
+  liveGames: LiveGameSummary[];
+  myGames: MyGameSummary[];
   /** Invitations received while online. */
   incoming: ChallengeView[];
   /** The invitation this browser created and is waiting on. */
@@ -37,7 +39,7 @@ interface State {
 }
 
 export const useOnline = create<State>(() => ({
-  status: 'off', offset: 0, latency: 0, seeking: null, games: {}, missing: {}, activeGames: [], incoming: [], outgoing: null, viewed: {}, goTo: null, lastError: null,
+  status: 'off', offset: 0, latency: 0, seeking: null, games: {}, missing: {}, activeGames: [], liveGames: [], myGames: [], incoming: [], outgoing: null, viewed: {}, goTo: null, lastError: null,
 }));
 
 const GUEST_KEY = 'roque:guest';
@@ -96,7 +98,7 @@ export function reconnect(): void {
   socket = null;
   clearInterval(heartbeat);
   ws?.close();
-  set({ status: 'connecting', games: {}, activeGames: [], seeking: null, incoming: [], outgoing: null });
+  set({ status: 'connecting', games: {}, activeGames: [], liveGames: [], myGames: [], seeking: null, incoming: [], outgoing: null });
   useIdentity.setState({ me: null, unread: 0 });
   connect();
 }
@@ -109,6 +111,8 @@ if (typeof window !== 'undefined') {
 const patchGame = (id: string, patch: (game: OnlineGame) => OnlineGame) =>
   set((s) => (s.games[id] ? { games: { ...s.games, [id]: patch(s.games[id]) } } : s));
 
+let watchingLive = false;
+
 function receive(message: ServerMessage): void {
   switch (message.t) {
     case 'welcome': {
@@ -118,6 +122,8 @@ function receive(message: ServerMessage): void {
       set({ status: 'online', offset: message.now - Date.now(), activeGames: message.activeGames });
       for (const game of joined) raw({ t: 'join', game });
       for (const [id, { pending }] of Object.entries(get().games)) if (pending) raw({ t: 'move', game: id, ...pending });
+      if (watchingLive) raw({ t: 'watchLive' });
+      if (message.activeGames.length > 0) raw({ t: 'listMyGames' });
       for (const queued of outbox.splice(0)) raw(queued);
       const beat = () => raw({ t: 'ping', at: performance.now() });
       beat();
@@ -132,7 +138,9 @@ function receive(message: ServerMessage): void {
     }
     case 'seeking': return set({ seeking: { since: Date.now() - Math.max(0, Date.now() + get().offset - message.since), setup: message.setup } });
     case 'seekEnded': return set({ seeking: null });
-    case 'matched': return set((s) => ({ seeking: null, goTo: message.game, activeGames: [...new Set([...s.activeGames, message.game])] }));
+    case 'matched':
+      raw({ t: 'listMyGames' });
+      return set((s) => ({ seeking: null, goTo: message.game, activeGames: [...new Set([...s.activeGames, message.game])] }));
     case 'challengeCreated': return set({ outgoing: message.challenge });
     case 'challenge': {
       const mine = message.challenge.from.id === useIdentity.getState().me?.id;
@@ -144,6 +152,7 @@ function receive(message: ServerMessage): void {
       return;
     }
     case 'challengeEnded':
+      if (message.game) raw({ t: 'listMyGames' });
       return set((s) => ({
         incoming: s.incoming.filter((c) => c.id !== message.id),
         outgoing: s.outgoing?.id === message.id ? null : s.outgoing,
@@ -175,7 +184,7 @@ function receive(message: ServerMessage): void {
       raw({ t: 'join', game: message.game });
       return;
     case 'ended':
-      set((s) => ({ activeGames: s.activeGames.filter((id) => id !== message.game.id) }));
+      set((s) => ({ activeGames: s.activeGames.filter((id) => id !== message.game.id), myGames: s.myGames.filter((g) => g.id !== message.game.id) }));
       return patchGame(message.game.id, (game) => ({ ...game, view: message.game, pending: null, claimAt: null }));
     case 'offers': {
       const { game: id, drawOffer, rematchOffer, rematchId } = message;
@@ -184,6 +193,12 @@ function receive(message: ServerMessage): void {
     }
     case 'presence':
       return patchGame(message.game, (game) => ({ ...game, view: { ...game.view, presence: { w: message.w, b: message.b } }, claimAt: message.claimIn === null ? null : Date.now() + message.claimIn }));
+    case 'spectators':
+      return patchGame(message.game, (game) => ({ ...game, view: { ...game.view, spectators: message.count } }));
+    case 'liveGames':
+      return set({ liveGames: message.games });
+    case 'myGames':
+      return set({ myGames: message.games, activeGames: message.games.map((g) => g.id) });
     case 'chat':
       return patchGame(message.game, (game) => ({ ...game, chat: [...game.chat.slice(-99), { from: message.from, text: message.text, at: message.at }] }));
     case 'notify':
@@ -201,6 +216,9 @@ export const online = {
   unseek: () => { send({ t: 'unseek' }); set({ seeking: null }); },
   join(game: string) { joined.add(game); if (get().status === 'online') raw({ t: 'join', game }); else connect(); },
   leave(game: string) { joined.delete(game); raw({ t: 'leave', game }); },
+  watchLive() { watchingLive = true; if (get().status === 'online') raw({ t: 'watchLive' }); else connect(); },
+  unwatchLive() { watchingLive = false; raw({ t: 'unwatchLive' }); },
+  listMyGames() { if (get().status === 'online') raw({ t: 'listMyGames' }); else connect(); },
   move(game: string, uci: string) {
     const held = get().games[game];
     if (!held || held.pending) return;

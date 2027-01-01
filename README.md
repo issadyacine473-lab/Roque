@@ -11,8 +11,10 @@ Avec les parties en ligne :
 
 ```sh
 echo 'NEXT_PUBLIC_REALTIME_URL=ws://localhost:8787' > apps/web/.env.local
-pnpm dev              # site et serveur de jeu
+pnpm dev              # site et serveur de jeu (en direct, correspondance, spectateur)
 ```
+
+Comptes et parties classées : optionnels, activables avec Postgres/Supabase (migration dans `supabase/migrations/`, variables dans `.env.example`).
 
 | Commande | Effet |
 |---|---|

@@ -32,7 +32,7 @@ function moments(review: Review, you: 'w' | 'b'): ReviewedMove[] {
 }
 
 /** How it ended, what it was worth, and what to do next. The review starts on its own and is kept. */
-export function ResultSheet({ open, onClose, id, title, detail, won, persona, onRematch, onNew, newHref, rematch, rematchDisabled }: { open: boolean; onClose: () => void; id: string | null; title: string; detail: string; won: boolean; persona: PersonaId | null; onRematch: () => void; onNew?: () => void; /** Used in place of `onNew`. */ newHref?: string; rematch?: string; rematchDisabled?: boolean }) {
+export function ResultSheet({ open, onClose, id, title, detail, won, persona, onRematch, onNew, newHref, rematch, rematchDisabled, ratingChange }: { open: boolean; onClose: () => void; id: string | null; title: string; detail: string; won: boolean; persona: PersonaId | null; onRematch: () => void; onNew?: () => void; /** Used in place of `onNew`. */ newHref?: string; rematch?: string; rematchDisabled?: boolean; ratingChange?: { before: number; after: number } | null }) {
   const t = useT(), a = t.after;
   return (
     <Dialog open={open} onClose={onClose} title={title} width={520} bleed>
@@ -44,6 +44,17 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
         </div>
       </Stage>
       <div className="grid gap-5 p-5">
+        {ratingChange && (
+          <div className="flex items-center justify-between gap-4 rounded-lg bg-raised px-4 py-3">
+            <span className="text-small text-ink-2">{a.rating}</span>
+            <span className="flex items-baseline gap-2.5">
+              <Count from={ratingChange.before} to={ratingChange.after} />
+              <span className={`tabular text-body font-semibold ${ratingChange.after > ratingChange.before ? 'text-emerald' : ratingChange.after < ratingChange.before ? 'text-danger' : 'text-ink-2'}`}>
+                {ratingChange.after > ratingChange.before ? `+${ratingChange.after - ratingChange.before}` : ratingChange.after - ratingChange.before}
+              </span>
+            </span>
+          </div>
+        )}
         {id && <Facts id={id} />}
         <div className="grid grid-cols-2 gap-2">
           <Button variant="primary" size="bar" disabled={rematchDisabled} onClick={onRematch}>{rematch ?? a.again}</Button>

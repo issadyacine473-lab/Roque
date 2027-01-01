@@ -1,11 +1,19 @@
 import { randomBytes } from 'node:crypto';
 import { opposite, Position } from '@roque/chess-core';
 import { assignColors, pair, type Seek } from '@roque/matchmaking';
-import { parseTimeControl, PROTOCOL_VERSION, speedOf, type ChallengeView, type ClientMessage, type ErrorCode, type GameSetup, type PlayerView, type ServerMessage } from '@roque/shared';
+import { categoryOf, parseTimeControl, PROTOCOL_VERSION, speedOf, type ChallengeView, type ClientMessage, type ErrorCode, type GameSetup, type LiveGameSummary, type MyGameSummary, type PlayerView, type RatingCategory, type RatingChange, type ServerMessage } from '@roque/shared';
 import { clientMessage } from '@roque/shared/protocol';
 import type { Guests } from './guests.ts';
 import { Room } from './room.ts';
-import type { Store } from './store.ts';
+import type { SavedGame, Store } from './store.ts';
+
+/** Optional account backend for Supabase/Postgres auth, ratings, blocks, and rated settlement. */
+export interface AccountAdapter {
+  verify(token: string): Promise<PlayerView | null>;
+  ratingOf(userId: string, category: RatingCategory): Promise<{ rating: number; deviation: number } | null>;
+  blocked(a: string, b: string): Promise<boolean>;
+  settle(saved: SavedGame): Promise<{ w: RatingChange; b: RatingChange } | null>;
+}
 
 /** One open connection, as the hub sees it. */
 export class Peer {
@@ -32,11 +40,17 @@ export class Hub {
   private readonly rooms = new Map<string, Room>();
   private readonly timers = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly audience = new Map<string, Set<Peer>>();
+  private readonly liveWatchers = new Set<Peer>();
   private readonly seeks = new Map<string, Seek & { peer: Peer }>();
   private readonly challenges = new Map<string, Challenge>();
   private pairing: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private readonly store: Store, private readonly guests: Guests, private readonly now: () => number = Date.now) {}
+  constructor(
+    private readonly store: Store,
+    private readonly guests: Guests,
+    private readonly now: () => number = Date.now,
+    private readonly accounts?: AccountAdapter,
+  ) {}
 
   /** Brings unfinished games back after a restart. */
   async restore(): Promise<number> {
@@ -59,7 +73,12 @@ export class Hub {
   }
 
   leave(peer: Peer): void {
-    for (const id of peer.rooms) this.audience.get(id)?.delete(peer);
+    this.liveWatchers.delete(peer);
+    for (const id of peer.rooms) {
+      this.audience.get(id)?.delete(peer);
+      const room = this.rooms.get(id);
+      if (room && (!peer.user || !room.colorOf(peer.user.id))) this.emitSpectators(room);
+    }
     for (const challenge of this.challenges.values()) challenge.watchers.delete(peer);
     const { user } = peer, member = user && this.members.get(user.id);
     if (!user || !member) return;
@@ -85,11 +104,32 @@ export class Hub {
   private hello(peer: Peer, message: Extract<ClientMessage, { t: 'hello' }>): void {
     if (message.v !== PROTOCOL_VERSION) return fail(peer, 'upgrade');
     if (peer.user) return fail(peer, 'badMessage', 'hello');
+    if (this.accounts && message.token && !message.token.startsWith('g_')) {
+      void this.helloAccount(peer, message.token);
+      return;
+    }
     const known = message.token ? this.guests.verify(message.token) : null;
     const { user, token } = known ? { user: known, token: undefined } : this.guests.create();
+    this.finishHello(peer, user, token);
+  }
+
+  private async helloAccount(peer: Peer, token: string): Promise<void> {
+    try {
+      const account = await this.accounts!.verify(token);
+      if (peer.user) return;
+      if (!account) return fail(peer, 'auth', 'hello');
+      this.finishHello(peer, account);
+    } catch (error) {
+      console.error('helloAccount', error);
+      fail(peer, 'auth', 'hello');
+    }
+  }
+
+  private finishHello(peer: Peer, user: PlayerView, token?: string): void {
     peer.user = user;
     let member = this.members.get(user.id);
     if (!member) this.members.set(user.id, (member = { view: user, peers: new Set(), recent: [], whites: 0 }));
+    else member.view = user;
     clearTimeout(member.gone);
     member.peers.add(peer);
     peer.send({ t: 'welcome', v: PROTOCOL_VERSION, you: user, now: this.now(), activeGames: this.playing(user.id).map((r) => r.id), ...(token && { token }) });
@@ -102,8 +142,14 @@ export class Hub {
       case 'seek': {
         const refused = this.refuse(user, message.setup) ?? (message.setup.fen ? 'badSetup' : null);
         if (refused) return fail(peer, refused, 'seek');
+        const category = categoryOf(parseTimeControl(message.setup.timeControl)!, message.setup.variant);
+        const rated = this.accounts && !user.guest ? await this.accounts.ratingOf(user.id, category) : null;
         const since = this.now();
-        this.seeks.set(user.id, { id: newId(), userId: user.id, setup: message.setup, rating: 1500, deviation: 350, since, avoid: new Set(), recent: this.members.get(user.id)!.recent, peer });
+        this.seeks.set(user.id, {
+          id: newId(), userId: user.id, setup: message.setup,
+          rating: rated?.rating ?? 1500, deviation: rated?.deviation ?? 350,
+          since, avoid: new Set(), recent: this.members.get(user.id)!.recent, peer,
+        });
         peer.send({ t: 'seeking', since, setup: message.setup });
         return this.match();
       }
@@ -115,6 +161,9 @@ export class Hub {
         if (refused) return fail(peer, refused, 'challenge');
         const to = message.to ? this.members.get(message.to) : undefined;
         if (message.to && (!to?.peers.size || message.to === user.id)) return fail(peer, 'notFound', 'challenge');
+        if (this.accounts && !user.guest && to && !to.view.guest && await this.accounts.blocked(user.id, to.view.id)) {
+          return fail(peer, 'blocked', 'challenge');
+        }
         for (const c of [...this.challenges.values()]) if (c.view.from.id === user.id) this.endChallenge(c, 'cancelled');
         const view: ChallengeView = { id: newId(), from: user, to: to?.view ?? null, setup: message.setup, createdAt: this.now() };
         const challenge: Challenge = { view, watchers: new Set([peer]), timer: setTimeout(() => this.endChallenge(challenge, 'expired'), CHALLENGE_LIFE) };
@@ -134,6 +183,9 @@ export class Hub {
         if (!challenge || (challenge.view.to && challenge.view.to.id !== user.id)) return fail(peer, 'notFound', message.id);
         const { from, setup } = challenge.view;
         if (from.id === user.id) return fail(peer, 'ownChallenge', message.id);
+        if (this.accounts && !user.guest && !from.guest && await this.accounts.blocked(user.id, from.id)) {
+          return fail(peer, 'blocked', message.id);
+        }
         const refused = this.refuse(user, setup) ?? this.refuse(from, setup);
         if (refused) return fail(peer, refused, message.id);
         const white = setup.color === 'white' || (setup.color === 'random' && Math.random() < 0.5) ? from : user;
@@ -151,16 +203,28 @@ export class Hub {
         if (challenge?.view.from.id === user.id) this.endChallenge(challenge, 'cancelled');
         return;
       }
-      case 'leave':
+      case 'watchLive':
+        this.liveWatchers.add(peer);
+        return peer.send({ t: 'liveGames', games: this.liveSummaries() });
+      case 'unwatchLive':
+        this.liveWatchers.delete(peer);
+        return;
+      case 'listMyGames':
+        return peer.send({ t: 'myGames', games: this.mySummaries(user.id) });
+      case 'leave': {
         peer.rooms.delete(message.game);
         this.audience.get(message.game)?.delete(peer);
+        const room = this.rooms.get(message.game);
+        if (room && !room.colorOf(user.id)) this.emitSpectators(room);
         return;
+      }
       case 'join': {
         const room = await this.find(message.game);
         if (!room) return fail(peer, 'notFound', message.game);
         peer.rooms.add(room.id);
         this.audience.get(room.id)!.add(peer);
         peer.send({ t: 'game', game: this.view(room, user.id) });
+        if (!room.colorOf(user.id)) this.emitSpectators(room);
         const claim = this.claimIn(room);
         if (claim !== null) peer.send({ t: 'presence', game: room.id, ...this.present(room), claimIn: claim });
         return;
@@ -177,9 +241,23 @@ export class Hub {
       if (answer === 'known') return peer.send({ t: 'game', game: this.view(room, user.id) });
       if (answer === 'flag') { room.flag(color, now); return this.finish(room); }
       if (answer) return peer.send({ t: 'moveRejected', game: room.id, ply: message.ply, code: answer });
-      this.cast(room, { t: 'move', game: room.id, ply: room.saved.moves.length - 1, uci: room.saved.moves.at(-1)!, clock: room.clockAt(now), drawOffer: room.drawOffer });
+      const clock = room.clockAt(now);
+      const len = room.saved.moves.length;
+      if (room.saved.rated && !room.over) {
+        const delayedPly = len - 3;
+        for (const watcher of this.audience.get(room.id) ?? []) {
+          if (watcher.user && room.colorOf(watcher.user.id)) {
+            watcher.send({ t: 'move', game: room.id, ply: len - 1, uci: room.saved.moves[len - 1]!, clock, drawOffer: room.drawOffer });
+          } else if (delayedPly >= 0) {
+            watcher.send({ t: 'move', game: room.id, ply: delayedPly, uci: room.saved.moves[delayedPly]!, clock, drawOffer: null });
+          }
+        }
+      } else {
+        this.cast(room, { t: 'move', game: room.id, ply: len - 1, uci: room.saved.moves[len - 1]!, clock, drawOffer: room.drawOffer });
+      }
       if (room.over) return this.finish(room);
       this.store.save(room.saved);
+      this.pushLive();
       return this.arm(room);
     }
     if (message.t === 'chat') {
@@ -265,6 +343,7 @@ export class Hub {
       if (!member?.peers.size) room.away[room.colorOf(user.id)!] = this.now();
       this.tell(user.id, { t: 'matched', game: room.id });
     }
+    this.pushLive();
     return room;
   }
 
@@ -300,9 +379,11 @@ export class Hub {
     } else if (running) {
       const peers = this.members.get(room.player(running).id)?.peers;
       // A move already on its way still counts, within the lag given back.
-      const grace = Math.min(300, Math.max(0, ...[...(peers ?? [])].map((p) => p.rtt)));
+      const grace = room.live ? Math.min(300, Math.max(0, ...[...(peers ?? [])].map((p) => p.rtt))) : 0;
       due = room.left(running, now) + grace;
       act = () => { if (room.left(running, this.now()) + grace > 0) return this.arm(room); room.flag(running, this.now()); this.finish(room); };
+    } else if (!room.live) {
+      return;
     } else {
       due = (speedOf(room.control) === 'bullet' ? 20 : 40) * SECOND;
       act = () => { room.abort(this.now()); this.finish(room); };
@@ -311,11 +392,26 @@ export class Hub {
   }
 
   private finish(room: Room): void {
-    this.store.save(room.saved);
     this.arm(room);
-    const seen = new Set<Peer>(this.audience.get(room.id));
-    for (const color of ['w', 'b'] as const) for (const peer of this.members.get(room.player(color).id)?.peers ?? []) seen.add(peer);
-    for (const peer of seen) peer.send({ t: 'ended', game: this.view(room, peer.user!.id) });
+    const shouldSettle = Boolean(
+      room.saved.rated && this.accounts && !room.saved.white.guest && !room.saved.black.guest
+      && room.saved.outcome && room.saved.outcome.result !== '*' && room.saved.moves.length >= 2,
+    );
+    const broadcast = () => {
+      this.store.save(room.saved);
+      const seen = new Set<Peer>(this.audience.get(room.id));
+      for (const color of ['w', 'b'] as const) for (const peer of this.members.get(room.player(color).id)?.peers ?? []) seen.add(peer);
+      for (const peer of seen) peer.send({ t: 'ended', game: this.view(room, peer.user!.id) });
+      this.pushLive();
+    };
+    if (!shouldSettle) {
+      broadcast();
+      return;
+    }
+    this.accounts!.settle(room.saved)
+      .then((change) => { if (change) room.saved.ratingChange = change; })
+      .catch((error) => console.error('settle failed', room.id, error))
+      .finally(broadcast);
   }
 
   private endChallenge(challenge: Challenge, reason: 'accepted' | 'declined' | 'cancelled' | 'expired', game?: string): void {
@@ -329,9 +425,47 @@ export class Hub {
     for (const peer of seen) peer.send({ t: 'challengeEnded', id: view.id, reason, ...(room && peer.user && room.colorOf(peer.user.id) && { game }) });
   }
 
+  private spectatorCount(room: Room): number {
+    let count = 0;
+    for (const peer of this.audience.get(room.id) ?? []) {
+      if (!peer.user || !room.colorOf(peer.user.id)) count++;
+    }
+    return count;
+  }
+  private emitSpectators(room: Room): void {
+    this.cast(room, { t: 'spectators', game: room.id, count: this.spectatorCount(room) });
+    this.pushLive();
+  }
+  private liveSummaries(): LiveGameSummary[] {
+    return [...this.rooms.values()]
+      .filter((r) => !r.over && r.live)
+      .sort((a, b) => Number(b.saved.rated) - Number(a.saved.rated) || this.spectatorCount(b) - this.spectatorCount(a) || b.saved.createdAt - a.saved.createdAt)
+      .slice(0, 50)
+      .map((r) => ({
+        id: r.id, white: r.saved.white, black: r.saved.black, variant: r.saved.variant,
+        category: categoryOf(r.control, r.saved.variant), timeControl: r.saved.timeControl,
+        rated: r.saved.rated, plies: r.saved.moves.length, spectators: this.spectatorCount(r), createdAt: r.saved.createdAt,
+      }));
+  }
+  private mySummaries(userId: string): MyGameSummary[] {
+    const now = this.now();
+    return this.playing(userId)
+      .sort((a, b) => Number(a.game.turn === a.colorOf(userId)) === Number(b.game.turn === b.colorOf(userId)) ? a.left(a.game.turn, now) - b.left(b.game.turn, now) : a.game.turn === a.colorOf(userId) ? -1 : 1)
+      .map((r) => ({
+        id: r.id, white: r.saved.white, black: r.saved.black, you: r.colorOf(userId)!, turn: r.game.turn,
+        variant: r.saved.variant, category: categoryOf(r.control, r.saved.variant), timeControl: r.saved.timeControl,
+        rated: r.saved.rated, plies: r.saved.moves.length, clock: r.clockAt(now), createdAt: r.saved.createdAt,
+      }));
+  }
+  private pushLive(): void {
+    if (!this.liveWatchers.size) return;
+    const message: ServerMessage = { t: 'liveGames', games: this.liveSummaries() };
+    for (const peer of this.liveWatchers) peer.send(message);
+  }
+
   private isPresent(userId: string): boolean { return Boolean(this.members.get(userId)?.peers.size); }
   private present(room: Room): { w: boolean; b: boolean } { return { w: this.isPresent(room.saved.white.id), b: this.isPresent(room.saved.black.id) }; }
-  private view(room: Room, userId: string) { return room.view(userId, this.now(), (color) => this.isPresent(room.player(color).id)); }
+  private view(room: Room, userId: string) { return room.view(userId, this.now(), (color) => this.isPresent(room.player(color).id), this.spectatorCount(room)); }
 
   /** ms before an absent player's game can be claimed; null when nobody is missing, or when the clock alone decides. */
   private claimIn(room: Room): number | null {

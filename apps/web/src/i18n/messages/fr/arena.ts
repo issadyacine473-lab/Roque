@@ -54,7 +54,16 @@ export const arena = {
     title: 'Ton ADN d’échecs reste à écrire', text: 'Huit dimensions, calculées coup par coup. Il faut quelques parties relues par le moteur pour que le résultat ait un sens.', progress: (n: number, of: number) => `${n} partie${s(n)} relue${s(n)} sur ${of}`, review: (n: number) => `Relire ${n} partie${s(n)}`, play: 'Jouer une partie', what: 'Ce que tu découvriras', map: 'Carte des erreurs', mapHint: 'Part de tes coups qui ont coûté cher, selon la phase et la pièce jouée.', phases: ['Ouverture', 'Milieu de jeu', 'Finale'], compare: 'Face à tes parties précédentes', compareHint: 'En pointillé : les parties plus anciennes.', strong: 'Point fort', weak: 'À renforcer', clean: 'Aucune erreur', few: 'Trop peu de coups',
   },
   online: {
-    computer: 'Ordinateur', note: 'Partie amicale, sans inscription', find: 'Trouver un adversaire', otherNow: (control: string) => `${control}, changer`, guest: (number: string) => `Invité ${number}`, running: 'Partie en cours', back: 'Reprendre', share: 'Envoyer le lien', copy: 'Copier le lien', copied: 'Lien copié', color: 'Ta couleur', join: 'Jouer', chess960: 'Chess960',
+    computer: 'Ordinateur', note: 'Partie amicale, sans inscription', noteAccount: 'Amicale ou classée', find: 'Trouver un adversaire', otherNow: (control: string) => `${control}, changer`, guest: (number: string) => `Invité ${number}`, running: 'Partie en cours', back: 'Reprendre', share: 'Envoyer le lien', copy: 'Copier le lien', copied: 'Lien copié', color: 'Ta couleur', join: 'Jouer', chess960: 'Chess960',
+    mode: 'Enjeu', rated: 'Classée', casual: 'Amicale', ratedNeedsAccount: 'Connecte-toi pour jouer en classé.',
+    watchLive: 'Regarder en direct', myGames: 'Tes parties en ligne', yourTurn: 'À toi de jouer', theirTurn: 'Tour adverse', perMoveShort: (d: number) => `${d} j`,
+    copyGameLink: 'Copier le lien de la partie', gameLinkCopied: 'Lien de la partie copié',
+  },
+  watch: {
+    title: 'En direct', lead: 'Regarde les parties en cours. Les parties classées ont deux demi-coups de différé.', empty: 'Aucune partie en cours', emptyHint: 'Lance une partie en ligne ou reviens dans un instant.', offline: 'Serveur hors ligne', spectators: (n: number) => `${n} spectateur${s(n)}`, moves: (n: number) => `${n} coup${s(n)}`, open: 'Regarder',
+  },
+  account: {
+    title: 'Compte', signIn: 'Se connecter', signUp: 'Créer un compte', signOut: 'Se déconnecter', email: 'Adresse e-mail', password: 'Mot de passe', handle: 'Pseudo', handleHint: '3 à 20 caractères : lettres, chiffres ou tiret bas.', signedInAs: (handle: string) => `Connecté en tant que @${handle}`, disabled: 'Les comptes ne sont pas encore activés sur ce serveur.', disabledHint: 'Tu peux jouer, t’entraîner et analyser librement sans compte. La connexion s’active dès que Supabase est configuré.', oauthWith: (provider: string) => `Continuer avec ${provider}`, ratingsOfficial: 'Classements officiels', checkInbox: 'Vérifie ta boîte mail pour confirmer ton compte.', invalidHandle: 'Ce pseudo n’est pas valide.', failed: 'Impossible de finaliser l’opération. Vérifie tes identifiants.', publicNotFound: 'Ce joueur est introuvable.', profileSynced: 'Profil synchronisé',
   },
   learn: {
     less: 'Réduire', allSteps: (n: number) => `Voir les ${n} étapes`,

@@ -107,12 +107,20 @@ export class Room {
     this.drawOffer = null;
   }
 
-  view(userId: string | null, now: number, present: (color: Color) => boolean): GameView {
+  view(userId: string | null, now: number, present: (color: Color) => boolean, spectators = 0): GameView {
     const { saved } = this;
+    const you = userId ? this.colorOf(userId) : null;
+    const delayed = !this.over && saved.rated && you === null && saved.moves.length > 2;
+    const shown = delayed ? saved.moves.length - 2 : saved.moves.length;
     return {
-      id: saved.id, white: saved.white, black: saved.black, you: userId ? this.colorOf(userId) : null, variant: saved.variant, category: categoryOf(this.control, saved.variant),
-      timeControl: saved.timeControl, rated: saved.rated, startFen: saved.startFen, moves: saved.moves, clocks: saved.clocks, clock: this.clockAt(now), status: this.over ? 'ended' : 'playing', outcome: saved.outcome,
-      drawOffer: this.drawOffer, rematchOffer: this.rematchOffer, rematchId: saved.rematchId, presence: { w: present('w'), b: present('b') }, ratingChange: null, createdAt: saved.createdAt, delayed: false,
+      id: saved.id, white: saved.white, black: saved.black, you, variant: saved.variant, category: categoryOf(this.control, saved.variant),
+      timeControl: saved.timeControl, rated: saved.rated, startFen: saved.startFen,
+      moves: delayed ? saved.moves.slice(0, shown) : saved.moves,
+      clocks: delayed ? saved.clocks.slice(0, shown) : saved.clocks,
+      clock: this.clockAt(now), status: this.over ? 'ended' : 'playing', outcome: saved.outcome,
+      drawOffer: this.drawOffer, rematchOffer: this.rematchOffer, rematchId: saved.rematchId,
+      presence: { w: present('w'), b: present('b') }, ratingChange: saved.ratingChange ?? null,
+      createdAt: saved.createdAt, delayed, spectators,
     };
   }
 }

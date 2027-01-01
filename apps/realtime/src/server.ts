@@ -1,18 +1,51 @@
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
+import { PostgresDatabase, verifyAccessToken } from '@roque/database';
+import { isProvisional } from '@roque/ratings';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { Guests } from './guests.ts';
-import { Hub, Peer } from './hub.ts';
-import { FileStore, MemoryStore } from './store.ts';
+import { Hub, Peer, type AccountAdapter } from './hub.ts';
+import { DatabaseStore, FileStore, MemoryStore } from './store.ts';
 
-const { PORT = '8787', DATA_DIR, GUEST_SECRET, ALLOWED_ORIGINS = '', NODE_ENV, TRUST_PROXY } = process.env;
+const { PORT = '8787', DATA_DIR, GUEST_SECRET, ALLOWED_ORIGINS = '', NODE_ENV, TRUST_PROXY, DATABASE_URL, SUPABASE_JWT_SECRET, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } = process.env;
 const production = NODE_ENV === 'production';
 const origins = ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean);
 if (production && (!GUEST_SECRET || GUEST_SECRET.length < 32)) throw new Error('GUEST_SECRET must hold at least 32 characters in production');
 if (production && !origins.length) throw new Error('ALLOWED_ORIGINS must list the site in production');
 
-const store = DATA_DIR ? new FileStore(DATA_DIR) : new MemoryStore();
-const hub = new Hub(store, new Guests(GUEST_SECRET ?? randomBytes(32).toString('hex')));
+const db = DATABASE_URL ? new PostgresDatabase(DATABASE_URL) : null;
+const store = db ? new DatabaseStore(db) : DATA_DIR ? new FileStore(DATA_DIR) : new MemoryStore();
+const accounts: AccountAdapter | undefined = db && (SUPABASE_JWT_SECRET || (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY))
+  ? {
+      async verify(token) {
+        const verified = await verifyAccessToken(token, {
+          jwtSecret: SUPABASE_JWT_SECRET,
+          supabaseUrl: SUPABASE_URL,
+          supabaseKey: SUPABASE_PUBLISHABLE_KEY,
+        });
+        if (!verified) return null;
+        const profile = await db.getProfile(verified.id);
+        const blitz = await db.getRating(verified.id, 'blitz');
+        return {
+          id: verified.id,
+          name: profile?.handle ?? `player_${verified.id.slice(0, 6)}`,
+          guest: false,
+          ...(blitz && { rating: Math.round(blitz.rating), provisional: isProvisional(blitz) }),
+          ...(profile?.country && { country: profile.country }),
+        };
+      },
+      async ratingOf(userId, category) {
+        const row = await db.getRating(userId, category);
+        return row ? { rating: row.rating, deviation: row.deviation } : null;
+      },
+      blocked: (a, b) => db.isBlocked(a, b),
+      async settle(saved) {
+        const settled = await db.settleRatedGame(saved);
+        return settled ? settled.change : null;
+      },
+    }
+  : undefined;
+const hub = new Hub(store, new Guests(GUEST_SECRET ?? randomBytes(32).toString('hex')), Date.now, accounts);
 
 const MAX_PER_ADDRESS = 20;
 /** Messages per second a connection may sustain, and how many it may send at once. */
@@ -69,7 +102,8 @@ const beat = setInterval(() => {
 }, 8000);
 
 const restored = await hub.restore();
-http.listen(Number(PORT), () => console.log(`realtime on ${PORT}, ${DATA_DIR ? `games in ${DATA_DIR}` : 'games in memory only'}, ${restored} restored`));
+const where = db ? 'games in Postgres' : DATA_DIR ? `games in ${DATA_DIR}` : 'games in memory only';
+http.listen(Number(PORT), () => console.log(`realtime on ${PORT}, ${where}${accounts ? ', accounts enabled' : ''}, ${restored} restored`));
 
 let stopping = false;
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => {
@@ -79,5 +113,5 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => {
   hub.close();
   for (const ws of sockets.clients) ws.close(1012, 'restart');
   http.close();
-  void store.flush().finally(() => process.exit(0));
+  void store.flush().finally(() => (db ? db.close() : Promise.resolve())).finally(() => process.exit(0));
 });

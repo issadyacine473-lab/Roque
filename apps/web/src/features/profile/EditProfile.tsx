@@ -9,6 +9,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input } from '@/components/ui/Field';
 import { AVATAR_COLORS, AVATAR_PIECES, parseAvatar, PlayerAvatar, type AvatarColor } from '@/components/ui/PlayerAvatar';
 import { useT } from '@/i18n';
+import { syncProfile } from '@/lib/account';
 import { cx } from '@/lib/cx';
 import { useSettings } from '@/stores/settings';
 
@@ -27,7 +28,12 @@ function Form({ onClose, feats }: { onClose: () => void; feats: Feats }) {
   const [look, setLook] = useState(() => parseAvatar(s.avatar, s.name));
   const avatar = `${look.type}.${look.color}.${look.back}`;
   const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
-  const save = () => { s.set({ name: name.trim(), avatar, banner }); onClose(); };
+  const save = () => {
+    const trimmed = name.trim();
+    s.set({ name: trimmed, avatar, banner });
+    void syncProfile({ displayName: trimmed, avatar, banner }).catch(() => undefined);
+    onClose();
+  };
   return (
     <Dialog open onClose={onClose} title={t.you.edit} width={440} footer={<><Button variant="quiet" onClick={onClose}>{t.common.cancel}</Button><Button variant="primary" onClick={save}>{t.common.save}</Button></>}>
       <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); save(); }}>

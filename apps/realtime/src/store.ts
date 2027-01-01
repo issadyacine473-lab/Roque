@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { ClockView, GameView, PlayerView } from '@roque/shared';
+import type { Database } from '@roque/database';
+import type { ClockView, GameView, PlayerView, RatingChange } from '@roque/shared';
 
 /** All that is needed to rebuild a game; the position is always replayed from the moves. */
 export interface SavedGame {
@@ -17,6 +18,7 @@ export interface SavedGame {
   clock: ClockView;
   outcome: GameView['outcome'];
   rematchId: string | null;
+  ratingChange?: { w: RatingChange; b: RatingChange } | null;
   createdAt: number;
 }
 
@@ -26,6 +28,42 @@ export interface Store {
   unfinished(): Promise<SavedGame[]>;
   /** Resolves once everything handed to `save` is written. */
   flush(): Promise<void>;
+}
+
+export class DatabaseStore implements Store {
+  private readonly waiting = new Map<string, SavedGame>();
+  private writing: Promise<void> | null = null;
+  constructor(private readonly db: Database) {}
+
+  save(game: SavedGame): void {
+    this.waiting.set(game.id, structuredClone(game));
+    this.writing ??= this.drain().finally(() => { this.writing = null; });
+  }
+  async find(id: string): Promise<SavedGame | null> {
+    if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) return null;
+    const pending = this.waiting.get(id);
+    if (pending) return structuredClone(pending);
+    return this.db.findGame(id);
+  }
+  async unfinished(): Promise<SavedGame[]> {
+    return this.db.unfinishedGames();
+  }
+  async flush(): Promise<void> {
+    while (this.writing) await this.writing;
+  }
+  private async drain(): Promise<void> {
+    for (;;) {
+      const next = this.waiting.entries().next().value;
+      if (!next) return;
+      const [id, game] = next;
+      try {
+        await this.db.saveGame(game);
+      } catch (error) {
+        console.error('db save failed', id, error);
+      }
+      if (this.waiting.get(id) === game) this.waiting.delete(id);
+    }
+  }
 }
 
 const KEPT = 5000;

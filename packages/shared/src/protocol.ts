@@ -29,6 +29,9 @@ export const clientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('watchChallenge'), id }),
   z.object({ t: z.literal('join'), game: id }),
   z.object({ t: z.literal('leave'), game: id }),
+  z.object({ t: z.literal('watchLive') }),
+  z.object({ t: z.literal('unwatchLive') }),
+  z.object({ t: z.literal('listMyGames') }),
   /** `ply` makes a retransmitted move idempotent; `lag` is the client's own round-trip estimate. */
   z.object({ t: z.literal('move'), game: id, uci, ply: z.number().int().min(0).max(1200), lag: z.number().min(0).max(5000).optional() }),
   z.object({ t: z.literal('resign'), game: id }),
@@ -92,6 +95,36 @@ export interface GameView {
   createdAt: number;
   /** Plies hidden from spectators by the broadcast delay. */
   delayed: boolean;
+  /** Current number of spectators watching (players excluded). */
+  spectators: number;
+}
+
+export interface LiveGameSummary {
+  id: string;
+  white: PlayerView;
+  black: PlayerView;
+  variant: 'standard' | 'chess960';
+  category: (typeof RATING_CATEGORIES)[number];
+  timeControl: string;
+  rated: boolean;
+  plies: number;
+  spectators: number;
+  createdAt: number;
+}
+
+export interface MyGameSummary {
+  id: string;
+  white: PlayerView;
+  black: PlayerView;
+  you: 'w' | 'b';
+  turn: 'w' | 'b';
+  variant: 'standard' | 'chess960';
+  category: (typeof RATING_CATEGORIES)[number];
+  timeControl: string;
+  rated: boolean;
+  plies: number;
+  clock: ClockView;
+  createdAt: number;
 }
 
 export interface ChallengeView {
@@ -121,6 +154,9 @@ export type ServerMessage =
   | { t: 'ended'; game: GameView }
   | { t: 'offers'; game: string; drawOffer: 'w' | 'b' | null; rematchOffer: 'w' | 'b' | null; rematchId: string | null }
   | { t: 'presence'; game: string; w: boolean; b: boolean; /** ms until an absent opponent's game can be claimed */ claimIn: number | null }
+  | { t: 'spectators'; game: string; count: number }
+  | { t: 'liveGames'; games: LiveGameSummary[] }
+  | { t: 'myGames'; games: MyGameSummary[] }
   | { t: 'chat'; game: string; from: string; text: string; at: number }
   | { t: 'notify'; kind: string }
   | { t: 'error'; code: ErrorCode; re?: string };

@@ -2,9 +2,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryDatabase } from '@roque/database';
 import { PROTOCOL_VERSION, type ClientMessageInput, type GameSetup, type GameView, type ServerMessage } from '@roque/shared';
 import { Guests } from '../src/guests.ts';
-import { Hub, Peer } from '../src/hub.ts';
+import { Hub, Peer, type AccountAdapter } from '../src/hub.ts';
 import { FileStore, MemoryStore, type Store } from '../src/store.ts';
 
 type Of<T extends ServerMessage['t']> = Extract<ServerMessage, { t: T }>;
@@ -229,5 +230,101 @@ describe('connections and restarts', () => {
       expect(back.last('game').game).toMatchObject({ moves: ['d2d4'], you: 'b', status: 'playing' });
       expect(await store.find('../../etc/passwd')).toBeNull();
     } finally { await rm(folder, { recursive: true, force: true }); }
+  });
+});
+
+describe('spectators', () => {
+  it('lists live games, updates spectator counts, and streams moves live for casual games', async () => {
+    const watcher = new Client(hub);
+    watcher.send({ t: 'watchLive' }); await settle();
+    expect(watcher.last('liveGames').games).toEqual([]);
+    const game = await seated();
+    await settle();
+    expect(watcher.last('liveGames').games.map((g) => g.id)).toEqual([game.id]);
+    watcher.send({ t: 'join', game: game.id }); await settle();
+    expect(watcher.last('game').game).toMatchObject({ you: null, spectators: 1, delayed: false });
+    expect(game.w.last('spectators').count).toBe(1);
+    await play(game, 'e2e4');
+    expect(watcher.last('move').uci).toBe('e2e4');
+    watcher.send({ t: 'leave', game: game.id }); await settle();
+    expect(game.w.last('spectators').count).toBe(0);
+    watcher.send({ t: 'unwatchLive' });
+  });
+});
+
+describe('correspondence', () => {
+  it('allows multiple correspondence games, resets day clock per move, and never aborts after 40s', async () => {
+    const w = new Client(hub), b = new Client(hub);
+    const setup: GameSetup = { timeControl: '3d', variant: 'standard', rated: false, color: 'white' };
+    w.send({ t: 'challenge', setup });
+    b.send({ t: 'acceptChallenge', id: w.last('challengeCreated').challenge.id }); await settle();
+    const first = b.last('matched').game;
+    w.send({ t: 'challenge', setup });
+    b.send({ t: 'acceptChallenge', id: w.last('challengeCreated').challenge.id }); await settle();
+    const second = b.last('matched').game;
+    expect(second).not.toBe(first);
+    await vi.advanceTimersByTimeAsync(60_000);
+    w.send({ t: 'listMyGames' }); await settle();
+    const mine = w.last('myGames').games;
+    expect(mine.map((g) => g.id).sort()).toEqual([first, second].sort());
+    expect(mine[0]!.clock.running).toBe('w');
+    w.send({ t: 'join', game: first }); await settle();
+    w.send({ t: 'move', game: first, uci: 'e2e4', ply: 0 }); await settle();
+    expect(w.last('move').clock).toMatchObject({ w: 3 * 86_400_000, running: 'b' });
+  });
+});
+
+describe('accounts and rated play', () => {
+  it('authenticates accounts, blocks challenges, delays rated spectator moves, and settles Glicko-2 ratings', async () => {
+    const UUID_A = '11111111-1111-4111-8111-111111111111';
+    const UUID_B = '22222222-2222-4222-8222-222222222222';
+    const db = new MemoryDatabase(() => 1_800_000_000_000);
+    await db.upsertProfile(UUID_A, { handle: 'alice' });
+    await db.upsertProfile(UUID_B, { handle: 'bob' });
+    const adapter: AccountAdapter = {
+      async verify(token) {
+        if (token === 'tok-alice') return { id: UUID_A, name: 'alice', guest: false, rating: 1500, provisional: true };
+        if (token === 'tok-bob') return { id: UUID_B, name: 'bob', guest: false, rating: 1500, provisional: true };
+        return null;
+      },
+      async ratingOf(userId, category) {
+        const r = await db.getRating(userId, category);
+        return r ? { rating: r.rating, deviation: r.deviation } : null;
+      },
+      blocked: (a, b) => db.isBlocked(a, b),
+      async settle(saved) {
+        const s = await db.settleRatedGame(saved);
+        return s ? s.change : null;
+      },
+    };
+    hub.close();
+    hub = new Hub(store, new Guests(SECRET), Date.now, adapter);
+    const alice = new Client(hub, 'tok-alice'), bob = new Client(hub, 'tok-bob'), spectator = new Client(hub);
+    await settle();
+    expect(alice.last('welcome').you).toMatchObject({ id: UUID_A, name: 'alice', guest: false });
+
+    // Blocked challenge is refused.
+    await db.block(UUID_B, UUID_A);
+    alice.send({ t: 'challenge', to: UUID_B, setup: { ...BLITZ, rated: true } }); await settle();
+    expect(alice.code).toBe('blocked');
+    await db.unblock(UUID_B, UUID_A);
+
+    // Rated challenge with 2-ply spectator delay, then Glicko-2 settlement on checkmate.
+    alice.send({ t: 'challenge', setup: { ...BLITZ, rated: true, color: 'white' } });
+    bob.send({ t: 'acceptChallenge', id: alice.last('challengeCreated').challenge.id }); await settle();
+    const id = bob.last('matched').game;
+    alice.send({ t: 'join', game: id }); bob.send({ t: 'join', game: id });
+    spectator.send({ t: 'join', game: id }); await settle();
+    await play({ w: alice, b: bob, id }, 'f2f3 e7e5 g2g4');
+    spectator.send({ t: 'join', game: id }); await settle();
+    expect(spectator.last('game').game).toMatchObject({ delayed: true, moves: ['f2f3'] });
+    await play({ w: alice, b: bob, id }, 'd8h4', 3);
+    await settle();
+    const ended = alice.last('ended').game;
+    expect(ended.ratingChange).not.toBeNull();
+    expect(ended.ratingChange!.w.after).toBeLessThan(1500);
+    expect(ended.ratingChange!.b.after).toBeGreaterThan(1500);
+    expect(spectator.last('ended').game.moves).toHaveLength(4);
+    expect(spectator.last('ended').game.delayed).toBe(false);
   });
 });

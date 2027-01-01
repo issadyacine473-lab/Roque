@@ -49,13 +49,17 @@ export function Invitation() {
 
 function Create({ ready }: { ready: boolean }) {
   const t = useT(), { control, color, set } = useSettings();
+  const me = useIdentity((s) => s.me);
+  const canRate = Boolean(me && !me.guest);
   const [variant, setVariant] = useState<'standard' | 'chess960'>('standard');
+  const [rated, setRated] = useState(false);
   return (
     <>
-      <Paces value={control} onChange={(c) => set({ control: c })} />
+      <Paces value={control} correspondence onChange={(c) => set({ control: c })} />
       <Segmented label={t.quick.variant} value={variant} onChange={setVariant} options={[{ value: 'standard', label: t.quick.standard }, { value: 'chess960', label: t.online.chess960 }]} />
+      {canRate && <Segmented label={t.online.mode} value={rated ? 'rated' : 'casual'} onChange={(v) => setRated(v === 'rated')} options={[{ value: 'casual', label: t.online.casual }, { value: 'rated', label: t.online.rated }]} />}
       <div className="flex items-center justify-between gap-4"><span>{t.online.color}</span><ColorPicker value={color} onChange={(c) => set({ color: c })} /></div>
-      <Button variant="primary" size="xl" disabled={!ready} onClick={() => send({ t: 'challenge', setup: { timeControl: control, variant, rated: false, color } })}>{t.friend.create}</Button>
+      <Button variant="primary" size="xl" disabled={!ready} onClick={() => send({ t: 'challenge', setup: { timeControl: control, variant, rated: canRate && rated, color } })}>{t.friend.create}</Button>
     </>
   );
 }

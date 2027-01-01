@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
+Mis à jour le 1er janvier 2027 par Antigravity (suite de la branche `claude/happy-archimedes-z0ict9`). Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
 Rien en cours. Tout ce qui suit est commité.
 
@@ -20,6 +20,9 @@ pnpm build:e2e && pnpm test:e2e
 - Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker) et à deux sur le même appareil.
 - Analyse : import PGN, revue de partie, notes, variantes, éditeur de position.
 - Jeu en ligne entre invités : recherche, invitation par lien, pendules serveur, nulle, coupure et reprise, revanche, historique. Visible seulement si `NEXT_PUBLIC_REALTIME_URL` est défini.
+- **Mode spectateur en direct** (`/watch`, lien direct `/play/online?id=…`) : liste des parties en cours mise à jour en temps réel, compteur de spectateurs, partage du lien de la partie, échiquier en lecture seule, différé de deux demi-coups sur les parties classées en cours.
+- **Parties par correspondance en ligne** (`1d`, `3d`, `7d` et sélecteur personnalisé) : plusieurs parties simultanées, pendule par coup sans annulation automatique après 40 s, liste « Tes parties en ligne » sur `/home` et `/play`.
+- **Comptes, profils et parties classées (infrastructure prête)** : migration SQL Supabase + RLS (`supabase/migrations/20270101000000_initial.sql`), package `@roque/database` (profils, classements Glicko-2, historique, blocages, vérificateur JWT/Supabase, implémentations mémoire et Postgres), liaison optionnelle dans `apps/realtime` (`DATABASE_URL` + `SUPABASE_*`), écrans `/account` et `/player?handle=…`, option Classée/Amicale et synchronisation du profil quand `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` sont configurés.
 - Hors ligne après une première visite (`public/sw.js`).
 - ROQUE DNA (`/profile/dna`), page de méthode, réglages, quatorze collections d'échiquier, français et anglais.
 
@@ -37,19 +40,18 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 
 ## Pas encore là
 
-- **Mise en ligne** : rien n'est déployé. Il faut un hébergeur pour le site et un autre, capable de garder un processus Node ouvert, pour `apps/realtime`. Demande l'accord de l'utilisateur avant toute ressource.
-- **Comptes** : demandent une base (Supabase envisagé). En dépendent : parties classées, pseudos, fil, clubs, messages, classements, tournois, blocage et signalement. `packages/database` et `supabase/` sont vides. Ces entrées restent masquées (`features.community`, `features.accounts`).
-- Détection de triche, parties par correspondance en ligne, mode spectateur présenté à l'écran.
+- **Mise en ligne** : rien n'est déployé. Il faut un hébergeur pour le site, un processus Node pour `apps/realtime`, et un projet Supabase si les comptes sont activés. Demande l'accord de l'utilisateur avant toute ressource.
+- **Social et communauté** : fil, clubs, messages privés, classements globaux, tournois, signalement et modération. Ces entrées restent masquées (`features.community`).
+- **Détection de triche** : analyse serveur a posteriori non encore implémentée.
 
 ## Problèmes connus
 
-- `packages/chess-engine/src/calibration.json` donne à l'adversaire `architect` un classement sans valeur (huit victoires sur huit, marge énorme). L'interface ne l'affiche pas ; ne l'utilise pas ailleurs. Le script de calibration devrait l'ignorer.
+- `packages/chess-engine/src/calibration.json` donne à l'adversaire `architect` un classement sans valeur (huit victoires sur huit, marge énorme). L'interface ne l'affiche pas ; ne l'utilise pas ailleurs. Le script de calibration l'ignore déjà par défaut (sauf `--architect`).
 - Les problèmes tactiques viennent d'un extrait de la base Lichess, pas de la base complète.
 
 ## Vérifié
 
-- 156 tests unitaires, dont 19 sur le serveur de jeu. Types sans erreur.
-- 10 parcours Playwright sur la version de production : partie contre l'ordinateur, jeu en ligne à deux navigateurs, hors ligne, et 21 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console et sans défaut relevé par axe (WCAG 2.2 AA).
-- Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
-- À l'œil : 360×800 à 1920×1080, sombre, clair, monochrome, français et anglais sur les écrans principaux.
-- Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).
+- 165 tests unitaires (`@roque/database` : 6, `apps/realtime` : 22, dont spectateurs, différé classé, correspondance, authentification de compte, blocages et règlement Glicko-2). Types sans erreur, builds `@roque/realtime` et `@roque/web` (65 pages) propres.
+- 12 parcours Playwright sur la version de production : partie contre l'ordinateur, jeu en ligne à deux navigateurs, mode spectateur via `/watch`, correspondance `3d` via lien, hors ligne, et 23 écrans (dont `/watch` et `/account`) en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console et sans défaut relevé par axe (WCAG 2.2 AA).
+- Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0 (mesuré avant l'ajout de `/watch`, `/account`, `/player`).
+- Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, base Supabase réelle (uniquement testé en mémoire et par vérification statique de la migration), workflow `.github/workflows/ci.yml`.

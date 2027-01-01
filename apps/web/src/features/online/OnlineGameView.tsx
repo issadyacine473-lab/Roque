@@ -1,8 +1,9 @@
 'use client';
 
 import { Game, parseUci, toUci, type Color, type Move } from '@roque/chess-core';
+import { parseTimeControl } from '@roque/shared';
 import type { Premove } from '@roque/ui/board';
-import { ChevronLeft, ChevronsUpDown, Copy, Flag, Handshake, Maximize2, MoreHorizontal, RotateCcw, Settings2, X } from 'lucide-react';
+import { ChevronLeft, ChevronsUpDown, Copy, Flag, Handshake, Link2, Maximize2, MoreHorizontal, RotateCcw, Settings2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -116,8 +117,17 @@ export function OnlineGameView() {
   const draw = () => send({ t: 'offerDraw', game: id });
   const rematch = () => send({ t: 'rematch', game: id, accept: true });
   const copy = async () => { await navigator.clipboard.writeText(position.toFen()); toast(t.common.copied); };
+  const copyLink = async () => { await navigator.clipboard.writeText(`${location.origin}/play/online?id=${id}`); toast(t.online.gameLinkCopied); };
   const rematchLabel = rematchWanted ? t.game.rematchAccept : rematchAsked ? t.game.rematchOffered : t.game.rematch;
   const kept = view.moves.length >= 2 && you;
+  const correspondence = Boolean(parseTimeControl(view.timeControl)?.days);
+  const spectatorLine = !you ? (
+    <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg bg-raised px-3 py-2 text-small text-ink-2">
+      <span className="font-semibold text-ink">{t.game.spectating}</span>
+      {view.spectators > 0 && <span>· {t.watch.spectators(view.spectators)}</span>}
+      {view.delayed && <span>· {t.game.delayed}</span>}
+    </p>
+  ) : null;
 
   const strip = (color: Color) => {
     const player = color === 'w' ? view.white : view.black, here = view.presence[color];
@@ -125,7 +135,7 @@ export function OnlineGameView() {
       <PlayerStrip
         color={color} name={nameFor(color)} avatar={color === you ? settings.avatar : null} rating={player.rating} provisional={player.provisional} position={position}
         online={color === you ? undefined : here}
-        note={color === you ? (status !== 'online' ? t.game.reconnecting : undefined) : !over && !here ? (claimSeconds ? t.game.claimIn(claimSeconds) : t.game.opponentAway) : undefined}
+        note={color === you ? (status !== 'online' ? t.game.reconnecting : undefined) : !over && !here && !correspondence ? (claimSeconds ? t.game.claimIn(claimSeconds) : t.game.opponentAway) : undefined}
         clock={<Clock clock={view.clock} color={color} name={nameFor(color)} warn={color === you} offset={offset} />}
       />
     );
@@ -136,6 +146,7 @@ export function OnlineGameView() {
       trigger={(props) => <IconButton label={t.game.options} side="end" {...props}><MoreHorizontal {...icon} /></IconButton>}
       items={[
         { label: t.board.flip, icon: <ChevronsUpDown {...icon} />, onSelect: flip },
+        { label: t.online.copyGameLink, icon: <Link2 {...icon} />, onSelect: () => void copyLink() },
         { label: focus ? t.game.leaveFocus : t.game.focus, icon: <Maximize2 {...icon} />, onSelect: toggleFocus },
         { label: t.game.fullscreen, icon: <Maximize2 {...icon} />, onSelect: toggleFullscreen },
         ...(over || !you ? [{ label: t.game.copyFen, icon: <Copy {...icon} />, onSelect: () => void copy(), separated: true }] : []),
@@ -172,9 +183,9 @@ export function OnlineGameView() {
   const answer = (accept: boolean) => send({ t: 'answerDraw', game: id, accept });
   const notice = over ? (rematchWanted ? ask(t.game.rematchIncoming, [t.game.accept, rematch], [t.game.decline, () => send({ t: 'rematch', game: id, accept: false })]) : null)
     : offered ? ask(t.game.drawIncoming, [t.game.accept, () => answer(true)], [t.game.decline, () => answer(false)])
-    : claimSeconds === 0 && you ? ask(t.game.opponentAway, [t.game.claimWin, () => send({ t: 'claimAbandon', game: id })])
+    : !correspondence && claimSeconds === 0 && you ? ask(t.game.opponentAway, [t.game.claimWin, () => send({ t: 'claimAbandon', game: id })])
     : claimable ? ask(t.end[claimable], [t.game.claimDraw, () => send({ t: 'claimDraw', game: id })])
-    : early && you ? <p className="px-1 text-small text-ink-2">{t.game.firstMove}</p> : null;
+    : early && you && !correspondence ? <p className="px-1 text-small text-ink-2">{t.game.firstMove}</p> : null;
   const result = verdict && <button type="button" onClick={() => setSheet(true)} className="flex w-full items-center gap-3 rounded-md bg-raised px-4 py-3 text-left transition-colors duration-100 hover:bg-hover"><span className="grid flex-1"><span className={cx('headline text-[1.375rem]', won && 'text-emerald')}>{verdict.title}</span><span className="text-small text-ink-2">{verdict.detail}</span></span>{you && <span className="text-small font-semibold">{t.after.open}</span>}</button>;
 
   return (
@@ -182,7 +193,7 @@ export function OnlineGameView() {
       <GameLayout
         head={
           <div className="flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
-            <Link href="/play" aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={26} strokeWidth={2.2} /></Link>
+            <Link href={you ? '/play' : '/watch'} aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={26} strokeWidth={2.2} /></Link>
             <h1 className="min-w-0 flex-1 truncate text-center text-section">{title}</h1>
             <span className="grid size-11 place-items-center">{menu}</span>
           </div>
@@ -196,10 +207,11 @@ export function OnlineGameView() {
           />
         }
         strip={<MoveList layout="strip" moves={moves} current={ply} onSelect={go} startPly={0} className="h-10" />}
-        bar={<div className="grid gap-1">{result && <div className="px-1 pt-1">{result}</div>}{notice}{thumb}</div>}
+        bar={<div className="grid gap-1">{result && <div className="px-1 pt-1">{result}</div>}{spectatorLine && <div className="px-1 pt-1">{spectatorLine}</div>}{notice}{thumb}</div>}
         side={
           <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
             {result && <div className="pb-4">{result}</div>}
+            {spectatorLine && <div className="pb-3">{spectatorLine}</div>}
             <div className="flex items-center justify-between pb-1"><h2 className="min-w-0 truncate text-section">{title}</h2><HistoryNav ply={ply} last={last} go={go} className="-mr-2" /></div>
             <MoveList moves={moves} current={ply} onSelect={go} startPly={0} className="min-h-0 flex-1 py-2" />
             {notice}
@@ -207,7 +219,7 @@ export function OnlineGameView() {
           </div>
         }
       />
-      {verdict && you && <ResultSheet open={sheet} onClose={() => setSheet(false)} id={kept ? id : null} title={verdict.title} detail={verdict.detail} won={won} persona={null} rematch={rematchLabel} rematchDisabled={rematchAsked || Boolean(view.rematchId)} onRematch={rematch} newHref="/play" />}
+      {verdict && you && <ResultSheet open={sheet} onClose={() => setSheet(false)} id={kept ? id : null} title={verdict.title} detail={verdict.detail} won={won} persona={null} rematch={rematchLabel} rematchDisabled={rematchAsked || Boolean(view.rematchId)} onRematch={rematch} newHref="/play" ratingChange={view.ratingChange ? view.ratingChange[you] : null} />}
       <Dialog open={confirming && !over} onClose={() => setConfirming(false)} title={t.game.resignTitle} footer={<><Button onClick={() => setConfirming(false)}>{t.common.cancel}</Button><Button variant="danger" onClick={() => { setConfirming(false); send({ t: 'resign', game: id }); }}>{t.game.resign}</Button></>}>
         <p className="text-body text-ink-2">{t.game.resignText}</p>
       </Dialog>

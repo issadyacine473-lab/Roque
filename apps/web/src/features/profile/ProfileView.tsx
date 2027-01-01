@@ -5,7 +5,7 @@ import { PERSONAS } from '@roque/chess-engine';
 import { START_FEN } from '@roque/chess-core';
 import { ChevronRight, Pencil, Settings } from 'lucide-react';
 import Link from 'next/link';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Banner } from '@/components/ui/Banner';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
@@ -16,6 +16,8 @@ import { Bar } from '@/components/ui/Spark';
 import { Goals } from '@/features/compete/Challenges';
 import { GameRows } from '@/features/home/games';
 import { useLocale, useT } from '@/i18n';
+import { loadMyAccount, type PublicPlayer } from '@/lib/account';
+import { features } from '@/lib/env';
 import { dnaFrom, insights } from '@/lib/insights';
 import { identify, openingBook, openingName } from '@/lib/openings';
 import { personal, type Personal } from '@/lib/personal';
@@ -31,22 +33,36 @@ export function ProfileView() {
   const t = useT(), locale = useLocale();
   const { name, avatar, banner } = useSettings();
   const [editing, setEditing] = useState(false);
+  const [account, setAccount] = useState<PublicPlayer | null>(null);
   const own = useStored(personal);
-  const shown = name || t.you.anonymous;
+  useEffect(() => { if (features.accounts) void loadMyAccount().then(setAccount); }, []);
+  const shown = name || account?.profile.displayName || account?.profile.handle || t.you.anonymous;
   const main = own?.standing.main ?? null, tier = placed(main) ? tierOf(main.value) : null;
   const medal = (id: string) => own?.medals.find((m) => m.id === id)?.value ?? 0;
   return (
     <div className="mx-auto max-w-[1180px] px-4 pb-12 min-[900px]:px-10 min-[900px]:pt-6">
       <Banner id={banner} className="mt-2 h-60 rounded-xl min-[900px]:mt-0 min-[900px]:h-72">
         <div className="flex h-full flex-col justify-between p-4 min-[700px]:p-7">
-          <div className="flex justify-end gap-2"><Button variant="secondary" icon={<Pencil size={16} />} onClick={() => setEditing(true)}>{t.you.edit}</Button><ButtonLink href="/settings" variant="secondary" aria-label={t.you.settings} className="px-3"><Settings size={19} /></ButtonLink></div>
+          <div className="flex justify-end gap-2">
+            {features.accounts && <ButtonLink href="/account" variant="secondary">{account ? `@${account.profile.handle}` : t.account.signIn}</ButtonLink>}
+            <Button variant="secondary" icon={<Pencil size={16} />} onClick={() => setEditing(true)}>{t.you.edit}</Button>
+            <ButtonLink href="/settings" variant="secondary" aria-label={t.you.settings} className="px-3"><Settings size={19} /></ButtonLink>
+          </div>
           <div className="flex items-end gap-4 min-[900px]:gap-6">
             <PlayerAvatar name={shown} avatar={avatar} size={96} className="rounded-[16px] shadow-[0_18px_30px_-12px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.2)]" />
-            <div className="min-w-0 pb-1"><h1 className="headline line-clamp-2 break-words text-[2rem] min-[900px]:text-[3.5rem]">{shown}</h1><p className="mt-1 text-small text-ink-2">{own?.since ? t.me.since(new Date(own.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' })) : t.me.fresh}</p></div>
+            <div className="min-w-0 pb-1"><h1 className="headline line-clamp-2 break-words text-[2rem] min-[900px]:text-[3.5rem]">{shown}</h1><p className="mt-1 text-small text-ink-2">{account ? `@${account.profile.handle}` : own?.since ? t.me.since(new Date(own.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' })) : t.me.fresh}</p></div>
             {tier && <Link href="/compete" aria-label={t.compete.tier[tier.id]} className="ml-auto hidden rounded-md min-[700px]:block"><Emblem tier={tier.id} size={72} /></Link>}
           </div>
         </div>
       </Banner>
+      {account && account.ratings.length > 0 && (
+        <section className="mt-6">
+          <Heading>{t.account.ratingsOfficial}</Heading>
+          <dl className="sheet grid grid-cols-2 gap-x-6 min-[700px]:grid-cols-3">{account.ratings.map((r) => (
+            <div key={r.category} className="flex min-h-12 items-center justify-between gap-2"><dt className="text-ink-2">{t.time[r.category] ?? r.category}</dt><dd className="figure text-[1.375rem]">{Math.round(r.rating)}{r.deviation > 110 ? '?' : ''}</dd></div>
+          ))}</dl>
+        </section>
+      )}
       {own ? <Body own={own} /> : <div className="h-[900px]" aria-busy="true" />}
       <p className="mt-9 text-small text-ink-3">{t.me.privacy}</p>
       <EditProfile open={editing} onClose={() => setEditing(false)} feats={{ wins: medal('wins'), streak: medal('streak') }} />

@@ -2,7 +2,7 @@ import type { Messages } from '../index';
 
 const s = (n: number) => (n === 1 ? '' : 's');
 const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' | 'arenaPlay' | 'rivals' | 'versus' | 'after' | 'me' | 'dnaLock' | 'learn' | 'online'> = {
+export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' | 'arenaPlay' | 'rivals' | 'versus' | 'after' | 'me' | 'dnaLock' | 'learn' | 'online' | 'watch' | 'account'> = {
   compete: {
     title: 'Compete', lead: 'Your ratings, your opponents and this week’s challenges.', rating: 'Rating', ratingIn: (pace) => `${pace} rating`, estimated: 'Estimated against the computer', provisional: 'Provisional', peak: 'Peak', games: 'Games', none: 'Not rated yet',
     how: 'This rating is worked out on this device, from your games with a clock against opponents whose strength has been measured. Games without a clock, Chess960 and custom positions do not count. It is not an official Elo.',
@@ -49,7 +49,16 @@ export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' 
     title: 'Your chess DNA is yet to be written', text: 'Eight dimensions, worked out move by move. It takes a few games reviewed by the engine for the result to mean something.', progress: (n, of) => `${n} of ${of} games reviewed`, review: (n) => `Review ${n} game${s(n)}`, play: 'Play a game', what: 'What you will find', map: 'Mistake map', mapHint: 'Share of your moves that cost a lot, by phase and piece moved.', phases: ['Opening', 'Middlegame', 'Endgame'], compare: 'Against your earlier games', compareHint: 'Dashed: older games.', strong: 'Strength', weak: 'To work on', clean: 'No mistakes', few: 'Too few moves',
   },
   online: {
-    computer: 'Computer', note: 'Casual game, no sign-up', find: 'Find an opponent', otherNow: (control) => `${control}, change`, guest: (number) => `Guest ${number}`, running: 'Game in progress', back: 'Resume', share: 'Send the link', copy: 'Copy the link', copied: 'Link copied', color: 'Your colour', join: 'Play', chess960: 'Chess960',
+    computer: 'Computer', note: 'Casual game, no sign-up', noteAccount: 'Casual or rated', find: 'Find an opponent', otherNow: (control) => `${control}, change`, guest: (number) => `Guest ${number}`, running: 'Game in progress', back: 'Resume', share: 'Send the link', copy: 'Copy the link', copied: 'Link copied', color: 'Your colour', join: 'Play', chess960: 'Chess960',
+    mode: 'Stakes', rated: 'Rated', casual: 'Casual', ratedNeedsAccount: 'Sign in to play rated games.',
+    watchLive: 'Watch live', myGames: 'Your online games', yourTurn: 'Your turn', theirTurn: 'Opponent’s turn', perMoveShort: (d) => `${d}d`,
+    copyGameLink: 'Copy game link', gameLinkCopied: 'Game link copied',
+  },
+  watch: {
+    title: 'Live games', lead: 'Watch games in progress. Rated games are broadcast with a two-ply delay.', empty: 'No games in progress', emptyHint: 'Start an online game or check back in a moment.', offline: 'Server offline', spectators: (n) => `${n} spectator${s(n)}`, moves: (n) => `${n} move${s(n)}`, open: 'Watch',
+  },
+  account: {
+    title: 'Account', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', email: 'Email address', password: 'Password', handle: 'Handle', handleHint: '3 to 20 characters: letters, digits or underscores.', signedInAs: (handle) => `Signed in as @${handle}`, disabled: 'Accounts are not enabled on this server yet.', disabledHint: 'You can play, train and analyse freely without an account. Sign-in turns on as soon as Supabase is configured.', oauthWith: (provider) => `Continue with ${provider}`, ratingsOfficial: 'Official ratings', checkInbox: 'Check your inbox to confirm your account.', invalidHandle: 'This handle is not valid.', failed: 'Could not complete the request. Check your details.', publicNotFound: 'This player cannot be found.', profileSynced: 'Profile synced',
   },
   learn: {
     less: 'Show less', allSteps: (n) => `See all ${n} steps`,

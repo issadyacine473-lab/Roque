@@ -41,9 +41,15 @@ importers:
       '@roque/chess-core':
         specifier: workspace:*
         version: link:../../packages/chess-core
+      '@roque/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       '@roque/matchmaking':
         specifier: workspace:*
         version: link:../../packages/matchmaking
+      '@roque/ratings':
+        specifier: workspace:*
+        version: link:../../packages/ratings
       '@roque/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -173,6 +179,10 @@ importers:
         specifier: workspace:*
         version: link:../shared
       pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
 
@@ -910,6 +920,9 @@ packages:
 
   '@types/node@22.20.8':
     resolution: {integrity: sha512-HIbu2jGjtyPQptTmB/D/rtGXwdz5ZRxQ9AkMJCT/t7jNNg/+91X+pOBGV9/PC1Qt78QXrnptUfkssoDQyWgsAA==}
+
+  '@types/pg@8.23.1':
+    resolution: {integrity: sha512-fKVHpikPdg4GKks3JuLEhvwSyvwzF23hnabPy6DD8ljVbC7+6J5dQzdv4arV6jqq57djnMgs1HKBxX4P8aBI3A==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -2097,6 +2110,12 @@ snapshots:
   '@types/node@22.20.8':
     dependencies:
       undici-types: 6.21.0
+
+  '@types/pg@8.23.1':
+    dependencies:
+      '@types/node': 22.20.8
+      pg-protocol: 1.16.1
+      pg-types: 2.2.0
 
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
