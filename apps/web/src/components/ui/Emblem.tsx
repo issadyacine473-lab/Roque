@@ -4,7 +4,7 @@ import { TIERS, type TierId } from '@/lib/standing';
 /** Lit face, turned face, foot, mark: each tier is a material. */
 export const MATERIAL: Record<TierId, [string, string, string, string]> = {
   slate: ['#6c6c74', '#4a4a50', '#2c2c30', '#d2d2d8'], basalt: ['#4a4a50', '#2f2f33', '#1a1a1d', '#a1a1a8'], graphite: ['#85858d', '#5a5a62', '#35353a', '#f7f7f8'],
-  steel: ['#b9bec4', '#868d93', '#4f555b', '#17191b'], titanium: ['#e3e5e9', '#b4b9c0', '#6c7881', '#17191b'], silver: ['#ffffff', '#c4c4cb', '#7d7d85', '#1b1b1e'],
+  steel: ['#bcbcc2', '#8b8b92', '#55555b', '#17191b'], titanium: ['#e6e6ea', '#b7b7bf', '#74747d', '#17191b'], silver: ['#ffffff', '#c4c4cb', '#7d7d85', '#1b1b1e'],
   ivory: ['#fffdf4', '#e6dfc9', '#a79f86', '#2b2719'], salmon: ['#ffb9a9', '#f58772', '#8f3b2a', '#220b06'], obsidian: ['#34343a', '#0e0e10', '#000000', '#ff9580'],
 };
 /** Three families of three: the shield gains an edge, then a crown. */
@@ -14,7 +14,7 @@ const SHAPES = ['M9 8h46v30L32 60 9 38Z', 'M32 3 57 13v25L32 61 7 38V13Z', 'M7 1
 export function Emblem({ tier, size = 48, relief, className }: { tier: TierId; size?: number; /** Poster size: lit edges. */ relief?: boolean; className?: string }) {
   const id = useId(), index = TIERS.findIndex((t) => t.id === tier), [hi, lo, foot, mark] = MATERIAL[tier], shape = SHAPES[Math.floor(index / 3)]!, bars = (index % 3) + 1;
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} className={className} aria-hidden="true">
+    <svg viewBox={relief ? '6.5 2.5 51 59' : '0 0 64 64'} width={size} height={size} className={className} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}g`} x1="14" y1="4" x2="46" y2="48" gradientUnits="userSpaceOnUse"><stop stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient>
         <clipPath id={`${id}a`}><path d="M0 0h64v31.5L0 47.5Z" /></clipPath><clipPath id={`${id}b`}><path d="M0 51 64 35v29H0Z" /></clipPath>{relief && <clipPath id={`${id}s`}><path d={shape} /></clipPath>}

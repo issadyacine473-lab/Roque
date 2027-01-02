@@ -44,9 +44,9 @@ function Body({ own }: { own: Personal }) {
     <>
       <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
         <Stage cut as="section" className="h-[264px] rounded-xl min-[900px]:h-[440px]">
-          {tier ? <Emblem key={tier.id} tier={tier.id} relief className="rise absolute right-[4%] top-1/2 h-[78%] w-auto -translate-y-1/2" /> : <Relief type="k" className="absolute -bottom-[9%] right-[-3%] h-[108%] min-[900px]:right-[2%]" />}
+          {tier ? <Emblem key={tier.id} tier={tier.id} relief className="rise stand" /> : <Relief type="k" className="stand" />}
           <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
-            <div className="max-w-[46%]"><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{tier ? c.tier[tier.id] : c.none}</p></div>
+            <div><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{tier ? c.tier[tier.id] : c.none}</p></div>
             <button type="button" onClick={() => setTiers(true)} className="tile self-start rounded-full px-4 py-2 text-small font-semibold">{c.tiers}</button>
           </div>
         </Stage>

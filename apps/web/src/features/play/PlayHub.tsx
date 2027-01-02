@@ -39,13 +39,13 @@ export function PlayHub() {
       <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
         {foe === 'online' ? (
           <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
-            <BigPiece type="n" className="-bottom-[5%] right-[-2%] h-[88%] min-[900px]:right-[-5%]" />
+            <BigPiece type="n" />
             <div className="relative p-5 min-[900px]:p-8" role="status"><p className="headline max-w-[9ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{seeking ? <Elapsed since={seeking.since} /> : p.online}</p><p className="mt-1 max-w-[18ch] text-ink-2">{seeking ? t.quick.searching : t.online.note}</p></div>
           </Stage>
         ) : (
           <Link href="/play/computer" className="block rounded-xl">
             <ViewTransition name="foe-card" share="fly" default="none"><Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
-              <Portrait id={opponent} size="100%" bare relief className="absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
+              <Portrait id={opponent} size="100%" bare relief className="stand" />
               <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
                 <div><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{PERSONAS[opponent].name}</p><p className="mt-1 text-ink-2">{strength(t, opponent).replace('≈ ', '')}</p></div>
                 <span className="tile self-start rounded-full px-4 py-2 text-small font-semibold">{p.change}</span>

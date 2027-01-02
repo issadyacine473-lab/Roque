@@ -24,7 +24,7 @@ export function Captured({ position, color }: { position: Position; color: Color
   return (
     <div className="flex h-4 items-center" aria-label={t.game.captured} role="img">
       {taken.map((type, i) => (
-        <span key={`${type}${i}`} className={cx('block size-4', i > 0 && (taken[i - 1] === type ? '-ml-[9px]' : '-ml-0.5'))}><PieceGlyph color={color === 'w' ? 'b' : 'w'} type={type} look={look} simple /></span>
+        <span key={`${type}${i}`} className={cx('off-board block size-4', i > 0 && (taken[i - 1] === type ? '-ml-[9px]' : '-ml-0.5'))}><PieceGlyph color={color === 'w' ? 'b' : 'w'} type={type} look={look} simple /></span>
       ))}
       {lead > 0 && <span className="tabular ml-1.5 font-mono text-[11px] leading-none text-ink-3">+{lead}</span>}
     </div>

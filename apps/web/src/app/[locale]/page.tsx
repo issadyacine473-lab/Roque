@@ -42,9 +42,9 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
         <section className="grid gap-4 min-[900px]:grid-cols-3">
           {features.map((f) => (
             <Link key={f.href} href={f.href} className="group block"><Stage className="h-64 rounded-lg min-[900px]:h-96 min-[900px]:rounded-xl">
-              <BigPiece type={f.piece} className="-bottom-[14%] -right-[12%] h-[82%] min-[900px]:h-[88%]" />
-              <span className="relative grid gap-2 p-5 min-[900px]:max-w-[80%]"><span className="headline text-[1.75rem]">{f.title}</span><span className="text-small text-ink-2">{f.text}</span></span>
-              <ArrowRight size={22} className="absolute bottom-5 left-5 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
+              <BigPiece type={f.piece} className="stand [--tall:0.58]" />
+              <span className="relative grid gap-2 p-5 min-[900px]:p-8"><span className="headline text-[1.75rem]">{f.title}</span><span className="text-small text-ink-2">{f.text}</span></span>
+              <ArrowRight size={22} className="absolute bottom-[var(--pad)] left-[var(--pad)] transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
             </Stage></Link>
           ))}
         </section>

@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
-import { BigPiece, Stage } from '@/components/ui/Stage';
+import { Pair, Stage } from '@/components/ui/Stage';
 import { toast } from '@/components/ui/Toast';
 import { ColorPicker } from '@/features/play/Controls';
 import { Paces } from '@/features/play/Paces';
@@ -31,7 +31,7 @@ export function Invitation() {
       <h1 className="headline mb-5 max-w-[18ch] text-[2.25rem] min-[900px]:mb-8 min-[900px]:max-w-none min-[900px]:text-display">{title}</h1>
       <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
         <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
-          <BigPiece type="n" color="b" className="-bottom-[5%] left-[-5%] h-[82%] min-[900px]:left-[-5%] min-[900px]:h-[72%]" /><BigPiece type="n" className="-bottom-[5%] right-[-3%] h-[82%] min-[900px]:right-[-3%] min-[900px]:h-[72%]" />
+          <Pair type="n" low={Boolean(setup)} />
           {setup && <div className="relative p-5 min-[900px]:p-8"><p className="figure text-[3rem] min-[900px]:text-[4rem]">{setup.timeControl}</p>{setup.variant === 'chess960' && <p className="text-ink-2">{t.online.chess960}</p>}</div>}
         </Stage>
         <div className="flex flex-col justify-center gap-5">

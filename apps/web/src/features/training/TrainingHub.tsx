@@ -43,7 +43,7 @@ function Now({ stats, next }: { stats: Progress; next: Stop | undefined }) {
   const now = !today ? { title: t.training.daily, note: l.dailyNote, href: '/training/daily', go: t.hub.dailyGo, piece: 'q' as const } : stats.due ? { title: l.mistakes, note: t.training.due(stats.due), href: '/training/review', go: l.go, piece: 'r' as const } : next ? { title: next.title, note: t.front.lesson, href: next.href, go: stats.solved.size ? l.continue : l.go, piece: 'b' as const } : { title: l.tactics, note: l.tacticsNote, href: '/training/tactics', go: l.go, piece: 'q' as const };
   return (
     <Stage as="section" className="h-[300px] rounded-xl min-[900px]:h-[440px]">
-      <Relief type={now.piece} className="absolute -bottom-[7%] right-[-17%] h-[92%] min-[560px]:right-[-2%] min-[900px]:right-[-9%] min-[900px]:h-[94%]" />
+      <Relief type={now.piece} className="stand [--tall:0.7] min-[900px]:[--tall:0.84]" />
       <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
         <div className="grid max-w-[64%] gap-2"><h2 className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{now.title}</h2><p className="max-w-[15ch] text-ink-2 min-[900px]:max-w-[20ch]">{now.note}</p></div>
         <ButtonLink href={now.href} variant="primary" size="xl" className="self-start min-[900px]:min-w-48">{now.go}</ButtonLink>

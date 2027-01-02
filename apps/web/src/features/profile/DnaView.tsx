@@ -124,9 +124,9 @@ function Seal({ lit }: { lit: number }) {
   return (
     <span aria-hidden="true" className="relative mx-auto block aspect-square w-full max-w-[420px]">
       <svg viewBox="-110 -110 220 220" className="absolute inset-0">
-        {[1, 0.78, 0.56].map((k) => <polygon key={k} points={Array.from({ length: SIDES }, (_, i) => at(i, 100 * k)).join(' ')} fill="none" stroke="#2a2a2d" />)}
-        {Array.from({ length: SIDES }, (_, i) => <line key={i} x1={at(i, 56).split(',')[0]} y1={at(i, 56).split(',')[1]} x2={at(i, 100).split(',')[0]} y2={at(i, 100).split(',')[1]} stroke="#2a2a2d" />)}
-        {Array.from({ length: DNA_MINIMUM }, (_, n) => { const step = SIDES / DNA_MINIMUM, a = n * step, b = a + step; const arc = Array.from({ length: 5 }, (_, k) => a + ((b - a) * k) / 4); return <polygon key={n} points={[...arc.map((i) => at(i, 100)), ...arc.reverse().map((i) => at(i, 80))].join(' ')} fill={n < lit ? '#ff9580' : '#171719'} stroke="#09090b" strokeWidth="2" />; })}
+        {[1, 0.78, 0.56].map((k) => <polygon key={k} points={Array.from({ length: SIDES }, (_, i) => at(i, 100 * k)).join(' ')} fill="none" className="stroke-line" />)}
+        {Array.from({ length: SIDES }, (_, i) => <line key={i} x1={at(i, 56).split(',')[0]} y1={at(i, 56).split(',')[1]} x2={at(i, 100).split(',')[0]} y2={at(i, 100).split(',')[1]} className="stroke-line" />)}
+        {Array.from({ length: DNA_MINIMUM }, (_, n) => { const step = SIDES / DNA_MINIMUM, a = n * step, b = a + step; const arc = Array.from({ length: 5 }, (_, k) => a + ((b - a) * k) / 4); return <polygon key={n} points={[...arc.map((i) => at(i, 100)), ...arc.reverse().map((i) => at(i, 80))].join(' ')} className={n < lit ? 'fill-accent stroke-base' : 'fill-surface stroke-base'} strokeWidth="2" />; })}
       </svg>
       <span className="absolute inset-[24%]"><Symbol size={200} tone="mono" className="size-full text-ink" /></span>
     </span>

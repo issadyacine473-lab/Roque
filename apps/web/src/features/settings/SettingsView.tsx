@@ -2,7 +2,7 @@
 
 import { Position } from '@roque/chess-core';
 import { PIECE_STYLES, PieceGlyph } from '@roque/ui/pieces';
-import { THEME_IDS, THEMES } from '@roque/ui/themes';
+import { PALETTE_BOARDS, PALETTE_IDS, THEME_IDS, THEMES } from '@roque/ui/themes';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
@@ -63,7 +63,8 @@ export function SettingsView() {
       {tab !== 'board' ? (
         <div className="grid max-w-3xl gap-8">
           {tab === 'display' && <Group id="display" title={l.display}>
-            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set(appearance === 'mono' && s.theme === 'original' ? { appearance, theme: 'competition' } : { appearance })} options={(['dark', 'light', 'mono', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
+            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set(appearance === 'mono' && s.theme === 'original' ? { appearance, theme: 'competition' } : appearance !== 'mono' && s.appearance === 'mono' && s.theme === 'competition' ? { appearance, theme: 'original' } : { appearance })} options={(['dark', 'light', 'mono', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
+            {s.appearance !== 'mono' && <Row label={l.palette}><Segmented label={l.palette} value={s.palette} onChange={(palette) => s.set({ palette })} options={PALETTE_IDS.map((value) => ({ value, label: l.palettes[value] }))} /></Row>}
             <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
             <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
           </Group>}
@@ -92,7 +93,7 @@ export function SettingsView() {
             <h2 id="board-title" className="sr-only">{l.board}</h2>
             <div role="radiogroup" aria-label={l.theme} className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3">
               {THEME_IDS.map((id) => {
-                const theme = THEMES[id];
+                const theme = id === 'original' ? PALETTE_BOARDS[s.palette] : THEMES[id];
                 const tones = theme.split;
                 return (
                   <label key={id} className="group relative grid content-start gap-2 rounded-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink">

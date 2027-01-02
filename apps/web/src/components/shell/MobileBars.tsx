@@ -48,8 +48,8 @@ export function TabBar() {
   // A game takes the whole screen; the top of the page leads back.
   if (path === '/play/board' || path === '/play/online' || path === '/start') return null;
   return (
-    <nav aria-label={t.nav.main} className="tabbar bar fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[26px] p-1.5 shadow-pop min-[900px]:hidden">
-      <div className="relative mx-auto grid h-[54px] grid-cols-5">
+    <nav aria-label={t.nav.main} className="tabbar bar fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 min-[900px]:hidden">
+      <div className="relative mx-auto grid h-[54px] max-w-lg grid-cols-5">
         {at >= 0 && <span aria-hidden="true" className="tile absolute inset-y-0 left-0 w-1/5 rounded-[20px] transition-transform duration-[260ms] ease-out" style={{ transform: `translateX(${at * 100}%)` }} />}
         {TABS.map(({ key, href, icon }) => {
           const current = isCurrent(path, href);

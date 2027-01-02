@@ -58,7 +58,7 @@ export function ColorPicker({ value, onChange }: { value: 'white' | 'black' | 'r
     <Segmented label={t.quick.color} value={value} onChange={onChange} options={[
       { value: 'white', title: t.common.white, label: <span className="size-5"><PieceGlyph color="w" type="k" simple /></span> },
       { value: 'random', title: t.common.random, label: <Shuffle size={15} strokeWidth={1.6} /> },
-      { value: 'black', title: t.common.black, label: <span className="size-5 rounded-full"><PieceGlyph color="b" type="k" simple /></span> },
+      { value: 'black', title: t.common.black, label: <span className="off-board size-5"><PieceGlyph color="b" type="k" simple /></span> },
     ]} />
   );
 }

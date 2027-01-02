@@ -75,7 +75,7 @@ export function Editor() {
     <div className="flex gap-1">
       {TYPES.map((type) => {
         const active = tool !== null && tool !== 'erase' && tool.type === type && tool.color === color;
-        return <button key={type} type="button" aria-pressed={active} aria-label={`${t.board.pieces[type]} ${t.board.colors[color]}`} onClick={() => { setHeld(null); setTool(active ? null : { type, color }); }} className={cx('aspect-square w-full max-w-12 rounded-md p-0.5 transition-colors duration-100', active ? 'bg-hover ring-2 ring-accent' : 'hover:bg-hover')}><PieceGlyph color={color} type={type} look={look} /></button>;
+        return <button key={type} type="button" aria-pressed={active} aria-label={`${t.board.pieces[type]} ${t.board.colors[color]}`} onClick={() => { setHeld(null); setTool(active ? null : { type, color }); }} className={cx('off-board aspect-square w-full max-w-12 rounded-md p-0.5 transition-colors duration-100', active ? 'bg-hover ring-2 ring-accent' : 'hover:bg-hover')}><PieceGlyph color={color} type={type} look={look} /></button>;
       })}
     </div>
   );

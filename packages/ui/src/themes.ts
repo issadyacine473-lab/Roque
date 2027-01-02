@@ -97,6 +97,32 @@ export const THEMES = {
   },
 } as const satisfies Record<string, BoardTheme>;
 
+/** The ROQUE board of each palette: squares, feet and dark side share its hue. */
+export const PALETTE_BOARDS = {
+  night: {
+    id: 'night', light: '#E6EAF3', dark: '#7383AB', last: 'rgb(255 149 128 / .5)', select: 'rgb(255 149 128 / .72)',
+    white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#222C52', line: '#03050D', mark: '#8D9CD0' },
+    split: { white: split('#FFFFFF', '#E6EAF4', '#A3B0D2', '#6473A0', '#0C1124', '#FFFFFF', '#CBD4EA'), black: split('#45548A', '#222C52', '#172040', '#0A0F24', '#03050D', '#8D9CD0', '#35427A') },
+  },
+  plum: {
+    id: 'plum', light: '#F4EAED', dark: '#A0839A', last: 'rgb(255 154 146 / .5)', select: 'rgb(255 154 146 / .72)',
+    white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#3B2037', line: '#070308', mark: '#B388AA' },
+    split: { white: split('#FFFFFF', '#F1E6EB', '#C4A3B7', '#86627A', '#1C0E19', '#FFFFFF', '#E3CBD9'), black: split('#66405E', '#3B2037', '#2A1527', '#150914', '#070308', '#B388AA', '#573550') },
+  },
+  ink: {
+    id: 'ink', light: '#EDEDEF', dark: '#85858D', last: 'rgb(255 149 128 / .5)', select: 'rgb(255 149 128 / .72)',
+    white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#1F1F23', line: '#000000', mark: '#A1A1A8' },
+    split: { white: split('#FFFFFF', '#E8E8EB', '#B0B0B7', '#77777F', '#0B0B0D', '#FFFFFF', '#D8D8DE'), black: split('#44444B', '#1F1F23', '#131315', '#070708', '#000000', '#8D8D95', '#38383E') },
+  },
+  clay: {
+    id: 'clay', light: '#F2E8DD', dark: '#B09381', last: 'rgb(255 143 102 / .5)', select: 'rgb(255 143 102 / .72)',
+    white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#35261E', line: '#060302', mark: '#B59A89' },
+    split: { white: split('#FFFEFB', '#F1E6DB', '#C9AE9B', '#8E7363', '#1C110B', '#FFFFFF', '#E6D2C4'), black: split('#5F4A3E', '#35261E', '#241811', '#130B07', '#060302', '#9C8070', '#4B372B') },
+  },
+} satisfies Record<string, BoardTheme>;
+export type PaletteId = keyof typeof PALETTE_BOARDS;
+export const PALETTE_IDS = Object.keys(PALETTE_BOARDS) as PaletteId[];
+
 export type ThemeId = keyof typeof THEMES;
 /** The main collections first, then the older ones. */
 export const THEME_IDS: ThemeId[] = ['original', 'competition', 'obsidian', 'sage', 'apricot', 'titanium', 'walnut', 'emerald', 'carbon', 'kyoto', 'imperial', 'nordic', 'royal', 'classic', 'first'];

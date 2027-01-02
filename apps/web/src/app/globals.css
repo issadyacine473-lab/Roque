@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../../../../packages/ui/src/board/board.css';
+@import './palettes.css';
 @source '../../../../packages/ui/src';
 
 @theme {
@@ -145,6 +146,10 @@
   --color-stage: #000000;
   --color-stage-2: #141414;
   --text-color-accent: #ffffff;
+  /* Large objects: greys without a trace of blue. */
+  --c-hi: #ffffff; --c-lo: #dedede; --c-foot-hi: #9c9c9c; --c-foot-lo: #676767; --c-edge: #ffffff; --c-under: #858585; --c-foot-under: #3c3c3c;
+  --a-hi: #d0d0d0; --a-lo: #ababab; --a-foot-hi: #828282; --a-foot-lo: #5e5e5e; --a-edge: #ececec; --a-under: #777777; --a-foot-under: #3a3a3a;
+  --plate: #1b1b1b; --duel: #ababab;
 }
 
 :root {
@@ -164,7 +169,7 @@
   --tabbar: 0px;
 }
 :root[data-sidebar='collapsed'] { --sidebar: 68px; }
-@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(80px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
 
 @layer base {
   html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
@@ -260,7 +265,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
   .game-top:has(.game-foe) .game-air { display: none; }
   .game-foe { container-type: size; flex: 1 1 0; }
   .game-foe-in { height: 100%; }
-  .game-foe-art { align-self: flex-end; flex: none; width: min(100cqh, 176px); height: min(100cqh, 176px); margin-left: -6px; }
+  .game-foe-art { align-self: flex-end; flex: none; width: auto; height: min(100cqh, 168px); }
   @container (min-height: 112px) {
     .game-foe-in { display: grid; grid-template: 1fr auto auto / auto minmax(0, 1fr) auto; padding-bottom: 12px; }
     .game-foe-art { grid-area: 1 / 1 / 4 / 2; margin-bottom: -12px; }
@@ -271,7 +276,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
     .game-foe-name { font-size: 1.5rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.035em; }
     .game-foe-clock { grid-area: 3 / 3; }
   }
-  :root[data-theme='light'] .game-top:has(.game-foe) { color-scheme: dark; background: #1a1a1d; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-accent: #ff9580; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
+  :root[data-theme='light'] .game-top:has(.game-foe) { color-scheme: dark; background: var(--stage, #1a1a1d); --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-accent: #ff9580; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
 }
 @media (min-width: 900px) { .game-air, .game-foe-art { display: none; } .game-top { display: contents; } }
 @media (max-width: 899px) { .rb { --rb-radius: var(--board-radius, 0px); } }
@@ -289,10 +294,17 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
 
 /* On a stage the roles are those of the dark theme, whatever the page wears. */
-.stage { color-scheme: dark; background: #1a1a1d; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; }
+.stage { color-scheme: dark; background: var(--stage, #1a1a1d); --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; }
 :root:not([data-theme='mono']) .stage { --color-accent: #ff9580; --color-accent-soft: #33201b; --color-accent-ink: #220b06; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
+/* One rule for every large object: whole, standing on the line where the text ends, one margin from the edge. */
+.stage { --pad: 20px; --tall: 0.84; }
+.stand { position: absolute; max-width: calc(100% - 2 * var(--pad)); object-position: right bottom; right: var(--pad); bottom: var(--pad); width: auto !important; height: calc((100% - 2 * var(--pad)) * var(--tall)) !important; }
+@media (min-width: 900px) { .stage { --pad: 32px; } }
+@media (max-width: 379px) { .stage { --tall: 0.74; } }
+/* Dark pieces away from the squares, on a ground as dark as they are: one step lighter. */
+.off-board { --bp-body: var(--c-foot-hi); --bp-body-hi: var(--c-lo); --bp-foot: var(--c-foot-lo); --bp-foot-hi: var(--c-foot-hi); --bp-edge: var(--c-foot-under); --bp-fill: var(--c-foot-hi); --bp-line: var(--c-foot-under); --bp-mark: var(--c-foot-under); }
 /* The brand diagonal, kept for competition, duels and the profile. */
-.stage-cut { background: linear-gradient(151deg, #19191c 56%, #232327 56.15%); }
+.stage-cut { background: linear-gradient(151deg, var(--cut-a, #19191c) 56%, var(--cut-b, #232327) 56.15%); }
 .on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
 
 /* A group of rows on one lit surface. Rows are told apart by space; the one under the finger lights up. */
