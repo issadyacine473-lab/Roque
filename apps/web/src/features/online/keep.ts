@@ -16,7 +16,7 @@ function seconds(view: GameView): number | undefined {
 export async function keepOnline(t: Messages, me: string, { view, you }: Pick<OnlineGame, 'view' | 'you'>): Promise<boolean> {
   if (view.status !== 'ended' || !view.outcome || view.moves.length < 2) return false;
   if (await getGame(view.id)) return true;
-  const side = (color: 'w' | 'b') => { const p = color === 'w' ? view.white : view.black; return color === you ? { name: me, id: p.id, rating: p.rating } : { name: nameOf(t, p), id: p.id, rating: p.rating }; };
+  const side = (color: 'w' | 'b') => { const p = color === 'w' ? view.white : view.black; return color === you ? { name: me, id: p.id, rating: p.rating } : { name: nameOf(t, p), id: p.id, rating: p.rating, avatar: p.avatar }; };
   const change = you && view.ratingChange?.[you];
   await saveGame({
     id: view.id, source: you ? 'online' : 'import', playedAt: you ? Date.now() : view.createdAt, startFen: view.startFen, chess960: view.variant === 'chess960', moves: [...view.moves], clocks: [...view.clocks],

@@ -2,7 +2,7 @@ import type { Color, EndReason, Result } from '@roque/chess-core';
 import type { RatingCategory } from '@roque/shared';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
-export interface GameSide { name: string; rating?: number; persona?: string; id?: string }
+export interface GameSide { name: string; rating?: number; persona?: string; id?: string; avatar?: string }
 
 /** A finished game, whatever its origin. */
 export interface GameRecord {

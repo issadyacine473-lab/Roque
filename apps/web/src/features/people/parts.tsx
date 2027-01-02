@@ -29,7 +29,7 @@ export function PersonRow({ name, avatar, note, aside, online, href = playerHref
         <PlayerAvatar name={name} avatar={avatar} size={44} online={online} />
         <span className="grid min-w-0 flex-1"><span className="truncate font-semibold">{name}</span>{note && <span className="truncate text-small text-ink-2">{note}</span>}</span>
       </Link>
-      {aside && <span className="mr-2 shrink-0">{aside}</span>}
+      {aside && <span className="mr-2 grid shrink-0">{aside}</span>}
     </li>
   );
 }

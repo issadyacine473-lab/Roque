@@ -41,7 +41,7 @@ Plusieurs agents travaillent sur ce dépôt à tour de rôle (Claude Code, Codex
 - Aucune aide du moteur pendant une partie compétitive en cours.
 - Pas de service payant, d'achat, de ressource cloud ni de déploiement sans accord explicite de l'utilisateur.
 - **Ce dépôt est public** : aucun secret, aucune donnée personnelle.
-- Le serveur fait autorité sur les parties en ligne. Les invités jouent en amical ; une partie classée demande un compte.
+- Le serveur (`packages/server`) fait autorité sur les parties en ligne. Les invités jouent en amical ; une partie classée demande un compte.
 - Licences respectées : Stockfish est sous GPL-3, voir `scripts/copy-engine.mjs`.
 - Accessibilité WCAG 2.2 AA : contraste, clavier, lecteur d'écran, mouvement réduit.
 

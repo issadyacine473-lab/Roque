@@ -7,18 +7,18 @@ pnpm install
 pnpm dev:web          # http://localhost:3000, sans serveur de jeu
 ```
 
-Avec les parties en ligne :
+Avec les comptes et les parties en ligne :
 
 ```sh
-echo 'NEXT_PUBLIC_REALTIME_URL=ws://localhost:8787' > apps/web/.env.local
-pnpm dev              # site et serveur de jeu
+cp .env.example apps/web/.env.local
+pnpm dev              # site et serveur local, tout en mémoire, sans compte Supabase
 ```
 
 | Commande | Effet |
 |---|---|
 | `pnpm check` | Types et tests unitaires |
 | `pnpm build:e2e && pnpm test:e2e` | Parcours complets dans un navigateur, audit d’accessibilité compris |
-| `pnpm build` | Versions de production |
+| `pnpm build` | Version de production |
 
 Documentation : [architecture](docs/ARCHITECTURE.md), [sécurité](docs/SECURITY.md), [variables](.env.example), [état du projet](HANDOFF.md), [consignes aux agents](AGENTS.md).
 
