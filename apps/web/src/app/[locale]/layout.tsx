@@ -28,8 +28,8 @@ export default async function RootLayout({ children, params }: { children: React
   const { locale } = await params;
   return (
     <html lang={locale} data-theme="dark" data-palette="night" className={`${sans.variable} ${mono.variable}`} style={themeVars(PALETTE_BOARDS.night)} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: PREPAINT }} /></head>
-      <body><I18nProvider locale={isLocale(locale) ? locale : 'fr'}>{children}</I18nProvider></body>
+      {/* First in the body, not in the head: hosts add their own notes to the head, and React then redraws the whole page. */}
+      <body><script dangerouslySetInnerHTML={{ __html: PREPAINT }} /><I18nProvider locale={isLocale(locale) ? locale : 'fr'}>{children}</I18nProvider></body>
     </html>
   );
 }

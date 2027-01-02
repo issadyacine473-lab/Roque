@@ -61,7 +61,7 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 ## Vérifié
 
 - 156 tests unitaires, dont 19 sur le serveur de jeu. Types sans erreur.
-- 18 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, hors ligne, et 22 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé, sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les quatre palettes et en monochrome.
+- 19 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, hors ligne, et 22 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé, sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les quatre palettes et en monochrome.
 - Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
 - À l'œil : 360×800 à 1920×1080, sombre, clair, monochrome, français et anglais sur les écrans principaux.
 - Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).

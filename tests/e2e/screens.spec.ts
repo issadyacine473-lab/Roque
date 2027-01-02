@@ -66,3 +66,16 @@ for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) te
   await page.waitForURL(/play\/board/);
   await covered('game');
 });
+
+test('a note added to the page by the host does not upset it', async ({ browser }) => {
+  const { page, errors } = await visitor(browser, PHONE);
+  await page.route('**/home', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/(<head><meta[^>]*>)/, '$1\n<!-- hosted -->\n') });
+  });
+  await page.goto('/home');
+  await expect(page.getByRole('button', { name: 'Jouer', exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await page.content()).toContain('<!-- hosted -->');
+  expect(errors).toEqual([]);
+});
