@@ -1,0 +1,21 @@
+# Test site, on a temporary address. The Supabase address and its publishable key are public by design.
+[build]
+  command = "NEXT_PUBLIC_SITE_URL=$URL pnpm --filter @roque/web build"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+  NEXT_PUBLIC_SUPABASE_URL = "https://sqwwivnsztqtznibfoql.supabase.co"
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_De1vp8h_tSj6jA993sXhCg_MxJGOO8F"
+  NEXT_PUBLIC_SUPABASE_REGION = "eu-west-3"
+
+# In this workspace Netlify does not recognise Next.js by itself and would publish the raw build.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# The name carries the version: one copy is good for ever.
+[[headers]]
+  for = "/engine/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

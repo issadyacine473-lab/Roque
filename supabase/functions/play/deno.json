@@ -1,0 +1,11 @@
+{
+  "imports": {
+    "@roque/server": "../../../packages/server/src/index.ts",
+    "@roque/chess-core": "../../../packages/chess-core/src/index.ts",
+    "@roque/matchmaking": "../../../packages/matchmaking/src/index.ts",
+    "@roque/ratings": "../../../packages/ratings/src/index.ts",
+    "@roque/shared": "../../../packages/shared/src/index.ts",
+    "@roque/shared/protocol": "../../../packages/shared/src/protocol.ts",
+    "zod": "npm:zod@4.6.7"
+  }
+}

@@ -1,0 +1,469 @@
+@import 'tailwindcss';
+@import '../../../../packages/ui/src/board/board.css';
+@import './palettes.css';
+@source '../../../../packages/ui/src';
+
+/* Two layouts: on a desk, and in the hand. A phone on its side is still in the hand. */
+@custom-variant desk (@media (min-width: 900px) and (min-height: 501px));
+@custom-variant hand { @media (max-width: 899px), (max-height: 500px) { @slot; } }
+/* In the hand, but wide enough for two columns: a tablet, or a phone on its side. */
+@custom-variant side { @media (min-width: 600px) and (max-width: 899px), (min-width: 600px) and (max-height: 500px) { @slot; } }
+
+@theme {
+  --color-*: initial;
+  --color-base: #09090b;
+  --color-deep: #141416;
+  --color-surface: #1c1c1f;
+  --color-raised: #26262a;
+  --color-hover: #313136;
+  --color-line: #2a2a2d;
+  --color-line-strong: #4a4a50;
+  --color-ink: #f7f7f8;
+  --color-ink-2: #a1a1a8;
+  --color-ink-3: #8d8d95;
+  /* The main action: white on black, black on white. */
+  --color-brand: #f7f7f8;
+  --color-brand-hover: #d9d9de;
+  --color-brand-ink: #09090b;
+  /* Salmon, the one accent: selection, victory, progress. */
+  --color-accent: #ff9580;
+  --color-accent-hover: #ffb3a3;
+  --color-accent-deep: #f58772;
+  --color-accent-soft: #33201b;
+  --color-accent-ink: #220b06;
+  --color-danger: #ff5c5c;
+  --color-warn: #ff5c5c;
+  --color-bar: #09090b;
+  --color-control: #232327;
+  --color-track: #1a1a1d;
+  --color-thumb: #3a3a40;
+  --color-tip: #f7f7f8;
+  --color-tip-ink: #09090b;
+  --color-eval-w: #f7f7f8;
+  --color-eval-b: #2a2a2d;
+  /* The stage is black in every theme: it is where the large pieces stand. */
+  --color-stage: #101012;
+  --color-stage-2: #1a1a1d;
+  --color-stage-3: #29292d;
+  --color-stage-ink: #f7f7f8;
+  --color-stage-dim: #a1a1a8;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000;
+  --color-white: #fff;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-weight-normal: 430;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 750;
+
+  --text-meta: 0.75rem;
+  --text-meta--line-height: 1rem;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.1875rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.4375rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-page: 1.75rem;
+  --text-page--line-height: 2rem;
+  --text-display: 2.75rem;
+  --text-display--line-height: 2.75rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Tailwind copies shadow values into the class, so the theme switch goes through a second variable. */
+  --shadow-pop: var(--pop-shadow);
+  --text-color-accent: #ff9580;
+}
+
+/* Daylight. Same roles, other values: components never ask which theme is on. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-base: #f0f0f2;
+  --color-deep: #ffffff;
+  --color-surface: #ffffff;
+  --color-raised: #ebebee;
+  --color-hover: #dfdfe3;
+  --color-line: #d8d8dd;
+  --color-line-strong: #b4b4bb;
+  --color-ink: #09090b;
+  --color-ink-2: #5d5d64;
+  --color-ink-3: #63636a;
+  --color-brand: #09090b;
+  --color-brand-hover: #2f2f33;
+  --color-brand-ink: #fafafa;
+  --color-accent: #ff8d77;
+  --color-accent-hover: #f97a62;
+  --color-accent-deep: #f58772;
+  --color-accent-soft: #ffe3dc;
+  --color-accent-ink: #220b06;
+  --color-danger: #b4151c;
+  --color-warn: #b4151c;
+  --color-bar: #f0f0f2;
+  --color-control: #e4e4e8;
+  --color-track: #e2e2e6;
+  --color-thumb: #ffffff;
+  --color-tip: #09090b;
+  --color-tip-ink: #fafafa;
+  --color-eval-w: #ffffff;
+  --color-eval-b: #2f2f33;
+  --pop-shadow: 0 24px 64px rgb(9 9 11 / 0.18), 0 2px 6px rgb(9 9 11 / 0.08);
+  --sheet: #ffffff;
+  --sheet-shadow: 0 1px 2px rgb(9 9 11 / 0.05);
+  --tile: #e4e4e8;
+  --tile-hover: #d8d8dd;
+  --ambient: transparent;
+  --bar: #ffffff;
+  --text-color-accent: #a63c28;
+}
+
+:root {
+  color-scheme: dark;
+  --pop-shadow: 0 28px 72px rgb(0 0 0 / 0.72), 0 4px 12px rgb(0 0 0 / 0.5);
+  /* Depth: every surface is lit from above, catches the light on its top edge and casts a shadow. */
+  --sheet: #161618;
+  --sheet-shadow: none;
+  --tile: rgb(255 255 255 / 0.09);
+  --tile-hover: rgb(255 255 255 / 0.15);
+  --tile-shadow: none;
+  --brand-face: none;
+  --brand-shadow: none;
+  --ambient: transparent;
+  --bar: #1b1b1e;
+  --sidebar: 224px;
+  /* Room for the badge the free host lays over the bottom right corner, only while it is there. */
+  --badge: 0px;
+  --tabbar: var(--badge);
+}
+/* Marks of the review. In black and white the worse the move, the harder the contrast; the sign says the rest. */
+:root { --q-brilliant: #ff9580; --q-best: #d2d2d8; --q-excellent: #b9b9c1; --q-good: #96969f; --q-inaccuracy: #ecd9a0; --q-mistake: #e3b341; --q-blunder: #f2544f; --q-blunder-ink: #0b0b0b; --q-miss: #8e8e98; }
+:root[data-palette='mono'] { --q-brilliant: #ffffff; --q-best: #d4d4d4; --q-excellent: #bbbbbb; --q-good: #989898; --q-inaccuracy: #c8c8c8; --q-mistake: #9a9a9a; --q-blunder: var(--color-ink); --q-blunder-ink: var(--color-base); --q-miss: #909090; --arrow: #0a0a0a; --arrow-bad: #ffffff; --arrow-edge: #ffffff; --arrow-bad-edge: #0a0a0a; --cursor: #ffffff; }
+/* One column for every screen, boards included: the same edges from one page to the next. */
+:root { --col: min(calc(100vw - var(--sidebar) - 64px), max(1160px, min(1360px, 72vw))); --rail: 0px; }
+:root:has(#nl-badge-frame) { --badge: 60px; }
+:root[data-sidebar='collapsed'] { --sidebar: 68px; }
+@media (max-width: 899px), (max-height: 500px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom) + var(--badge)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+/* A phone on its side: the height goes to the board, so the bars become one rail on the left. */
+@media (max-height: 500px) { :root, :root[data-sidebar='collapsed'] { --tabbar: var(--badge); --rail: calc(68px + env(safe-area-inset-left)); } }
+
+@layer base {
+  html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
+  body { font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.4375rem; font-weight: 430; color: var(--color-ink); background: var(--color-base); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overscroll-behavior-y: none; }
+  button, a, [role='button'], label, summary { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role='button'], summary, label:has(input) { cursor: pointer; }
+  ::selection { background: var(--color-ink); color: var(--color-base); }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+  input, textarea, select { font-size: 0.875rem; }
+  @media (pointer: coarse) { input, textarea, select { font-size: 1rem; } }
+  h1, h2, h3 { font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
+  h1 { font-weight: 700; letter-spacing: -0.035em; }
+  p { text-wrap: pretty; }
+  dialog { margin: auto; color: inherit; }
+}
+
+/* Line icons are for actions: one weight, straight ends and sharp corners, like the solid glyphs beside them. Ticks and crosses stand alone, so they weigh more. */
+.lucide { stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+.lucide-check, .lucide-x { stroke-width: 2.8; }
+
+@utility tabular { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero' 0; }
+:root[data-palette='mono'] .hue { filter: grayscale(1); }
+
+:root[data-known] .first-visit { visibility: hidden; }
+
+/* Figures and headlines at poster size. */
+@utility figure { font-weight: 700; letter-spacing: -0.035em; line-height: 0.92; font-variant-numeric: proportional-nums; }
+@utility headline { font-weight: 700; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
+/* Categories and events only. */
+@utility caps { font-size: 0.6875rem; line-height: 1rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+@utility hairline { border-color: var(--color-line); }
+@utility scroll-slim { scrollbar-width: thin; }
+@utility no-scrollbar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* Surfaces that appear on request: menus, dialogs, toasts. */
+@keyframes pop { from { opacity: 0; transform: translateY(4px) scale(0.985); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes sheet { from { transform: translateY(100%); } }
+.press { transition: transform 120ms var(--ease-out), background-color 100ms; }
+.press:active { transform: scale(0.95); }
+.pop { animation: pop 160ms var(--ease-out); }
+.fade { animation: fade 180ms var(--ease-out); }
+dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out; }
+@keyframes shimmer { 50% { opacity: 0.45; } }
+.skeleton { background: var(--color-raised); border-radius: var(--radius-md); animation: shimmer 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+:root[data-motion='off'] :is(*, *::before, *::after) { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+
+/* Tooltips: pointer devices only, after a beat, never in the way of a touch. */
+@media (hover: hover) {
+  .tip::after { content: attr(data-tip); position: absolute; z-index: 40; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 10px; border-radius: 4px; background: var(--color-tip); color: var(--color-tip-ink); font: 500 12px/18px var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms; }
+  .tip[data-tip-side='bottom']::after { bottom: auto; top: calc(100% + 6px); }
+  .tip[data-tip-side='right']::after { bottom: auto; top: 50%; left: calc(100% + 8px); transform: translateY(-50%); }
+  .tip[data-tip-side='end']::after { left: auto; right: 0; transform: none; }
+  .tip:hover::after { opacity: 1; transition-delay: 450ms; }
+  .tip:focus-visible::after { opacity: 1; }
+  .tip:active::after { opacity: 0; transition-delay: 0s; }
+}
+
+.slider { appearance: none; width: 100%; height: 20px; background: none; cursor: pointer; }
+.slider::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--color-ink) var(--fill), var(--color-line-strong) var(--fill)); }
+.slider::-moz-range-track { height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--color-ink) var(--fill), var(--color-line-strong) var(--fill)); }
+.slider::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--color-base); }
+.slider::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--color-ink); border: 3px solid var(--color-base); }
+
+/* Sidebar: labels leave the layout when collapsed, and only then do tooltips take over. */
+.side-item::after { display: none; }
+@media (hover: hover) {
+  :root[data-sidebar='collapsed'] .side-item::after { content: attr(data-tip); display: block; position: fixed; left: 76px; z-index: 60; padding: 4px 10px; border-radius: 4px; background: var(--color-tip); color: var(--color-tip-ink); font: 500 12px/18px var(--font-sans); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 100ms; }
+  :root[data-sidebar='collapsed'] .side-item:hover::after { opacity: 1; transition-delay: 300ms; }
+}
+:root[data-sidebar='collapsed'] .side-label { display: none; }
+:root[data-sidebar='collapsed'] .side-item { justify-content: center; padding-inline: 0; }
+:root[data-sidebar='collapsed'] .side-head { padding-inline: 0; justify-content: center; }
+:root[data-focus='on'] { --sidebar: 0px; --tabbar: 0px; --rail: 0px; }
+:root[data-focus='on'] :is(.sidebar, .tabbar, .topbar) { display: none; }
+
+/* A panel with little to say is as tall as what it says. */
+@media (min-width: 900px) and (min-height: 501px) { .game-side-fit.game-side { height: auto; max-height: calc(var(--board) + 112px); align-self: start; margin-top: 56px; } .rb { --rb-radius: 4px; } }
+
+/* Game layout. --board is the largest square that leaves both player strips in view. */
+.game-grid { display: grid; }
+.game-board { min-width: 0; }
+.game-square { width: 100%; max-width: calc(100dvh - 230px); margin-inline: auto; }
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 700px) { .game-square { max-width: calc(100dvh - 400px); } .game-full .game-square { max-width: calc(100dvh - 300px); } }
+.game-side { display: none; }
+:root:has(.welcome) { --tabbar: 0px; --rail: 0px; --sidebar: 0px; }
+:root:has(.welcome) :is(.sidebar, .topbar, .tabbar) { display: none; }
+@media (max-width: 899px), (max-height: 500px) {
+  /* A game or an exercise takes the whole screen, its own header leads back. The bars leave with the previous page, not a moment after. */
+  :root:has(.game-full) { --tabbar: 0px; --rail: 0px; }
+  :root:has(.game-solo) { --tabbar: var(--badge); --rail: 0px; }
+  :root:has(.game-full, .game-solo) :is(.topbar, .tabbar), :root:has(.game-head) .topbar { display: none; }
+  .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom) + var(--badge)); }
+  .game-air { flex: 1; }
+  /* The review: what the board leaves goes to the panel, which scrolls inside itself. */
+  .game-fill .game-board { height: 100dvh; min-height: 540px; }
+  .game-full.game-fill .game-square { max-width: calc(100dvh - 330px - var(--badge)); }
+  .game-fill .game-top { flex: none; }
+  @media (min-width: 600px) and (min-height: 700px) { .game-full.game-fill .game-square { max-width: calc(100dvh - 430px - var(--badge)); } }
+  .game-top { display: flex; flex-direction: column; flex: 1 0 auto; }
+  /* The opponent stands on the far edge of the board, as tall as the screen allows. */
+  .game-full:has(.game-foe) .game-board { height: 100dvh; min-height: calc(600px + var(--badge)); }
+  .game-top:has(.game-foe) { flex: 100 1 120px; max-height: 296px; }
+  .game-top:has(.game-foe) .game-air { display: none; }
+  .game-foe { container-type: size; flex: 1 1 0; }
+  .game-foe-in { height: 100%; }
+  .game-foe-art { align-self: flex-end; flex: none; width: auto; height: min(100cqh, 168px); }
+  @container (min-height: 112px) {
+    .game-foe-in { display: grid; grid-template: 1fr auto auto / auto minmax(0, 1fr) auto; padding-bottom: 12px; }
+    .game-foe-art { grid-area: 1 / 1 / 4 / 2; margin-bottom: -12px; }
+    .game-foe-text, .game-foe-note { display: contents; }
+    .game-foe-text > :first-child { grid-area: 1 / 2 / 2 / 4; align-self: end; }
+    .game-foe-note > span { grid-area: 2 / 2 / 3 / 4; white-space: normal; font-size: 0.9375rem; line-height: 1.25rem; }
+    .game-foe-note > div { grid-area: 3 / 2; }
+    .game-foe-name { font-size: 1.5rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.035em; }
+    .game-foe-clock { grid-area: 3 / 3; }
+  }
+  :root[data-theme='light'] .game-top:has(.game-foe) { color-scheme: dark; background: var(--stage, #1a1a1d); --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-accent: #ff9580; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
+}
+@media (min-width: 900px) and (min-height: 501px) { .game-air, .game-foe-art { display: none; } .game-top { display: contents; } }
+@media (max-width: 899px), (max-height: 500px) { .rb { --rb-radius: var(--board-radius, 0px); } }
+@media (min-width: 900px) and (min-height: 501px) {
+  :root:has(.game-grid) { --tabbar: 0px; }
+  .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px - var(--badge)), calc(var(--col) - var(--panel) - 36px)); width: var(--col); margin-inline: auto; min-height: 100dvh; grid-template-columns: var(--board) minmax(0, 1fr); align-content: center; gap: 36px; padding: 16px 0 calc(16px + var(--badge)); }
+  .game-grid-left { grid-template-columns: minmax(0, 1fr) var(--board); }
+  .game-grid-left .game-side { order: -1; }
+  .game-board { display: grid; gap: 8px; }
+  .game-square { max-width: none; }
+  .game-side { padding: 16px 18px; border-radius: 24px; background: var(--sheet); box-shadow: var(--sheet-shadow); min-height: 0; height: calc(var(--board) + 112px); display: flex; flex-direction: column; }
+}
+/* On its side, a phone shows the board at full height and everything else next to it. */
+@media (max-height: 500px) {
+  .game-board { --board: calc(100dvh - 16px); --edge: max(8px, env(safe-area-inset-left)); display: block !important; position: relative; min-height: 0 !important; height: auto !important; padding: 0 max(8px, env(safe-area-inset-right)) 12px calc(var(--board) + 20px + var(--edge)); }
+  .game-square { position: fixed; top: 8px; left: calc(var(--rail) + var(--edge)); width: var(--board); max-width: none; }
+  .game-full .game-square, .game-full.game-fill .game-square { max-width: none; }
+  .game-full.game-fill .game-board { display: flex !important; height: 100dvh !important; }
+  .game-top:has(.game-foe) { max-height: none; }
+  .game-foe { container-type: normal; }
+  .game-foe-art { display: none; }
+}
+
+@keyframes seek { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
+
+/* On a stage the roles are those of the dark theme, whatever the page wears. */
+.stage { color-scheme: dark; background: var(--stage, #1a1a1d); --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; }
+.stage { --color-accent: #ff9580; --color-accent-soft: #33201b; --color-accent-ink: #220b06; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
+/* One rule for every large object: whole, standing on the line where the text ends, one margin from the edge. */
+.stage { --pad: 20px; --tall: 0.84; }
+.stand { position: absolute; max-width: calc(100% - 2 * var(--pad)); object-position: right bottom; right: var(--pad); bottom: var(--pad); width: auto !important; height: calc((100% - 2 * var(--pad)) * var(--tall)) !important; }
+@media (min-width: 900px) and (min-height: 501px) { .stage { --pad: 32px; } }
+@media (max-width: 379px) { .stage { --tall: 0.74; } }
+/* Dark pieces away from the squares, on a ground as dark as they are: one step lighter. */
+:root:is(:not([data-tones]), [data-tones='board'], [data-tones='ink']) .off-board { --bp-body: var(--c-foot-hi); --bp-body-hi: var(--c-lo); --bp-foot: var(--c-foot-lo); --bp-foot-hi: var(--c-foot-hi); --bp-edge: var(--c-foot-under); --bp-fill: var(--c-foot-hi); --bp-line: var(--c-foot-under); --bp-mark: var(--c-foot-under); }
+/* The brand diagonal, kept for competition, duels and the profile. */
+.stage-cut { background: linear-gradient(151deg, var(--cut-a, #19191c) 56%, var(--cut-b, #232327) 56.15%); }
+.on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
+
+/* A group of rows on one lit surface. Rows are told apart by space; the one under the finger lights up. */
+.sheet { border-radius: 22px; background: var(--sheet); box-shadow: var(--sheet-shadow); padding: 6px; }
+.sheet.lines > * + * { border-top: 0; }
+.sheet > li > a, .sheet > a { border-radius: 16px; padding-inline: 12px; }
+.sheet > :is(div, label, p) { padding-inline: 12px; }
+/* Edge to edge on a phone: its light starts behind the header. By day it is a black card. */
+.hero { border-radius: 28px; }
+.hero-in { min-height: 440px; height: min(600px, calc(100svh - var(--tabbar) - 84px)); padding: 12px 16px 16px; }
+@media (min-width: 600px) { .hero-in { min-height: 0; height: clamp(300px, calc(100svh - 24px), 400px); padding: 32px 24px; } }
+@media (min-width: 900px) and (min-height: 501px) { .hero-in { height: clamp(400px, 52dvh, 600px); padding: 56px; } }
+@media (max-width: 899px), (max-height: 500px) {
+  :root:not([data-theme='light']) .hero { border-radius: 0; background: none; }
+  :root[data-theme='light'] .hero { margin: 4px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+  :root[data-theme='light'] .hero-in { padding: 20px; }
+}
+/* The current tab, which slides to the next one: across, or down the rail. */
+.tab-mark { width: 20%; height: 100%; transform: translateX(calc(var(--at) * 100%)); transition: transform 260ms var(--ease-out); }
+@media (max-height: 500px) {
+  .tabbar { inset: 0 auto 0 0 !important; width: var(--rail); padding: 8px 6px 8px calc(6px + env(safe-area-inset-left)) !important; }
+  .tabs { height: 100%; grid-template: repeat(5, minmax(0, 1fr)) / 1fr; }
+  .tabs a { font-size: 10px; letter-spacing: -0.02em; }
+  .tab-mark { width: 100%; height: 20%; transform: translateY(calc(var(--at) * 100%)); }
+}
+/* Something to press. */
+.tile { background: var(--tile); box-shadow: var(--tile-shadow); transition: transform 120ms var(--ease-out), filter 120ms; }
+.tile:is(a, button):hover, a:hover > .tile, button:hover > .tile { background: var(--tile-hover); }
+/* Chosen is salmon; white is kept for the one thing to do. */
+.tile[data-on='true'] { background: var(--color-accent); color: var(--color-accent-ink); }
+.face { background-image: var(--brand-face); box-shadow: var(--brand-shadow); }
+.face:hover { filter: brightness(0.94); }
+.bar { background: var(--bar); }
+
+/* Hairlines between rows, none after the last. */
+.lines > * + *, .lines > ul > * + * { border-top: 1px solid var(--color-line); }
+
+/* Light falls on the top of every page. */
+main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), transparent 72%) no-repeat; }
+/* On phones it starts behind the header, which only blurs what slides under it. */
+@media (max-width: 899px), (max-height: 500px) { main:not(:has(.game-full, .game-solo, .game-head, .welcome)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, var(--color-base) 82%, transparent); } }
+@media (max-height: 500px) { main { padding-left: var(--rail); } main:not(:has(.game-full, .game-solo, .game-head, .welcome)) { margin-top: 0; padding-top: 0; } .topbar { display: none; } }
+
+/* In a layer, so that utilities can set the rest. */
+@layer components {
+  .col { width: 100%; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  @media (min-width: 600px) { .col { padding-inline: 24px; } }
+  @media (min-width: 900px) and (min-height: 501px) { .col { width: var(--col); padding-inline: 0; } }
+  /* The object and its commands. */
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  @media (min-width: 600px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) and (min-height: 501px) { .duo { gap: 40px; } }
+  .poster { height: 264px; border-radius: var(--radius-xl); }
+  /* A short phone: the object gives way, so that the main action stays in sight. */
+  @media (max-width: 599px) and (max-height: 700px) { .poster { height: 140px; --tall: 0.95 !important; } .duo { gap: 14px; } }
+  @media (min-width: 600px) { .poster { height: 340px; } }
+  @media (max-height: 500px) { .poster { height: max(220px, calc(100dvh - 92px)); } }
+  @media (min-width: 900px) and (min-height: 501px) { .poster { height: clamp(380px, 52dvh, 560px); } }
+}
+
+/* The public page: one poster per screen, on the same column as the app. */
+:root:has(.landing) { --sidebar: 0px; --tabbar: 0px; --rail: 0px; scroll-behavior: smooth; }
+.landing main { margin: 0 !important; padding: 0 !important; }
+.landing-bar { background: var(--color-base); }
+.landing-hero { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: min(calc(100svh - 64px - var(--badge)), 800px); padding-top: 24px; }
+.landing-words { container-type: inline-size; }
+.landing-words h1 { font-size: clamp(3rem, 16.2cqi, 6.5rem); line-height: 0.95; }
+/* The whole set, standing on one line; a phone shows it as two ranks. */
+.landing-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; align-items: end; border-bottom: 1px solid var(--color-line); }
+:root[data-theme='light'] .landing-set { --c-hi: #3a3a40; --c-lo: #141416; --c-foot-hi: #a4a4ab; --c-foot-lo: #7c7c84; --c-edge: #6a6a72; --c-under: #000; --c-foot-under: #55555c; }
+.landing-set svg { display: block; width: 100%; height: auto; }
+@media (min-width: 600px) { .landing-set { grid-template-columns: repeat(6, minmax(0, 1fr)); } .landing-hero { min-height: 0; } }
+.landing-last { min-height: 560px; padding-block: 48px; }
+.landing-knight { position: absolute; right: 16px; bottom: 32px; width: auto; height: 250px; }
+@media (min-width: 600px) { .landing-last { display: flex; align-items: center; min-height: 420px; } .landing-knight { right: 24px; bottom: 48px; height: calc(100% - 96px); } }
+@media (min-width: 900px) and (min-height: 501px) {
+  .landing-hero { min-height: min(calc(100svh - 80px), calc(var(--col) * 0.66)); gap: 48px; padding-top: 32px; }
+  .landing-words h1 { font-size: 12cqi; line-height: 0.92; }
+  .landing-last { min-height: 640px; } .landing-knight { right: 0; bottom: 64px; height: calc(100% - 128px); }
+}
+
+/* The brand cut. The gap rises at the angle of the knight's base. */
+@keyframes cut-in { from { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); } }
+@keyframes slide-l { from { transform: translateX(-7%); opacity: 0; } }
+@keyframes slide-r { from { transform: translateX(7%); opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.cut-in { animation: cut-in 300ms var(--ease-out); }
+.wipe { animation: wipe 300ms var(--ease-out); }
+.rise { animation: rise 240ms var(--ease-out) backwards; }
+.grow-x { transform-origin: left; animation: grow-x 300ms var(--ease-out) backwards; }
+/* The board below already answers while the duel is up. */
+.versus { pointer-events: none; }
+.versus[data-lifted='true'] { opacity: 0; transition: opacity 240ms ease-in; }
+
+/* Between screens: the page fades, named objects travel, the rest stays put. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(.page) { animation: 90ms ease-out both fade-out; }
+::view-transition-new(.page) { animation: 180ms var(--ease-out) 40ms both page-in; }
+::view-transition-group(.fly) { animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(.fly) { animation: 160ms ease-out both fade-out; height: 100%; object-fit: contain; }
+::view-transition-new(.fly) { animation: 160ms ease-out both fade-in; height: 100%; object-fit: contain; }
+.tabbar { view-transition-name: tabbar; }
+.topbar { view-transition-name: topbar; }
+::view-transition-group(tabbar), ::view-transition-group(topbar) { animation: none; z-index: 20; }
+::view-transition-old(tabbar), ::view-transition-old(topbar) { display: none; }
+::view-transition-new(tabbar), ::view-transition-new(topbar) { animation: none; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; } }
+:root[data-motion='off']::view-transition-group(*), :root[data-motion='off']::view-transition-old(*), :root[data-motion='off']::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; }
+
+/* The logo: both halves start joined, the lower ones slide into place, once. */
+.logo[data-run] .logo-base { animation: logo-base 280ms 120ms ease-out backwards; }
+.logo[data-run] .logo-low { animation: logo-low 280ms 120ms ease-out backwards; }
+@keyframes logo-base { from { transform: translate(-1.5px, -6.5px); } }
+@keyframes logo-low { from { transform: translate(-1.7px, -1.95px); } }
+@media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; } }
+:root[data-motion='off'] .logo * { animation: none !important; }
+
+/* A feat: the object arrives, then its new colour crosses it along the cut. */
+.feat[open] { animation: fade-in 200ms ease-out; }
+.feat-art { animation: feat-in 420ms var(--ease-out) backwards, feat-beat 300ms ease-out 1080ms; }
+.feat-turn { animation: feat-turn 520ms cubic-bezier(0.5, 0, 0.2, 1) 620ms backwards; clip-path: polygon(0 -2%, 100% -32%, 100% 132%, 0 132%); }
+.feat-text { animation: rise 300ms var(--ease-out) 980ms backwards; }
+@keyframes feat-in { from { opacity: 0; transform: scale(0.86); } }
+@keyframes feat-beat { 40% { transform: scale(1.045); } }
+@keyframes feat-turn { from { clip-path: polygon(0 132%, 100% 102%, 100% 132%, 0 132%); } }
+.versus .from-l { animation: slide-l 280ms var(--ease-out); }
+.versus .from-r { animation: slide-r 280ms var(--ease-out); }
+
+/* Evaluation bar: one element, turned on its side on phones. */
+.eval-bar { position: relative; overflow: hidden; background: var(--color-eval-b); width: 100%; height: 18px; }
+.eval-fill { position: absolute; inset: 0; background: var(--color-eval-w); transform-origin: left; transform: scaleX(var(--w)); transition: transform 240ms var(--ease-out); }
+.eval-text { position: absolute; inset-block: 0; display: grid; align-items: center; padding-inline: 6px; font: 500 10.5px/1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.eval-text[data-side='w'] { left: 0; color: #18181b; }
+.eval-text[data-side='b'] { right: 0; color: #e9e9ea; }
+.with-eval { display: flex; flex-direction: column; }
+@media (min-width: 900px), (max-height: 500px) {
+  .with-eval { flex-direction: row; gap: 8px; }
+  .with-eval > :last-child { flex: 1; min-width: 0; }
+  .eval-bar { width: 22px; height: auto; border-radius: 4px; flex-shrink: 0; }
+  .eval-fill { transform-origin: bottom; transform: scaleY(var(--w)); }
+  .eval-bar[data-flip='true'] .eval-fill { transform-origin: top; }
+  .eval-text { inset: auto 0; padding: 6px 0; justify-items: center; font-size: 9.5px; letter-spacing: -0.03em; }
+  .eval-bar .eval-text[data-side='w'], .eval-bar[data-flip='true'] .eval-text[data-side='b'] { left: 0; right: 0; bottom: 0; top: auto; }
+  .eval-bar .eval-text[data-side='b'], .eval-bar[data-flip='true'] .eval-text[data-side='w'] { left: 0; right: 0; top: 0; bottom: auto; }
+}
+/* Without colour, the object goes from shadow to light instead. */
+:root[data-palette='mono'] .feat-art > svg { filter: brightness(0.36); }
+:root[data-palette='mono'] .feat-turn svg { filter: grayscale(1) brightness(1.45); }

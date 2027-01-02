@@ -1,0 +1,8 @@
+{
+  "name": "@roque/coaching",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@roque/chess-core": "workspace:*", "@roque/analysis": "workspace:*" }
+}

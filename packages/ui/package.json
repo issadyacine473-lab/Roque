@@ -1,0 +1,28 @@
+{
+  "name": "@roque/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./brand": "./src/brand/index.tsx",
+    "./pieces": "./src/pieces/index.tsx",
+    "./themes": "./src/themes.ts",
+    "./board": "./src/board/index.ts",
+    "./cast": "./src/cast.tsx",
+    "./portraits": "./src/portraits.tsx",
+    "./icons": "./src/icons/index.tsx"
+  },
+  "dependencies": {
+    "@roque/chess-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
+  }
+}

@@ -1,0 +1,68 @@
+'use client';
+
+import { Symbol } from '@roque/ui/brand';
+import { Logo } from '@/components/ui/Logo';
+import { Icon } from '@roque/ui/icons';
+import { Bell, Search, Users } from 'lucide-react';
+import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { usePath } from '@/lib/usePath';
+import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
+import { useT } from '@/i18n';
+import { cx } from '@/lib/cx';
+import { features } from '@/lib/env';
+import { useIdentity } from '@/stores/identity';
+import { useSettings } from '@/stores/settings';
+import { isCurrent, TABS } from './destinations';
+import { openPalette } from './palette-store';
+
+const button = 'relative grid size-11 place-items-center rounded-full text-ink-2 transition-colors duration-100 active:bg-hover active:text-ink';
+
+export function TopBar() {
+  const t = useT();
+  const unread = useIdentity((s) => s.unread);
+  const { name, avatar } = useSettings();
+  const path = usePath();
+  if (path === '/play/board' || path === '/play/online' || path === '/start') return null;
+  return (
+    <header className="topbar sticky top-0 z-30 pl-4 pr-2 pt-[env(safe-area-inset-top)] desk:hidden">
+      <div className="flex h-14 items-center">
+        <Link href="/home" aria-label="ROQUE" className="rounded-sm text-ink"><Logo size={26} height={14} className="gap-2.5" /></Link>
+        <span className="ml-auto flex items-center">
+          <button type="button" onClick={openPalette} aria-label={t.palette.hint} className={button}><Search size={20} /></button>
+          {features.online ? (
+            <>
+              <Link href="/community" aria-label={t.nav.community} className={button}><Users size={20} /></Link>
+              <Link href="/notifications" aria-label={t.nav.notifications} className={button}><Bell size={20} />{unread > 0 && <span className="absolute right-2.5 top-2.5 size-2 rounded-full border border-base bg-accent" />}</Link>
+            </>
+          ) : null}
+          <Link href="/profile" aria-label={t.nav.profile} className={button}><PlayerAvatar name={name} avatar={avatar} size={30} /></Link>
+        </span>
+      </div>
+    </header>
+  );
+}
+
+/** Five places, one line. The knight stands for Play; the current place is simply the white one. */
+export function TabBar() {
+  const t = useT();
+  const path = usePath(), at = TABS.findIndex(({ href }) => isCurrent(path, href));
+  // A game takes the whole screen; the top of the page leads back.
+  if (path === '/play/board' || path === '/play/online' || path === '/start') return null;
+  return (
+    <nav aria-label={t.nav.main} className="tabbar bar fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(6px+env(safe-area-inset-bottom)+var(--badge))] pt-1.5 desk:hidden">
+      <div className="tabs relative mx-auto grid h-[54px] max-w-lg grid-cols-5">
+        {at >= 0 && <span aria-hidden="true" className="tab-mark tile absolute left-0 top-0 rounded-[20px]" style={{ '--at': at } as CSSProperties} />}
+        {TABS.map(({ key, href, icon }) => {
+          const current = isCurrent(path, href);
+          return (
+            <Link key={key} href={href} aria-current={current ? 'page' : undefined} className={cx('relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-[20px] text-[11px] leading-none transition-colors duration-100 focus-visible:outline-offset-[-3px]', current ? 'font-semibold text-ink' : 'font-medium text-ink-2 active:text-ink')}>
+              {icon === 'knight' ? <Symbol size={25} tone="mono" /> : <Icon name={icon} size={23} />}
+              <span className="max-w-full truncate">{t.nav[key]}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
