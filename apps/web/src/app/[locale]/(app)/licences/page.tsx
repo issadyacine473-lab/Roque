@@ -23,8 +23,8 @@ export default async function Licences({ params }: Props) {
   const t = await messagesFor((await params).locale);
   const l = t.licences;
   return (
-    <Page title={t.settings.licences} width="sm">
-      <div className="grid gap-8">
+    <Page title={t.settings.licences} width="lg">
+      <div className="gap-10 min-[1000px]:columns-2 [&>*]:mb-8 [&>*]:break-inside-avoid">
         <Section title={l.engine}>
           <p className="px-3 pb-2 pt-1 text-ink-2">{l.engineText}</p>
           <Rows items={[['Stockfish', 'GPL-3.0', 'https://github.com/nmrugg/stockfish.js'], [l.engineCopy, 'GPL-3.0', '/engine/COPYING.txt']]} />

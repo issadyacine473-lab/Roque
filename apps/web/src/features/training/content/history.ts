@@ -10,7 +10,7 @@ export const CLASSICS: Classic[] = [
     story: ['Morphy a vingt et un ans et joue dans une loge, pendant la représentation, contre deux amateurs qui se consultent. Chacun de ses coups développe une pièce ou ouvre une ligne.', 'Morphy is twenty-one and plays in a box during the performance, against two amateurs in consultation. Each of his moves develops a piece or opens a line.'],
     moves: 'e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#',
     moments: [
-      { ply: 13, san: 'Qb3', note: ['Une menace double : la dame vise f7 et b7.', 'A double threat: the queen eyes f7 and b7.'] },
+      { ply: 13, san: 'Qb3', note: ['Une menace double : la dame vise f7 et b7.', 'A double threat: the queen eyes f7 and b7.'] },
       { ply: 19, san: 'Nxb5', note: ['Le cavalier est donné pour deux pions et toutes les lignes vers le roi.', 'The knight is given for two pawns and every line to the king.'] },
       { ply: 23, san: 'O-O-O', note: ['La tour rejoint l’attaque et cloue le cavalier en même temps que le roi se met à l’abri.', 'The rook joins the attack on the pinned knight while the king reaches safety.'] },
       { ply: 25, san: 'Rxd7', note: ['Le défenseur disparaît, l’autre tour prend la relève.', 'The defender goes, and the other rook takes over.'] },
@@ -23,7 +23,7 @@ export const CLASSICS: Classic[] = [
     story: ['Une partie amicale, jouée en marge du premier tournoi international. Anderssen y donne un fou, ses deux tours, puis sa dame.', 'A friendly game played alongside the first international tournament. Anderssen gives up a bishop, both rooks, then his queen.'],
     moves: 'e4 e5 f4 exf4 Bc4 Qh4+ Kf1 b5 Bxb5 Nf6 Nf3 Qh6 d3 Nh5 Nh4 Qg5 Nf5 c6 g4 Nf6 Rg1 cxb5 h4 Qg6 h5 Qg5 Qf3 Ng8 Bxf4 Qf6 Nc3 Bc5 Nd5 Qxb2 Bd6 Bxg1 e5 Qxa1+ Ke2 Na6 Nxg7+ Kd8 Qf6+ Nxf6 Be7#',
     moments: [
-      { ply: 21, san: 'Rg1', note: ['Le fou reste en prise : enfermer la dame vaut davantage.', 'The bishop is left hanging: trapping the queen matters more.'] },
+      { ply: 21, san: 'Rg1', note: ['Le fou reste en prise : enfermer la dame vaut davantage.', 'The bishop is left hanging: trapping the queen matters more.'] },
       { ply: 33, san: 'Nd5', note: ['Les pièces convergent vers le roi pendant que la dame noire va se servir.', 'The pieces converge on the king while the black queen goes shopping.'] },
       { ply: 35, san: 'Bd6', note: ['Le coup célèbre. Le fou barre la fuite et laisse les deux tours en prise.', 'The famous move. The bishop cuts off the king and leaves both rooks hanging.'] },
       { ply: 37, san: 'e5', note: ['La dame noire ne reviendra plus défendre g7.', 'The black queen can no longer come back to guard g7.'] },
@@ -38,9 +38,9 @@ export const CLASSICS: Classic[] = [
     moments: [
       { ply: 33, san: 'Nf6+', note: ['Le sacrifice ouvre la colonne e, où le roi est resté.', 'The sacrifice opens the e-file, where the king still stands.'] },
       { ply: 37, san: 'Rad1', note: ['Un coup tranquille au milieu de la tempête, qui laisse le cavalier en prise.', 'A quiet move in the storm, leaving the knight hanging.'] },
-      { ply: 39, san: 'Rxe7+', note: ['Les Noirs menacent mat : il faut aller plus vite qu’eux.', 'Black threatens mate: White has to be faster.'] },
+      { ply: 39, san: 'Rxe7+', note: ['Les Noirs menacent mat : il faut aller plus vite qu’eux.', 'Black threatens mate: White has to be faster.'] },
       { ply: 41, san: 'Qxd7+', note: ['La dame attire le roi sur une case où un double échec l’attend.', 'The queen drags the king onto a square where a double check awaits.'] },
-      { ply: 43, san: 'Bf5+', note: ['Double échec : le roi doit bouger.', 'Double check: the king must move.'] },
+      { ply: 43, san: 'Bf5+', note: ['Double échec : le roi doit bouger.', 'Double check: the king must move.'] },
       { ply: 47, san: 'Bxe7#', note: ['Mat, alors que les Noirs matent au coup suivant.', 'Mate, one move before Black gives it.'] },
     ],
   },
@@ -52,7 +52,7 @@ export const CLASSICS: Classic[] = [
       { ply: 29, san: 'Bxh7+', note: ['Le premier fou emporte un pion du roque.', 'The first bishop takes a pawn from the castle.'] },
       { ply: 33, san: 'Bxg7', note: ['Le second emporte l’autre. Il ne reste rien devant le roi.', 'The second takes the other. Nothing is left in front of the king.'] },
       { ply: 37, san: 'Rf3', note: ['La tour monte, et la menace est mat.', 'The rook lifts, and the threat is mate.'] },
-      { ply: 43, san: 'Qd7', note: ['Le point de la combinaison : les deux fous noirs sont attaqués.', 'The point of it all: both black bishops are attacked.'] },
+      { ply: 43, san: 'Qd7', note: ['Le point de la combinaison : les deux fous noirs sont attaqués.', 'The point of it all: both black bishops are attacked.'] },
     ],
   },
   {
@@ -62,7 +62,7 @@ export const CLASSICS: Classic[] = [
     moments: [
       { ply: 40, san: 'Ng4', note: ['Le cavalier entre en jeu. Le prendre ouvre la ligne vers h2.', 'The knight enters. Taking it opens the line to h2.'] },
       { ply: 42, san: 'Qh4', note: ['La menace est mat en h2, et g3 affaiblit la grande diagonale.', 'Mate on h2 is threatened, and g3 weakens the long diagonal.'] },
-      { ply: 44, san: 'Rxc3', note: ['La dame est en prise ; Rubinstein élimine un défenseur de e4.', 'The queen hangs; Rubinstein removes a defender of e4.'] },
+      { ply: 44, san: 'Rxc3', note: ['La dame est en prise ; Rubinstein élimine un défenseur de e4.', 'The queen hangs; Rubinstein removes a defender of e4.'] },
       { ply: 46, san: 'Rd2', note: ['La deuxième tour détourne la dame blanche du fou.', 'The second rook pulls the white queen away from the bishop.'] },
       { ply: 50, san: 'Rh3', note: ['Le mat en h2 ne peut plus être paré.', 'Mate on h2 can no longer be stopped.'] },
     ],

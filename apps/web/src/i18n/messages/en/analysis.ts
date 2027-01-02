@@ -54,7 +54,7 @@ export const analysis: typeof reference = {
       ['Explanations', 'The coach names a motif only once it has been checked on the board: a piece that can really be taken, a fork that wins material, a mate shown by the line. Otherwise it simply says the position gets worse. Every explanation can be played out.', 'Deep strategic reasons are beyond these rules. They are flagged without being explained.'],
       ['ROQUE DNA', 'Eight dimensions, computed from countable facts in your analysed games: moves into the enemy camp, critical positions solved, accuracy in calm positions, worse positions saved, endgames converted, time left. Each dimension needs a minimum number of observations, shown until it is reached.', 'These scores describe a way of playing over a sample. They are not a rating and stay fragile under thirty games.'],
     ],
-    limits: 'Limit',
+    limits: 'Limit:',
   },
   dna: {
     title: 'ROQUE DNA', lead: 'The way you play, measured on your analysed games.',

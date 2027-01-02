@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 1er janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
+Mis à jour le 2 janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
 Rien en cours. Tout ce qui suit est commité.
 

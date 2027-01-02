@@ -48,7 +48,7 @@ export function TabBar() {
   // A game takes the whole screen; the top of the page leads back.
   if (path === '/play/board' || path === '/play/online') return null;
   return (
-    <nav aria-label={t.nav.main} className="tabbar glass fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[26px] p-1.5 shadow-pop min-[900px]:hidden">
+    <nav aria-label={t.nav.main} className="tabbar bar fixed inset-x-3 bottom-[calc(10px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg rounded-[26px] p-1.5 shadow-pop min-[900px]:hidden">
       <div className="mx-auto grid h-[54px] grid-cols-5">
         {TABS.map(({ key, href, icon }) => {
           const current = isCurrent(path, href);

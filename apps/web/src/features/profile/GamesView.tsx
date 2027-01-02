@@ -29,7 +29,7 @@ export function GamesView() {
   };
   const filters: Filter[] = ['all', 'computer', ...(features.online ? ['online' as const] : []), 'import'];
   return (
-    <Page title={t.you.historyAll} width="sm">
+    <Page title={t.you.historyAll}>
       <div className="mb-4"><Segmented label={t.you.history} value={filter} onChange={(f) => { setFilter(f); setLimit(STEP); }} options={filters.map((value) => ({ value, label: t.you.filter[value] }))} /></div>
       {games && (
         <div>

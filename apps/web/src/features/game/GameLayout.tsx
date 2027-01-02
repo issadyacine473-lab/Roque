@@ -21,7 +21,7 @@ export function GameLayout({ top, board, bottom, side, strip, bar, fit, head }: 
         {bottom}
         {strip && <div className="min-[900px]:hidden">{strip}</div>}
         {head && <span className="game-air" />}
-        {bar && <div className="px-3 pt-2 min-[900px]:hidden"><div className={'on-card rounded-lg border border-line bg-deep p-1'}>{bar}</div></div>}
+        {bar && <div className="px-3 pt-2 min-[900px]:hidden"><div className="on-card sheet">{bar}</div></div>}
       </div>
       <aside className={cx('game-side on-card', fit && 'game-side-fit')}>{side}</aside>
     </div>
