@@ -6,3 +6,5 @@ export const SUPABASE_REGION = process.env.NEXT_PUBLIC_SUPABASE_REGION || null;
 /** How to reach whoever runs the site, shown on the privacy page. */
 export const CONTACT = process.env.NEXT_PUBLIC_CONTACT || null;
 export const features = { online: SUPABASE_URL !== null && SUPABASE_KEY !== null };
+/** Who serves the pages, named on the privacy page. Set by `scripts/static.mjs`. */
+export const HOST = process.env.NEXT_PUBLIC_HOST || 'Netlify';

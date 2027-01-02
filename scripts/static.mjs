@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), out = `${root}apps/web/out`;
 rmSync(out, { recursive: true, force: true });
-const built = spawnSync('pnpm', ['--filter', '@roque/web', 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, ROQUE_STATIC: '1' } });
+const built = spawnSync('pnpm', ['--filter', '@roque/web', 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, ROQUE_STATIC: '1', NEXT_PUBLIC_HOST: 'Cloudflare' } });
 if (built.status !== 0) process.exit(built.status ?? 1);
 
 const { rules } = await import('../apps/web/headers.ts');

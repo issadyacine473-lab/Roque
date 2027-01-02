@@ -2,7 +2,7 @@
 
 Mis à jour le 2 janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone, une adresse de contact pour la page de confidentialité (`NEXT_PUBLIC_CONTACT`), un nom de domaine avant d'ouvrir aux moteurs de recherche. Ne touche à aucun autre de ses projets Supabase. Tout ce qui suit est commité.
+Site en ligne : https://roque.playroque.workers.dev (voir « Mise en ligne »). L'ancien, https://roque-echecs-h1tn.netlify.app, reste en service avec la version précédente. En attente de l'utilisateur : ses retours sur téléphone, une adresse de contact pour la page de confidentialité (`NEXT_PUBLIC_CONTACT`), un nom de domaine avant d'ouvrir aux moteurs de recherche. Ne touche à aucun autre de ses projets Supabase. Tout ce qui suit est commité.
 
 ## Lancer
 
@@ -56,11 +56,11 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 - `@netlify/plugin-nextjs` doit rester déclaré : sans lui, Netlify ne reconnaît pas Next.js et tout répond 404.
 - L'offre gratuite impose la pastille « Powered by Netlify » aux équipes créées depuis le 30 octobre 2026, ce qui est le cas de celle-ci. L'utilisateur veut la retirer : il faut une offre payante, une équipe plus ancienne ou un autre hébergeur, à lui de choisir. Ne la masque pas en CSS : `--badge` (`globals.css`) lui réserve sa place quand elle est là.
 - Projet `playroque` (https://playroque.netlify.app), créé le 2 janvier avec l'accord de l'utilisateur dans une autre de ses équipes, plus ancienne, où la pastille peut être désactivée. Encore vide : cette équipe a épuisé ses crédits gratuits du mois (« account credit usage exceeded »), ils reviennent sans doute le 11 janvier. Ses crédits sont partagés avec d'autres sites de l'utilisateur : ne touche pas à ces sites, et un envoi en production coûte 15 crédits sur 300. L'ancien site reste en service.
-- Cloudflare, accepté par l'utilisateur le 2 janvier pour se passer de la pastille : offre gratuite, rien d'encore publié. Il manque au connecteur le droit d'écrire des Workers (`workers-scripts.write`), que seul l'utilisateur peut donner. Tout le reste est prêt :
-  - `pnpm build:static` écrit le site en simples fichiers dans `apps/web/out` (397 fichiers, 12 Mo ; limite gratuite : 20 000 fichiers). Les fichiers sont servis sans quota ; seules les pages passent par `cloudflare/worker.mjs`, qui choisit la langue (100 000 appels par jour).
+- **Cloudflare, adresse principale** : https://roque.playroque.workers.dev, en ligne depuis le 2 janvier, sans pastille. Offre gratuite, compte créé par l'utilisateur pour cela, Worker `roque`. Ne passe pas à une offre payante.
+  - `pnpm build:static` écrit le site en simples fichiers dans `apps/web/out` (environ 400 fichiers, 12 Mo ; limite gratuite : 20 000 fichiers). Les fichiers sont servis sans quota ; seules les pages passent par `apps/web/cloudflare/worker.mjs`, qui choisit la langue (100 000 appels par jour).
   - Dans ce mode, `page.export.tsx` remplace `page.node.tsx` et `proxy.node.ts` est ignoré (`pageExtensions` dans `next.config.ts`). Une route à paramètre a besoin des deux. Les en-têtes sont dans `headers.ts`, communs aux deux hébergeurs.
   - Essai en local : `pnpm build:e2e:static && E2E_STATIC=1 pnpm test:e2e` (émulateur officiel, 32 parcours sur 32).
-  - Variables pour la vraie version : celles de `netlify.toml`, plus `NEXT_PUBLIC_SITE_URL` et `ROQUE_NOINDEX=1` tant que l'adresse est provisoire. Ne publie pas sur une offre payante.
+  - Publier : construis avec les variables `NEXT_PUBLIC_*` de `netlify.toml`, `NEXT_PUBLIC_SITE_URL=https://roque.playroque.workers.dev` et `ROQUE_NOINDEX=1` tant que l'adresse est provisoire, puis suis les trois étapes décrites en tête de `scripts/cloudflare.mjs` (connecteur Cloudflare, sans clé) ou `npx wrangler deploy` (avec une clé). Une publication est gratuite.
 - Les projets `roque-chess` et `roque-realtime` de la même équipe sont vides et n'ont pas été créés par Claude Code : n'y touche pas sans l'accord de l'utilisateur.
 
 - Supabase, projet gratuit `roque` (`sqwwivnsztqtznibfoql`, Paris) : base et fonction `play`. Limites de l'offre gratuite : 500 000 appels par mois, 200 connexions simultanées, et mise en pause après une semaine sans activité.
