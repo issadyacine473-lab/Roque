@@ -1,6 +1,7 @@
 'use client';
 
-import { Symbol, Wordmark } from '@roque/ui/brand';
+import { Symbol } from '@roque/ui/brand';
+import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@roque/ui/icons';
 import { Bell, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react';
 import Link from 'next/link';
@@ -42,7 +43,7 @@ export function Sidebar() {
   return (
     <aside className="sidebar fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar)] flex-col bg-base max-[899px]:hidden">
       <div className="side-head flex h-[68px] shrink-0 items-center px-5">
-        <Link href="/home" aria-label="ROQUE" className="flex items-center gap-3 rounded-sm text-ink"><Symbol size={28} tone="mono" /><Wordmark height={15} className="side-label text-ink" /></Link>
+        <Link href="/home" aria-label="ROQUE" className="rounded-sm text-ink"><Logo size={28} height={15} className="gap-3" nameClass="side-label" /></Link>
       </div>
       <nav aria-label={t.nav.main} className="flex flex-1 flex-col overflow-y-auto overflow-x-clip px-3 pb-4 no-scrollbar">
         <div className="grid gap-0.5">{PRIMARY.map(item)}</div>

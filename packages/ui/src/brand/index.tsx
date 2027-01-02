@@ -1,4 +1,4 @@
-import { SYMBOL, WORDMARK } from './paths.ts';
+import { SYMBOL } from './paths.ts';
 
 export { SYMBOL, WORDMARK } from './paths.ts';
 
@@ -20,22 +20,5 @@ export function Symbol({ size = 24, tone = 'brand', className, title }: MarkProp
       <path d={head} fill={tone === 'brand' ? '#ff9580' : 'currentColor'} />
       <path d={base} fill={tone === 'brand' ? '#cf6852' : 'currentColor'} />
     </svg>
-  );
-}
-
-export function Wordmark({ height = 14, className, title }: { height?: number; className?: string; title?: string }) {
-  return (
-    <svg height={height * (26 / 24)} viewBox={`0 -1 ${WORDMARK.width} 26`} className={className} fill="currentColor" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} aria-label={title}>
-      <path d={WORDMARK.d} />
-    </svg>
-  );
-}
-
-export function Logo({ height = 24, className }: { height?: number; className?: string }) {
-  return (
-    <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: height * 0.34 }} role="img" aria-label="ROQUE">
-      <Symbol size={height} />
-      <Wordmark height={height * 0.56} />
-    </span>
   );
 }

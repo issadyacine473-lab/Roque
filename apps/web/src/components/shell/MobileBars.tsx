@@ -1,6 +1,7 @@
 'use client';
 
-import { Symbol, Wordmark } from '@roque/ui/brand';
+import { Symbol } from '@roque/ui/brand';
+import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@roque/ui/icons';
 import { Bell, MessageCircle, Search } from 'lucide-react';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ export function TopBar() {
   return (
     <header className="topbar sticky top-0 z-30 pl-4 pr-2 pt-[env(safe-area-inset-top)] min-[900px]:hidden">
       <div className="flex h-14 items-center">
-        <Link href="/home" aria-label="ROQUE" className="flex items-center gap-2.5 rounded-sm text-ink"><Symbol size={26} tone="mono" /><Wordmark height={14} /></Link>
+        <Link href="/home" aria-label="ROQUE" className="rounded-sm text-ink"><Logo size={26} height={14} className="gap-2.5" /></Link>
         <span className="ml-auto flex items-center">
           <button type="button" onClick={openPalette} aria-label={t.palette.hint} className={button}><Search size={20} /></button>
           {features.community ? (

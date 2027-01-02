@@ -358,6 +358,17 @@ main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), tr
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; } }
 :root[data-motion='off']::view-transition-group(*), :root[data-motion='off']::view-transition-old(*), :root[data-motion='off']::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; }
 
+/* The logo: both halves start joined, a blade runs along the cut, the lower half slides away behind it. */
+.logo-blade { fill: none; stroke: var(--color-accent); stroke-dasharray: 0.4 2; stroke-dashoffset: -1.2; animation: logo-blade 220ms 200ms ease-in backwards; }
+.logo > :last-child .logo-blade { animation-duration: 420ms; animation-delay: 340ms; animation-timing-function: linear; }
+.logo[data-run] .logo-base { animation: logo-base 280ms 330ms cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+.logo[data-run] .logo-low { animation: logo-low 280ms calc(440ms + var(--i) * 62ms) cubic-bezier(0.2, 1.3, 0.4, 1) backwards; }
+@keyframes logo-blade { from { stroke-dashoffset: 0.41; } }
+@keyframes logo-base { from { transform: translate(-1.5px, -6.5px); } }
+@keyframes logo-low { from { transform: translate(-1.7px, -1.95px); } }
+@media (prefers-reduced-motion: reduce) { .logo * { animation: none !important; } }
+:root[data-motion='off'] .logo * { animation: none !important; }
+
 /* A feat: the object arrives, then its new colour crosses it along the cut. */
 .feat[open] { animation: fade-in 200ms ease-out; }
 .feat-art { animation: feat-in 420ms var(--ease-out) backwards, feat-beat 300ms ease-out 1080ms; }
