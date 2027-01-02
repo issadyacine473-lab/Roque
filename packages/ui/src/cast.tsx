@@ -3,7 +3,7 @@ import { useId } from 'react';
 /** Lit and shaded end of the head, the same for the foot, the lit edge, then the thickness under each. */
 const CAST = {
   silver: ['#ffffff', '#dfe1e5', '#95a0a8', '#6c7881', '#ffffff', '#7f8a92', '#414b53'],
-  emerald: ['#63eaa4', '#3dce8c', '#0a7f55', '#05613f', '#b4fbd9', '#11774d', '#033322'],
+  salmon: ['#ffc0b1', '#ff9580', '#cf6852', '#a84834', '#ffe4dd', '#c25f4a', '#6b2a1c'],
 } as const;
 export type CastTone = keyof typeof CAST;
 
@@ -21,7 +21,7 @@ export function Cast({ viewBox, head, foot, slot, unit, tone = 'silver', classNa
     </>
   );
   return (
-    <svg viewBox={viewBox} className={tone === 'emerald' ? `hue ${className ?? ''}` : className} aria-hidden="true">
+    <svg viewBox={viewBox} className={tone === 'salmon' ? `hue ${className ?? ''}` : className} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}h`} x1="0.15" y1="0.05" x2="0.85" y2="1"><stop stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient>
         <linearGradient id={`${id}f`} x1="0.1" y1="0.1" x2="0.9" y2="1"><stop stopColor={footHi} /><stop offset="1" stopColor={footLo} /></linearGradient>

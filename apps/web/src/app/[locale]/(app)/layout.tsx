@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Boot } from '@/components/shell/Boot';
 import { CommandPalette } from '@/components/shell/CommandPalette';
 import { TabBar, TopBar } from '@/components/shell/MobileBars';
+import { PageFade } from '@/components/shell/PageFade';
 import { Sidebar } from '@/components/shell/Sidebar';
 import { OnlineBridge } from '@/features/online/OnlineBridge';
 import { features } from '@/lib/env';
@@ -16,7 +17,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
       <Boot />
       <Sidebar />
       <TopBar />
-      <main id="main" tabIndex={-1} className="min-h-dvh pb-[var(--tabbar)] outline-none transition-[padding] duration-200 ease-out min-[900px]:pl-[var(--sidebar)]">{children}</main>
+      <main id="main" tabIndex={-1} className="min-h-dvh pb-[var(--tabbar)] outline-none transition-[padding] duration-200 ease-out min-[900px]:pl-[var(--sidebar)]"><PageFade>{children}</PageFade></main>
       <TabBar />
       <CommandPalette />
       {features.online && <OnlineBridge />}

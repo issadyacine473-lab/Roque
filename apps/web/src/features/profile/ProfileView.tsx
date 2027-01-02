@@ -76,7 +76,7 @@ function Body({ own }: { own: Personal }) {
 function Summary({ own }: { own: Personal }) {
   const t = useT();
   const all = tally(own.games);
-  const parts = [[t.me.wins, all.wins, 'bg-emerald'], [t.me.draws, all.draws, 'bg-ink-3'], [t.me.losses, all.losses, 'bg-line-strong']] as const;
+  const parts = [[t.me.wins, all.wins, 'bg-accent'], [t.me.draws, all.draws, 'bg-ink-3'], [t.me.losses, all.losses, 'bg-line-strong']] as const;
   return (
     <section className="sheet flex flex-col justify-between gap-8 !p-5 [&>*]:!px-0 min-[900px]:!p-8">
       <p className="grid gap-2"><span className="figure text-[5rem] min-[900px]:text-[7rem]">{all.games}</span><span className="text-ink-2">{t.me.played(all.games)}</span></p>
@@ -96,7 +96,7 @@ function Dna() {
   return (
     <Link href="/profile/dna" className="sheet group grid content-between gap-5 !p-5 min-[900px]:!p-8">
       <span className="flex items-center justify-between"><span className="headline text-[1.375rem] min-[900px]:text-[1.5rem]">{dna?.profile ? t.dna.profiles[dna.profile] : t.me.dna}</span><ChevronRight size={20} className="text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" /></span>
-      {dna ? <Radar dna={dna} /> : <span className="grid gap-3"><span className="text-ink-2">{t.dnaLock.text}</span><Bar value={count / DNA_MINIMUM} tone="emerald" /><span className="text-small font-semibold">{t.dnaLock.progress(count, DNA_MINIMUM)}</span></span>}
+      {dna ? <Radar dna={dna} /> : <span className="grid gap-3"><span className="text-ink-2">{t.dnaLock.text}</span><Bar value={count / DNA_MINIMUM} tone="salmon" /><span className="text-small font-semibold">{t.dnaLock.progress(count, DNA_MINIMUM)}</span></span>}
     </Link>
   );
 }

@@ -110,7 +110,7 @@ export function SettingsView() {
             <div className="sheet mt-8 !px-2 !py-2">
               <Row label={l.tones}><Select value={s.tones} className="w-full sm:w-56 [&>select]:w-full" aria-label={l.tones} onChange={(e) => s.set({ tones: e.target.value as typeof s.tones })}><option value="board">{l.tonesBoard}</option>{THEME_IDS.map((id) => <option key={id} value={id}>{t.themes[id]}</option>)}</Select></Row>
               <Row label={l.pieces}><Segmented label={l.pieces} value={s.pieces} onChange={(pieces) => s.set({ pieces })} options={PIECE_STYLES.map((value) => ({ value, label: l.pieceStyles[value] }))} /></Row>
-              <Row label={l.accent}><Segmented label={l.accent} value={s.accent} onChange={(accent) => s.set({ accent })} options={(['theme', 'emerald', 'gold', 'blue'] as const).map((value) => ({ value, label: l.accents[value] }))} /></Row>
+              <Row label={l.accent}><Segmented label={l.accent} value={s.accent} onChange={(accent) => s.set({ accent })} options={(['theme', 'salmon', 'gold', 'blue'] as const).map((value) => ({ value, label: l.accents[value] }))} /></Row>
               <Row label={l.animation}><Segmented label={l.animation} value={s.animation} onChange={(animation) => s.set({ animation })} options={(['none', 'fast', 'normal'] as const).map((value) => ({ value, label: l.animations[value] }))} /></Row>
               <Switch label={l.coordinates} checked={s.coordinates} onChange={(coordinates) => s.set({ coordinates })} />
               <Switch label={l.targets} checked={s.targets} onChange={(targets) => s.set({ targets })} />

@@ -70,7 +70,7 @@ export function TacticsView() {
         <>
           <div title={t.training.strengthHint}>
             <p className="text-small text-ink-2">{t.training.strength}</p>
-            <p className="flex items-baseline gap-2"><span className="figure text-[3.5rem]">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-emerald' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
+            <p className="flex items-baseline gap-2"><span className="figure text-[3.5rem]">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-accent' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
           </div>
           <label className="grid gap-1.5 text-small text-ink-2">{t.training.theme}
             <Select value={theme ?? ''} className="w-full [&>select]:w-full" onChange={(e) => router.replace(e.target.value ? `/training/tactics?theme=${e.target.value}` : '/training/tactics', { scroll: false })}>

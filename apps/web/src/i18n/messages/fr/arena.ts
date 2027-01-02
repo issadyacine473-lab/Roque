@@ -7,7 +7,7 @@ export const arena = {
     title: 'Compétition', lead: 'Tes classements, tes adversaires et les défis de la semaine.', rating: 'Classement', ratingIn: (pace: string) => `Classement ${pace.toLowerCase()}`, estimated: 'Estimé contre l’ordinateur', provisional: 'Provisoire', peak: 'Record', games: 'Parties', none: 'Pas encore classé',
     how: 'Ce classement est calculé sur cet appareil, à partir de tes parties à la pendule contre des adversaires dont la force a été mesurée. Les parties sans pendule, Chess960 ou depuis une position choisie ne comptent pas. Ce n’est pas un Elo officiel.',
     placement: (n: number) => `Encore ${n} partie${s(n)} à la pendule pour obtenir un palier`, toNext: (points: number, tier: string) => `${points} points avant ${tier}`, top: 'Dernier palier atteint', start: 'Jouer une partie classante', ladders: 'Par cadence', noGames: 'Aucune partie', evolution: 'Évolution', tiers: 'Paliers', from: (n: number) => `Dès ${n}`, below: (n: number) => `Moins de ${n}`, you: 'Tu es ici',
-    tier: { slate: 'Ardoise', basalt: 'Basalte', graphite: 'Graphite', steel: 'Acier', titanium: 'Titane', silver: 'Argent', ivory: 'Ivoire', emerald: 'Émeraude', obsidian: 'Obsidienne' } as Record<TierId, string>,
+    tier: { slate: 'Ardoise', basalt: 'Basalte', graphite: 'Graphite', steel: 'Acier', titanium: 'Titane', silver: 'Argent', ivory: 'Ivoire', salmon: 'Corail', obsidian: 'Obsidienne' } as Record<TierId, string>,
     records: 'Records', bestStreak: 'Victoires de suite', strongest: 'Plus fort adversaire battu', quickest: 'Victoire la plus rapide', longest: 'Partie la plus longue', accuracy: 'Précision moyenne', inMoves: (n: number) => `${n} coup${s(n)}`,
     rivals: 'Face à face', against: 'Adversaire', results: 'V / N / D', form: 'Forme', never: 'Jamais affronté',
   },
@@ -41,12 +41,20 @@ export const arena = {
     } as Record<string, string[]>,
   },
   versus: { label: (a: string, b: string) => `${a} contre ${b}`, meetings: (n: number) => (n === 0 ? 'Première rencontre' : `${n + 1}e rencontre`), noClock: 'Sans pendule' },
+  feat: {
+    beaten: (name: string) => `Tu as battu ${name}`, next: (name: string, level: string) => `Prochain adversaire : ${name}, ${level}`, all: 'Tu as battu les huit adversaires.', tier: (name: string) => `Palier ${name}`, rating: (value: number, pace: string) => `${value} en ${pace}`, go: 'Continuer',
+  },
+  welcome: {
+    title: 'Bienvenue', step: (n: number) => `Étape ${n} sur 3`, skip: 'Passer', back: 'Retour', level: 'Tu joues depuis quand ?',
+    levels: { new: ['Je découvre', 'On commence doucement'], rules: ['Je connais les règles', 'Quelques parties à mon actif'], often: ['Je joue régulièrement', 'En ligne ou entre amis'], club: ['Je joue en club', 'Ou à un bon niveau'] } as Record<string, [string, string]>,
+    foe: 'Ton premier adversaire', easier: 'Plus facile', harder: 'Plus fort', pick: (name: string) => `Affronter ${name}`, you: 'Et toi ?', name: 'Ton nom', nameHint: 'Il reste sur cet appareil.', piece: 'Ta pièce', go: 'Jouer', learn: 'Apprendre les règles d’abord',
+  },
   after: {
     accuracy: 'Précision', moves: 'Coups', time: 'Durée', rating: 'Classement', share: 'Partager', saved: 'Partie enregistrée dans ton historique', analysing: 'Lecture de la partie', moments: 'Moments clés', best: 'Meilleur coup', worst: 'Tournant', again: 'Revanche', fresh: 'Nouvelle partie', analyse: 'Analyser', shareText: (a: string, b: string, r: string) => `${a} contre ${b} (${r}) sur ROQUE`, copied: 'Partie copiée, prête à partager', close: 'Revoir l’échiquier', open: 'Voir le résultat', wonBy: (n: number) => `en ${n} coups`,
   },
   me: {
     tabs: { summary: 'Résumé', games: 'Parties', stats: 'Chiffres', medals: 'Distinctions' } as Record<string, string>, played: (n: number) => `partie${s(n)} terminée${s(n)}`,
-    title: 'Profil', banner: 'Bannière', banners: { cut: 'Diagonale', knight: 'Cavalier', board: 'Échiquier', crown: 'Couronne', emerald: 'Émeraude' } as Record<string, string>, locked: { crown: 'Gagne cinq parties', emerald: 'Atteins sept jours de suite' } as Record<string, string>, since: (date: string) => `Joue sur ROQUE depuis ${date}`, fresh: 'Nouveau sur ROQUE', summary: 'Bilan', ratio: 'Résultats', wins: 'Victoires', draws: 'Nulles', losses: 'Défaites', playtime: 'Temps de jeu', current: 'Série en cours', wonInRow: (n: number) => `${n} victoire${s(n)} de suite`, favourites: 'Ouvertures jouées', favouriteRow: (n: number, pct: number) => `${n} partie${s(n)}, ${pct} % des points`, distinctions: 'Distinctions', distinctionsNext: 'Prochaine distinction', locks: 'À débloquer', puzzleLevel: 'Niveau tactique', bestRush: 'Meilleure série', history: 'Historique', dna: 'ROQUE DNA', lastDays: 'Trente derniers jours', avatar: 'Avatar', privacy: 'Profil gardé sur cet appareil. Personne d’autre ne le voit.',
+    title: 'Profil', banner: 'Bannière', banners: { cut: 'Diagonale', knight: 'Cavalier', board: 'Échiquier', crown: 'Couronne', salmon: 'Corail' } as Record<string, string>, locked: { crown: 'Gagne cinq parties', salmon: 'Atteins sept jours de suite' } as Record<string, string>, since: (date: string) => `Joue sur ROQUE depuis ${date}`, fresh: 'Nouveau sur ROQUE', summary: 'Bilan', ratio: 'Résultats', wins: 'Victoires', draws: 'Nulles', losses: 'Défaites', playtime: 'Temps de jeu', current: 'Série en cours', wonInRow: (n: number) => `${n} victoire${s(n)} de suite`, favourites: 'Ouvertures jouées', favouriteRow: (n: number, pct: number) => `${n} partie${s(n)}, ${pct} % des points`, distinctions: 'Distinctions', distinctionsNext: 'Prochaine distinction', locks: 'À débloquer', puzzleLevel: 'Niveau tactique', bestRush: 'Meilleure série', history: 'Historique', dna: 'ROQUE DNA', lastDays: 'Trente derniers jours', avatar: 'Avatar', privacy: 'Profil gardé sur cet appareil. Personne d’autre ne le voit.',
   },
   dnaLock: {
     always: 'Depuis le début', everyPace: 'Toute cadence',

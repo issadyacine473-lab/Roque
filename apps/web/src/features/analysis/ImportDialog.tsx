@@ -41,7 +41,7 @@ export function ImportDialog({ open, onClose, onTree }: { open: boolean; onClose
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); read(text); }}>
           <Field label={t.analysis.importHint} error={error}>{({ id, describedBy, invalid }) => <Textarea id={id} aria-describedby={describedBy} aria-invalid={invalid} rows={9} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} className="font-mono text-small" />}</Field>
           <div className="flex items-center justify-between gap-2">
-            <label className="inline-flex h-9 items-center rounded-md px-2 text-body text-ink-2 hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-emerald">{t.analysis.importFile}<input type="file" accept=".pgn,.fen,.txt" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { const content = await file.text(); setText(content.slice(0, 200_000)); read(content); } e.target.value = ''; }} /></label>
+            <label className="inline-flex h-9 items-center rounded-md px-2 text-body text-ink-2 hover:text-ink has-focus-visible:outline-2 has-focus-visible:outline-accent">{t.analysis.importFile}<input type="file" accept=".pgn,.fen,.txt" className="sr-only" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { const content = await file.text(); setText(content.slice(0, 200_000)); read(content); } e.target.value = ''; }} /></label>
             <Button variant="primary" type="submit" disabled={!text.trim()}>{t.analysis.importAction}</Button>
           </div>
         </form>

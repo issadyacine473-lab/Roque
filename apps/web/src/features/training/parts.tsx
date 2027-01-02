@@ -38,7 +38,7 @@ export function SolverBoard({ solver, label }: { solver: Solver; label?: string 
 /** Filled once learned, an empty ring until then. */
 export function Done({ done }: { done?: boolean }) {
   const t = useT();
-  return <span className={cx('grid size-7 shrink-0 place-items-center rounded-sm', done ? 'bg-emerald text-emerald-ink' : 'border-2 border-line-strong')}>{done && <Check size={16} strokeWidth={2.6} role="img" aria-label={t.training.step.done} />}</span>;
+  return <span className={cx('grid size-7 shrink-0 place-items-center rounded-sm', done ? 'bg-accent text-accent-ink' : 'border-2 border-line-strong')}>{done && <Check size={16} strokeWidth={2.6} role="img" aria-label={t.training.step.done} />}</span>;
 }
 
 export function TurnMark({ color }: { color: Color }) {
@@ -49,7 +49,7 @@ export function TurnMark({ color }: { color: Color }) {
 export function SolverStatus({ solver, prompt, onNext, children }: { solver: Solver; prompt?: string; onNext?: () => void; children?: ReactNode }) {
   const t = useT();
   const { phase, failed, finished, you, step } = solver;
-  const color = phase === 'solved' ? 'text-emerald' : phase === 'wrong' ? 'text-danger' : 'text-ink';
+  const color = phase === 'solved' ? 'text-accent' : phase === 'wrong' ? 'text-danger' : 'text-ink';
   const text = phase === 'solved' ? (failed ? t.training.solvedLate : t.training.solved) : phase === 'shown' ? t.training.solution : phase === 'wrong' ? t.training.wrong : phase === 'judge' ? t.training.judging : step > 0 ? t.training.keepGoing : (prompt ?? t.training.find);
   return (
     <>
@@ -74,7 +74,7 @@ export function Marks({ results }: { results: boolean[] }) {
   return (
     <div>
       <p className="mb-2 flex justify-between text-small text-ink-3"><span>{t.training.session}</span><span className="tabular font-mono">{results.filter(Boolean).length}/{results.length}</span></p>
-      <div className="flex flex-wrap gap-1" aria-hidden="true">{results.slice(-60).map((ok, i) => <span key={i} className={cx('h-5 w-2 rounded-full', ok ? 'bg-emerald' : 'bg-line-strong')} />)}</div>
+      <div className="flex flex-wrap gap-1" aria-hidden="true">{results.slice(-60).map((ok, i) => <span key={i} className={cx('h-5 w-2 rounded-full', ok ? 'bg-accent' : 'bg-line-strong')} />)}</div>
     </div>
   );
 }

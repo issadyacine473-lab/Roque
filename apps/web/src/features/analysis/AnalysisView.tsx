@@ -157,7 +157,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const enginePanel = (
     <section aria-label={t.analysis.engine} className="pb-2">
       <div className="flex h-9 items-center gap-2">
-        <button type="button" role="switch" aria-checked={engineOn && !busy} disabled={busy} onClick={() => set({ engineOn: !engineOn })} className={cx('-ml-1.5 flex h-7 items-center gap-2 rounded-sm px-1.5 text-small transition-colors duration-100 hover:bg-raised disabled:opacity-60', engineOn && !busy ? 'text-ink' : 'text-ink-3')}><Cpu size={15} strokeWidth={1.6} className={engineOn && !busy ? 'text-emerald' : ''} />{engineOn ? t.analysis.engine : t.analysis.engineOn}</button>
+        <button type="button" role="switch" aria-checked={engineOn && !busy} disabled={busy} onClick={() => set({ engineOn: !engineOn })} className={cx('-ml-1.5 flex h-7 items-center gap-2 rounded-sm px-1.5 text-small transition-colors duration-100 hover:bg-raised disabled:opacity-60', engineOn && !busy ? 'text-ink' : 'text-ink-3')}><Cpu size={15} strokeWidth={1.6} className={engineOn && !busy ? 'text-accent' : ''} />{engineOn ? t.analysis.engine : t.analysis.engineOn}</button>
         {engineOn && !busy && <span className="tabular font-mono text-meta text-ink-3">{live ? t.analysis.depthOf(live.depth) : position.hasLegalMove() ? t.analysis.waiting : t.analysis.terminal}</span>}
         {engineOn && !busy && (
           <span className="ml-auto flex gap-1">
@@ -177,7 +177,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const reviewPanel = game && (running ? (
     <div className="grid gap-2 py-3" role="status">
       <div className="flex items-center justify-between text-small"><span>{t.analysis.running} <span className="tabular ml-1 font-mono text-ink-3">{t.analysis.progress(running.done, running.total)}</span></span><Button size="sm" variant="quiet" onClick={analysis.stop}>{t.analysis.stop}</Button></div>
-      <div className="h-1 overflow-hidden rounded-[2px] bg-hover"><div className="h-full bg-emerald transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
+      <div className="h-1 overflow-hidden rounded-[2px] bg-hover"><div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
     </div>
   ) : review ? (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 py-3">

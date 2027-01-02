@@ -14,7 +14,7 @@ export function ThemeSwatches({ size = 44 }: { size?: number }) {
   return (
     <div role="radiogroup" aria-label={t.settings.theme} className="flex flex-wrap gap-2">
       {THEME_IDS.map((id) => (
-        <label key={id} title={t.themes[id]} className={cx('relative rounded-md p-0.5 outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-emerald', theme === id ? 'ring-2 ring-emerald' : 'ring-1 ring-line hover:ring-line-strong')}>
+        <label key={id} title={t.themes[id]} className={cx('relative rounded-md p-0.5 outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent', theme === id ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-line-strong')}>
           <input type="radio" name="theme-swatch" className="absolute inset-0 opacity-0" checked={theme === id} onChange={() => set({ theme: id })} aria-label={t.themes[id]} />
           <span className="block rounded-sm" style={{ width: size, height: size, background: `conic-gradient(${THEMES[id].dark} 25%, ${THEMES[id].light} 0 50%, ${THEMES[id].dark} 0 75%, ${THEMES[id].light} 0)` }} />
         </label>

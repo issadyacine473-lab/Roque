@@ -24,7 +24,7 @@ function Item({ href, label, children, current, badge }: { href: string; label: 
     <Link href={href} aria-current={current ? 'page' : undefined} aria-label={label} data-tip={label} className={cx(row, current ? 'tile font-semibold text-ink' : idle)}>
       <span className="shrink-0">{children}</span>
       <span className="side-label truncate">{label}</span>
-      {badge ? <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-sm bg-emerald px-1.5 text-[11px] font-bold text-emerald-ink">{badge > 9 ? '9+' : badge}</span> : null}
+      {badge ? <span className="tabular ml-auto grid h-5 min-w-5 place-items-center rounded-sm bg-accent px-1.5 text-[11px] font-bold text-accent-ink">{badge > 9 ? '9+' : badge}</span> : null}
     </Link>
   );
 }

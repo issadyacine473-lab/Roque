@@ -55,7 +55,7 @@ function chime(ctx: AudioContext, out: AudioNode, at: number, notes: number[], g
 export function play(cue: Cue): void {
   const { sound, volume, haptics } = useSettings.getState();
   if (haptics && typeof navigator !== 'undefined' && navigator.vibrate && matchMedia('(pointer: coarse)').matches) {
-    const pattern = { capture: 14, check: [10, 30, 10], end: [18, 50, 18], error: [8, 24, 8], move: 7 }[cue as 'move'];
+    const pattern = { capture: 14, check: [10, 30, 10], end: [18, 50, 18], error: [8, 24, 8], success: [14, 40, 26], move: 7 }[cue as 'move'];
     if (pattern && navigator.userActivation?.hasBeenActive) navigator.vibrate(pattern);
   }
   if (!sound || volume === 0) return;

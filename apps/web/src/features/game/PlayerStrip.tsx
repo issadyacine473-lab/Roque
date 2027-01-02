@@ -31,21 +31,23 @@ export function Captured({ position, color }: { position: Position; color: Color
   );
 }
 
-export function PlayerStrip({ name, avatar, persona, rating, provisional, color, position, clock, note, online }: {
-  name: string; avatar?: string | null; persona?: string | null; rating?: number; provisional?: boolean; color: Color; position: Position; clock?: ReactNode; note?: ReactNode; online?: boolean;
+export function PlayerStrip({ name, avatar, persona, rating, provisional, color, position, clock, note, online, facing }: {
+  name: string; avatar?: string | null; persona?: string | null; rating?: number; provisional?: boolean; color: Color; position: Position; clock?: ReactNode; note?: ReactNode; online?: boolean; /** Phone only: this opponent stands across the board and takes the room there is. */ facing?: boolean;
 }) {
   const t = useT();
-  return (
-    <div className="flex h-12 items-center gap-3 px-3 min-[900px]:px-0">
-      {persona ? <Portrait id={persona} size={38} /> : <PlayerAvatar name={name} avatar={avatar} size={38} online={online} />}
-      <div className="grid min-w-0 flex-1 content-center gap-0.5">
+  const strip = (
+    <div className={cx('flex items-center gap-3 px-3 min-[900px]:h-12 min-[900px]:px-0', facing ? 'game-foe-in' : 'h-16')}>
+      {facing && persona && <Portrait id={persona} size="100%" bare relief className="game-foe-art" />}
+      {persona ? <span className={facing ? 'max-[899px]:hidden' : undefined}><Portrait id={persona} size={38} /></span> : <PlayerAvatar name={name} avatar={avatar} size={38} online={online} />}
+      <div className={cx('grid min-w-0 flex-1 content-center gap-0.5', facing && 'game-foe-text')}>
         <div className="flex items-baseline gap-2">
-          <span className="truncate font-semibold">{name}</span>
+          <span className={cx('truncate font-semibold', facing && 'game-foe-name')}>{name}</span>
           {rating !== undefined && <span className="tabular text-small text-ink-2" title={provisional ? t.game.provisional : undefined}>{rating}{provisional ? '?' : ''}</span>}
         </div>
-        <div className="flex h-4 min-w-0 items-center gap-2 empty:hidden"><Captured position={position} color={color} />{note && <span className="truncate text-meta text-ink-3">{note}</span>}</div>
+        <div className={cx('flex min-h-4 min-w-0 items-center gap-x-2 empty:hidden', facing && 'game-foe-note')}>{note && <span className={cx('truncate text-meta text-ink-2', facing && 'max-w-full', !facing && 'order-2')}>{note}</span>}<Captured position={position} color={color} /></div>
       </div>
-      {clock}
+      {facing ? <div className="game-foe-clock">{clock}</div> : clock}
     </div>
   );
+  return facing ? <div className="game-foe">{strip}</div> : strip;
 }

@@ -8,7 +8,7 @@ type Size = 'sm' | 'md' | 'bar' | 'lg' | 'xl';
 const base = 'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold tracking-[-0.005em] transition-[background-color,border-color,color,transform] duration-100 active:scale-[0.98] active:duration-75 disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
 const variants: Record<Variant, string> = {
   primary: 'face bg-brand text-brand-ink',
-  accent: 'shadow-[inset_0_1px_0_rgb(255_255_255/0.4)] bg-emerald text-emerald-ink hover:bg-emerald-hover',
+  accent: 'shadow-[inset_0_1px_0_rgb(255_255_255/0.4)] bg-accent text-accent-ink hover:bg-accent-hover',
   soft: 'tile text-ink',
   outline: 'tile text-ink',
   secondary: 'tile text-ink',

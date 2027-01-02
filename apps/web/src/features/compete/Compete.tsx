@@ -54,7 +54,7 @@ function Body({ own }: { own: Personal }) {
           <Segmented label={c.ladders} value={id} onChange={pick} options={LADDERS.map((value) => ({ value, label: t.time[value] }))} />
           <div className="grid gap-4">
             <p className="flex min-h-[4.5rem] items-baseline gap-4 min-[900px]:min-h-[6.5rem]">{ladder ? <><span className="figure text-[5rem] min-[900px]:text-[7.5rem]">{ladder.value}</span>{last && <Delta change={own.standing.changes.get(last.id)} className="text-[1.125rem]" />}</> : <span className="figure text-[5rem] text-ink-3 min-[900px]:text-[7.5rem]">0<span className="text-[0.5em]">/{PLACEMENT}</span></span>}</p>
-            <Bar value={tier ? tier.progress : 1 - missing / PLACEMENT} tone="emerald" />
+            <Bar value={tier ? tier.progress : 1 - missing / PLACEMENT} tone="salmon" />
             <p className="text-ink-2">{tier ? (tier.next ? c.toNext(tier.next.from - ladder!.value, c.tier[tier.next.id]) : c.top) : c.placement(missing)}</p>
           </div>
           <Button variant="primary" size="xl" onClick={() => start({ control: CONTROL[id] })}>{c.start}<span className="tabular opacity-70">{CONTROL[id]}</span></Button>
@@ -65,7 +65,7 @@ function Body({ own }: { own: Personal }) {
         {ladder && ladder.points.length >= 3 && <section><Heading note={placed(ladder) ? `${c.peak} ${ladder.peak}` : undefined}>{c.evolution}</Heading><TrendChart framed label={c.evolution} format={(v) => String(Math.round(v))} smooth={1} points={settled(ladder).map((p) => ({ at: p.at, value: p.value, label: new Date(p.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) }))} footer={c.estimated} /></section>}
       </div>
       <Dialog open={tiers} onClose={() => setTiers(false)} title={c.tiers} width={460}>
-        <ol className="grid gap-1">{[...TIERS].reverse().map((row, i) => { const here = row.id === tier?.id; return <li key={row.id} aria-current={here ? 'true' : undefined} className={cx('flex items-center gap-4 rounded-lg px-3 py-2', here && 'bg-hover')}><Emblem tier={row.id} size={40} /><span className="flex-1 font-semibold">{c.tier[row.id]}</span><span className={cx('tabular text-small', here ? 'font-semibold text-emerald' : 'text-ink-2')}>{here ? c.you : i < TIERS.length - 1 ? c.from(row.from) : c.below(TIERS[1].from)}</span></li>; })}</ol>
+        <ol className="grid gap-1">{[...TIERS].reverse().map((row, i) => { const here = row.id === tier?.id; return <li key={row.id} aria-current={here ? 'true' : undefined} className={cx('flex items-center gap-4 rounded-lg px-3 py-2', here && 'bg-hover')}><Emblem tier={row.id} size={40} /><span className="flex-1 font-semibold">{c.tier[row.id]}</span><span className={cx('tabular text-small', here ? 'font-semibold text-accent' : 'text-ink-2')}>{here ? c.you : i < TIERS.length - 1 ? c.from(row.from) : c.below(TIERS[1].from)}</span></li>; })}</ol>
         <p className="mt-5 text-small text-ink-2">{c.how}</p>
       </Dialog>
     </>

@@ -22,10 +22,10 @@ export function WeeklyChallenges({ own, more }: { own: Personal; more?: boolean 
         {list.map((c) => (
           <li key={c.id}>
             <Link href={c.href} className="grid grid-cols-[40px_1fr_auto] items-center gap-x-3 gap-y-2 py-3.5 transition-colors duration-100 hover:bg-raised min-[900px]:px-2">
-              <span className={cx('grid size-10 place-items-center rounded-md', c.done ? 'bg-apricot text-apricot-ink' : 'bg-apricot-soft text-apricot-text')}><Icon name={c.icon} size={20} /></span>
+              <span className={cx('grid size-10 place-items-center rounded-md', c.done ? 'bg-accent text-accent-ink' : 'bg-accent-soft text-accent')}><Icon name={c.icon} size={20} /></span>
               <span className="grid min-w-0"><span className="truncate font-semibold">{t.challenges.name[c.id]}</span><span className="text-small text-ink-2">{t.challenges.text[c.id]}</span></span>
-              <span className="tabular text-right font-mono text-small text-ink-2">{c.done ? <span className="flex items-center gap-1 font-sans font-semibold text-apricot-text"><Check size={15} strokeWidth={2.8} />{t.challenges.done}</span> : `${c.value}/${c.goal}`}</span>
-              {!c.done && c.value > 0 && <Bar value={c.value / c.goal} tone="apricot" className="col-span-2 col-start-2" />}
+              <span className="tabular text-right font-mono text-small text-ink-2">{c.done ? <span className="flex items-center gap-1 font-sans font-semibold text-accent"><Check size={15} strokeWidth={2.8} />{t.challenges.done}</span> : `${c.value}/${c.goal}`}</span>
+              {!c.done && c.value > 0 && <Bar value={c.value / c.goal} tone="salmon" className="col-span-2 col-start-2" />}
             </Link>
           </li>
         ))}
@@ -34,7 +34,7 @@ export function WeeklyChallenges({ own, more }: { own: Personal; more?: boolean 
   );
 }
 
-const Mark = ({ done }: { done: boolean }) => <span className={cx('grid size-6 shrink-0 place-items-center rounded-sm border', done ? 'border-emerald bg-emerald text-emerald-ink' : 'border-line-strong')}>{done && <Check size={15} strokeWidth={3} />}</span>;
+const Mark = ({ done }: { done: boolean }) => <span className={cx('grid size-6 shrink-0 place-items-center rounded-sm border', done ? 'border-accent bg-accent text-accent-ink' : 'border-line-strong')}>{done && <Check size={15} strokeWidth={3} />}</span>;
 
 /** First steps while the profile is young, then the three goals of the day. */
 export function Goals({ own }: { own: Personal }) {

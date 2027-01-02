@@ -69,8 +69,8 @@ function Player({ lesson }: { lesson: Lesson }) {
       title={text(lesson.title)} back="/training/learn"
       aside={<span className="tabular pr-2 text-small text-ink-2">{t.training.steps(index + 1, lesson.steps.length)}</span>}
       board={<PlayBoard key={index} position={position} orientation={start.turn === 'b' && step.play ? 'b' : 'w'} movable={step.play && state === 'ask' ? start.turn : null} onMove={onMove} lastMove={last} shapes={shapes} />}
-      status={finished ? <><span className="flex flex-1 items-center gap-2.5 text-body text-emerald"><Check size={17} strokeWidth={2} />{t.training.lessonDone}</span>{next ? <ButtonLink variant="primary" href={`/training/learn?id=${next.id}`}>{t.training.lessonNext}</ButtonLink> : <ButtonLink variant="primary" href="/training">{t.training.title}</ButtonLink>}</>
-        : <><span className={`flex-1 text-body ${state === 'wrong' ? 'text-danger' : state === 'done' ? 'text-emerald' : 'text-ink-2'}`}>{state === 'wrong' ? t.training.wrong : state === 'done' ? t.training.solved : step.play ? t.training.turn[start.turn] : ''}</span>{ready && <Button variant="primary" onClick={proceed} autoFocus>{t.training.proceed}</Button>}</>}
+      status={finished ? <><span className="flex flex-1 items-center gap-2.5 text-body text-accent"><Check size={17} strokeWidth={2} />{t.training.lessonDone}</span>{next ? <ButtonLink variant="primary" href={`/training/learn?id=${next.id}`}>{t.training.lessonNext}</ButtonLink> : <ButtonLink variant="primary" href="/training">{t.training.title}</ButtonLink>}</>
+        : <><span className={`flex-1 text-body ${state === 'wrong' ? 'text-danger' : state === 'done' ? 'text-accent' : 'text-ink-2'}`}>{state === 'wrong' ? t.training.wrong : state === 'done' ? t.training.solved : step.play ? t.training.turn[start.turn] : ''}</span>{ready && <Button variant="primary" onClick={proceed} autoFocus>{t.training.proceed}</Button>}</>}
       panel={<><p className="text-[1.0625rem] leading-relaxed">{text(step.text)}</p>{state === 'done' && step.after && <p className="rounded-lg bg-raised p-4 text-body leading-relaxed text-ink-2">{text(step.after)}</p>}</>}
     />
   );

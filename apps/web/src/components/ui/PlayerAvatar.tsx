@@ -5,11 +5,11 @@ import { inkVars } from '@roque/ui/themes';
 import { cx } from '@/lib/cx';
 
 /** Plates for piece avatars. */
-export const AVATAR_COLORS = { ink: '#18181a', graphite: '#3a3a40', steel: '#8d8d95', silver: '#d2d2d8', emerald: '#087a50', sage: '#c9ead9', apricot: '#f2b98b', sand: '#fad7ba' } as const;
+export const AVATAR_COLORS = { ink: '#18181a', graphite: '#3a3a40', steel: '#8d8d95', silver: '#d2d2d8', salmon: '#ff9580', blush: '#ffd6cc', clay: '#8f3b2a', sand: '#ece4da' } as const;
 export type AvatarColor = keyof typeof AVATAR_COLORS;
 export const AVATAR_PIECES: PieceType[] = ['n', 'k', 'q', 'r', 'b', 'p'];
 /** Plates of earlier versions, kept readable in saved profiles. */
-const FORMER: Record<string, AvatarColor> = { forest: 'emerald', mint: 'sage', lime: 'sage', sky: 'silver', rose: 'sand', sun: 'apricot', coral: 'apricot' };
+const FORMER: Record<string, AvatarColor> = { forest: 'clay', emerald: 'salmon', mint: 'blush', lime: 'blush', sage: 'blush', sky: 'silver', rose: 'sand', sun: 'salmon', coral: 'salmon', apricot: 'salmon' };
 const INK = inkVars() as React.CSSProperties;
 
 /** "n.b.ink": piece, piece colour, plate. */
@@ -31,7 +31,7 @@ export function PlayerAvatar({ name, avatar, image, persona, size = 40, online, 
           {image ? <img src={image} alt="" width={size} height={size} className="size-full object-cover" /> : <span style={{ width: '80%', height: '80%' }}><PieceGlyph color={look.color} type={look.type} look="roque" simple={size < 56} /></span>}
         </span>
       )}
-      {online !== undefined && <span className={cx('absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-base', online ? 'bg-emerald' : 'bg-line-strong')} style={{ width: Math.max(10, size * 0.28), height: Math.max(10, size * 0.28) }} />}
+      {online !== undefined && <span className={cx('absolute -bottom-0.5 -right-0.5 rounded-full border-2 border-base', online ? 'bg-accent' : 'bg-line-strong')} style={{ width: Math.max(10, size * 0.28), height: Math.max(10, size * 0.28) }} />}
     </span>
   );
 }

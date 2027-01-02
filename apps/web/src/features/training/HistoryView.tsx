@@ -80,14 +80,14 @@ function Reenact({ classic }: { classic: Classic }) {
         stage === 'story' ? <><span className="flex-1" /><Button variant="primary" onClick={() => setStage('rolling')}>{t.training.start}</Button></>
           : stage === 'guess' ? <><span className="flex flex-1 items-center gap-2.5 text-body"><TurnMark color={classic.side} />{t.training.guess}</span><Button variant="quiet" onClick={() => tell(false)}>{t.training.show}</Button></>
             : stage === 'wrong' ? <span className="text-body text-danger">{t.training.wrong}</span>
-              : stage === 'told' ? <><span className={cx('flex-1 text-body', found.at(-1) ? 'text-emerald' : 'text-ink')}>{t.training.actual(localSan(told!.san, locale))}</span><Button variant="primary" autoFocus onClick={() => setStage('rolling')}>{t.training.proceed}</Button></>
+              : stage === 'told' ? <><span className={cx('flex-1 text-body', found.at(-1) ? 'text-accent' : 'text-ink')}>{t.training.actual(localSan(told!.san, locale))}</span><Button variant="primary" autoFocus onClick={() => setStage('rolling')}>{t.training.proceed}</Button></>
                 : stage === 'end' ? <><span className="flex-1 text-body">{t.training.storyEnd}. {classic.result}</span><HistoryNav ply={at} last={game.ply} go={go} /></> : <span className="text-body text-ink-3">{Math.ceil(ply / 2) || ''}</span>
       }
       panel={<>
         <div><p className="text-body">{classic.white}</p><p className="text-body">{classic.black}</p><p className="mt-1 text-small text-ink-3">{text(classic.place)}, {classic.year}</p></div>
         <p className="text-[1.0625rem] leading-[1.55] text-ink-2">{told ? text(told.note) : text(classic.story)}</p>
         {stage === 'guess' && <p className="text-small text-ink-3">{t.training.guessHint}</p>}
-        {found.length > 0 && <div className="flex gap-1" role="img" aria-label={t.training.found(found.filter(Boolean).length, classic.moments.length)}>{classic.moments.map((m, i) => <span key={m.ply} className={cx('h-1 flex-1 rounded-full', i < found.length ? (found[i] ? 'bg-emerald' : 'bg-ink-3') : 'bg-line')} />)}</div>}
+        {found.length > 0 && <div className="flex gap-1" role="img" aria-label={t.training.found(found.filter(Boolean).length, classic.moments.length)}>{classic.moments.map((m, i) => <span key={m.ply} className={cx('h-1 flex-1 rounded-full', i < found.length ? (found[i] ? 'bg-accent' : 'bg-ink-3') : 'bg-line')} />)}</div>}
         {stage === 'end' && <div className="grid justify-items-start gap-3"><p className="text-body">{t.training.found(found.filter(Boolean).length, classic.moments.length)}</p><ButtonLink size="sm" href={`/analysis?classic=${classic.id}`}>{t.training.replay}</ButtonLink></div>}
       </>}
     />

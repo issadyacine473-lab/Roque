@@ -16,13 +16,13 @@ export const outcomeOf = (game: GameRecord): 'win' | 'loss' | 'draw' | null => (
 export function Outcome({ game, className }: { game: GameRecord; className?: string }) {
   const t = useT();
   const outcome = outcomeOf(game);
-  return <span className={cx('text-small font-semibold', outcome === 'win' ? 'text-emerald' : outcome === 'loss' ? 'text-ink' : 'text-ink-2', className)}>{outcome ? t.common[outcome] : game.result}</span>;
+  return <span className={cx('text-small font-semibold', outcome === 'win' ? 'text-accent' : outcome === 'loss' ? 'text-ink' : 'text-ink-2', className)}>{outcome ? t.common[outcome] : game.result}</span>;
 }
 /** Rating points won or lost, signed. */
 export function Delta({ change, className }: { change: Change | undefined; className?: string }) {
   if (!change || change.placing) return null;
   const d = change.after - change.before;
-  return <span className={cx('tabular font-mono text-small font-medium', d > 0 ? 'text-emerald' : 'text-ink-2', className)}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{Math.abs(d)}</span>;
+  return <span className={cx('tabular font-mono text-small font-medium', d > 0 ? 'text-accent' : 'text-ink-2', className)}>{d > 0 ? '+' : d < 0 ? '−' : '±'}{Math.abs(d)}</span>;
 }
 /** One finished game per row: against whom, how it ended, and what it was worth. */
 export function GameRows({ games, changes, accuracy, action }: { games: readonly GameRecord[]; changes?: ReadonlyMap<string, Change>; accuracy?: ReadonlyMap<string, number>; action?: (game: GameRecord) => ReactNode }) {

@@ -140,13 +140,13 @@ function Explorer({ line: initial, side: from, cards }: { line: string[]; side: 
           ) : book && at > 0 && <p className="text-small text-ink-2">{t.explorer.leaf}</p>}
           {total > 0 && (
             <section className="rounded-lg bg-raised p-4"><h3 className="mb-2 text-body">{t.explorer.yours}</h3>
-              <div aria-hidden="true" className="mb-2 flex h-2 gap-0.5 overflow-hidden rounded-[2px]">{([['win', 'bg-emerald'], ['draw', 'bg-line-strong'], ['loss', 'bg-ink-3']] as const).map(([k, c]) => yours[k] > 0 && <span key={k} className={c} style={{ flex: yours[k] }} />)}</div>
+              <div aria-hidden="true" className="mb-2 flex h-2 gap-0.5 overflow-hidden rounded-[2px]">{([['win', 'bg-accent'], ['draw', 'bg-line-strong'], ['loss', 'bg-ink-3']] as const).map(([k, c]) => yours[k] > 0 && <span key={k} className={c} style={{ flex: yours[k] }} />)}</div>
               <p className="text-small text-ink-2">{t.explorer.yoursRow(yours.win, yours.draw, yours.loss)}</p>
             </section>
           )}
           {at > 0 && (
             <div className="flex flex-wrap gap-2">
-              {saved ? <><ButtonLink variant="primary" href={`/openings?train=${encodeURIComponent(saved.id)}`}>{t.explorer.train}</ButtonLink><span className="flex h-10 items-center gap-2 px-1 text-small font-medium text-emerald"><Check size={17} strokeWidth={2.4} />{t.explorer.inRepertoire}</span></>
+              {saved ? <><ButtonLink variant="primary" href={`/openings?train=${encodeURIComponent(saved.id)}`}>{t.explorer.train}</ButtonLink><span className="flex h-10 items-center gap-2 px-1 text-small font-medium text-accent"><Check size={17} strokeWidth={2.4} />{t.explorer.inRepertoire}</span></>
                 : <Button variant="primary" icon={<Plus size={18} strokeWidth={2.2} />} onClick={() => void add()}>{t.explorer.addAs[side]}</Button>}
               <Button onClick={() => router.push(`/play/computer?fen=${encodeURIComponent(position.toFen())}`)}>{t.explorer.full}</Button>
             </div>

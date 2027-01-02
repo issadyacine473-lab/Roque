@@ -2,12 +2,12 @@ import type { Messages } from '../index';
 
 const s = (n: number) => (n === 1 ? '' : 's');
 const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' | 'arenaPlay' | 'rivals' | 'versus' | 'after' | 'me' | 'dnaLock' | 'learn' | 'online'> = {
+export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' | 'arenaPlay' | 'rivals' | 'versus' | 'feat' | 'welcome' | 'after' | 'me' | 'dnaLock' | 'learn' | 'online'> = {
   compete: {
     title: 'Compete', lead: 'Your ratings, your opponents and this week’s challenges.', rating: 'Rating', ratingIn: (pace) => `${pace} rating`, estimated: 'Estimated against the computer', provisional: 'Provisional', peak: 'Peak', games: 'Games', none: 'Not rated yet',
     how: 'This rating is worked out on this device, from your games with a clock against opponents whose strength has been measured. Games without a clock, Chess960 and custom positions do not count. It is not an official Elo.',
     placement: (n) => `${n} more game${s(n)} with a clock to earn a tier`, toNext: (points, tier) => `${points} points to ${tier}`, top: 'Top tier reached', start: 'Play a rated game', ladders: 'By time control', noGames: 'No games', evolution: 'Over time', tiers: 'Tiers', from: (n) => `From ${n}`, below: (n) => `Below ${n}`, you: 'You are here',
-    tier: { slate: 'Slate', basalt: 'Basalt', graphite: 'Graphite', steel: 'Steel', titanium: 'Titanium', silver: 'Silver', ivory: 'Ivory', emerald: 'Emerald', obsidian: 'Obsidian' },
+    tier: { slate: 'Slate', basalt: 'Basalt', graphite: 'Graphite', steel: 'Steel', titanium: 'Titanium', silver: 'Silver', ivory: 'Ivory', salmon: 'Coral', obsidian: 'Obsidian' },
     records: 'Records', bestStreak: 'Wins in a row', strongest: 'Strongest opponent beaten', quickest: 'Quickest win', longest: 'Longest game', accuracy: 'Average accuracy', inMoves: (n) => `${n} move${s(n)}`,
     rivals: 'Head to head', against: 'Opponent', results: 'W / D / L', form: 'Form', never: 'Never played',
   },
@@ -36,12 +36,20 @@ export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' 
     bad: { arthur: ['Leaves pieces hanging', 'Misses threats'], noa: ['Weakens the king', 'Forgets development'], viktor: ['Sacrifices too early at times', 'Suffers in endgames'], elena: ['Reacts late to attacks', 'Dislikes open positions'], elias: ['Plays passively', 'Lacks initiative'], akira: ['Forces quiet positions', 'Leans on tactics'], sofia: ['Simplifies even without an edge'], architect: ['No known weakness'] },
   },
   versus: { label: (a, b) => `${a} against ${b}`, meetings: (n) => (n === 0 ? 'First meeting' : `${nth(n + 1)} meeting`), noClock: 'No clock' },
+  feat: {
+    beaten: (name: string) => `You beat ${name}`, next: (name: string, level: string) => `Next opponent: ${name}, ${level}`, all: 'You have beaten all eight opponents.', tier: (name: string) => `${name} tier`, rating: (value: number, pace: string) => `${value} in ${pace}`, go: 'Continue',
+  },
+  welcome: {
+    title: 'Welcome', step: (n: number) => `Step ${n} of 3`, skip: 'Skip', back: 'Back', level: 'How long have you played?',
+    levels: { new: ['I am just starting', 'Nice and slow'], rules: ['I know the rules', 'A few games so far'], often: ['I play regularly', 'Online or with friends'], club: ['I play at a club', 'Or at a good level'] } as Record<string, [string, string]>,
+    foe: 'Your first opponent', easier: 'Easier', harder: 'Stronger', pick: (name: string) => `Play ${name}`, you: 'And you?', name: 'Your name', nameHint: 'It stays on this device.', piece: 'Your piece', go: 'Play', learn: 'Learn the rules first',
+  },
   after: {
     accuracy: 'Accuracy', moves: 'Moves', time: 'Length', rating: 'Rating', share: 'Share', saved: 'Game saved to your history', analysing: 'Reading the game', moments: 'Key moments', best: 'Best move', worst: 'Turning point', again: 'Rematch', fresh: 'New game', analyse: 'Review', shareText: (a, b, r) => `${a} against ${b} (${r}) on ROQUE`, copied: 'Game copied, ready to share', close: 'Back to the board', open: 'See the result', wonBy: (n) => `in ${n} moves`,
   },
   me: {
     tabs: { summary: 'Overview', games: 'Games', stats: 'Numbers', medals: 'Medals' }, played: (n) => `game${s(n)} finished`,
-    title: 'Profile', banner: 'Banner', banners: { cut: 'Diagonal', knight: 'Knight', board: 'Board', crown: 'Crown', emerald: 'Emerald' }, locked: { crown: 'Win five games', emerald: 'Reach seven days in a row' }, since: (date) => `Playing on ROQUE since ${date}`, fresh: 'New to ROQUE', summary: 'Overview', ratio: 'Results', wins: 'Wins', draws: 'Draws', losses: 'Losses', playtime: 'Time played', current: 'Current streak', wonInRow: (n) => `${n} win${s(n)} in a row`, favourites: 'Openings played', favouriteRow: (n, pct) => `${n} game${s(n)}, ${pct}% of the points`, distinctions: 'Distinctions', distinctionsNext: 'Next distinction', locks: 'To unlock', puzzleLevel: 'Puzzle level', bestRush: 'Best rush', history: 'History', dna: 'ROQUE DNA', lastDays: 'Last thirty days', avatar: 'Avatar', privacy: 'Profile kept on this device. Nobody else sees it.',
+    title: 'Profile', banner: 'Banner', banners: { cut: 'Diagonal', knight: 'Knight', board: 'Board', crown: 'Crown', salmon: 'Coral' }, locked: { crown: 'Win five games', salmon: 'Reach seven days in a row' }, since: (date) => `Playing on ROQUE since ${date}`, fresh: 'New to ROQUE', summary: 'Overview', ratio: 'Results', wins: 'Wins', draws: 'Draws', losses: 'Losses', playtime: 'Time played', current: 'Current streak', wonInRow: (n) => `${n} win${s(n)} in a row`, favourites: 'Openings played', favouriteRow: (n, pct) => `${n} game${s(n)}, ${pct}% of the points`, distinctions: 'Distinctions', distinctionsNext: 'Next distinction', locks: 'To unlock', puzzleLevel: 'Puzzle level', bestRush: 'Best rush', history: 'History', dna: 'ROQUE DNA', lastDays: 'Last thirty days', avatar: 'Avatar', privacy: 'Profile kept on this device. Nobody else sees it.',
   },
   dnaLock: {
     always: 'All games', everyPace: 'All speeds',

@@ -27,9 +27,9 @@ export function TrendChart({ points, label, format, smooth = 5, footer, max = In
           onPointerMove={(e) => { const r = box.current!.getBoundingClientRect(); setHover(Math.max(0, Math.min(points.length - 1, Math.round(((e.clientX - r.left) / r.width) * (points.length - 1))))); }} onPointerLeave={() => setHover(null)}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
             {[0, 50, 100].map((v) => <line key={v} x1="0" x2="100" y1={v} y2={v} stroke="var(--color-line)" strokeDasharray="2 5" vectorEffect="non-scaling-stroke" />)}
-            <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--color-emerald)" stopOpacity="0.34" /><stop offset="1" stopColor="var(--color-emerald)" stopOpacity="0" /></linearGradient></defs>
+            <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor="var(--color-accent)" stopOpacity="0.34" /><stop offset="1" stopColor="var(--color-accent)" stopOpacity="0" /></linearGradient></defs>
             <polygon points={`0,100 ${trend.map((v, i) => `${x(i)},${y(v)}`).join(' ')} 100,100`} fill={`url(#${id})`} />
-            <polyline points={trend.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="var(--color-emerald)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <polyline points={trend.map((v, i) => `${x(i)},${y(v)}`).join(' ')} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1="0" y2="100" stroke="var(--color-line-strong)" vectorEffect="non-scaling-stroke" />}
           </svg>
           {points.length <= 60 && points.map((p, i) => <span key={i} className="absolute size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${x(i)}%`, top: `${y(p.value)}%`, background: hover === i ? 'var(--color-ink)' : 'var(--color-ink-3)' }} />)}

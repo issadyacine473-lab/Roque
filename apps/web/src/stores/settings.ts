@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { VARS_KEY } from '@/lib/prepaint';
 
-export type BannerId = 'cut' | 'knight' | 'board' | 'crown' | 'emerald';
+export type BannerId = 'cut' | 'knight' | 'board' | 'crown' | 'salmon';
 
 export interface Settings {
   appearance: 'dark' | 'light' | 'mono' | 'system';
@@ -23,7 +23,7 @@ export interface Settings {
   coordinates: boolean;
   targets: boolean;
   animation: 'none' | 'fast' | 'normal';
-  accent: 'theme' | 'emerald' | 'gold' | 'blue';
+  accent: 'theme' | 'salmon' | 'gold' | 'blue';
   sound: boolean;
   volume: number;
   haptics: boolean;
@@ -63,9 +63,16 @@ export const SETTINGS_KEY = 'roque:settings';
 export const useSettings = create<Store>()(
   persist((set) => ({ ...DEFAULTS, set: (patch) => set(patch) }), {
     name: SETTINGS_KEY,
-    version: 2,
+    version: 3,
     // Dark became the look of the brand; a theme someone chose by hand is kept.
-    migrate: (old, version) => { const s = old as Settings; return version < 2 && s.appearance === 'system' ? { ...s, appearance: 'dark' } : s; },
+    migrate: (old, version) => {
+      const s = { ...(old as Settings) };
+      if (version < 2 && s.appearance === 'system') s.appearance = 'dark';
+      // Version 3 swapped emerald for salmon.
+      if ((s.accent as string) === 'emerald') s.accent = 'salmon';
+      if ((s.banner as string) === 'emerald') s.banner = 'salmon';
+      return s;
+    },
     storage: createJSONStorage(() => localStorage),
     // Hydrated after mount, so the server's markup and the first client render agree.
     skipHydration: true,
@@ -76,7 +83,7 @@ export const useSettings = create<Store>()(
 /** Below this width the sidebar gives its room to the board. */
 export const COMPACT_WIDTH = 1200;
 
-const ACCENTS = { emerald: 'rgb(61 206 152 / .58)', gold: 'rgb(242 185 139 / .7)', blue: 'rgb(96 146 214 / .62)' } as const;
+const ACCENTS = { salmon: 'rgb(255 149 128 / .62)', gold: 'rgb(226 190 104 / .7)', blue: 'rgb(96 146 214 / .62)' } as const;
 
 /** Mirrors settings onto <html>, where the pre-paint script will find them next time. */
 export function applySettings(s: Settings): void {

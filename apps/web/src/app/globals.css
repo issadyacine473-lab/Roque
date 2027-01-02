@@ -18,19 +18,14 @@
   --color-brand: #f7f7f8;
   --color-brand-hover: #d9d9de;
   --color-brand-ink: #09090b;
-  /* ROQUE green: selection, victory, progress. */
-  --color-emerald: #3dce98;
-  --color-emerald-hover: #6bdcb2;
-  --color-emerald-deep: #087a50;
-  --color-emerald-soft: #10281f;
-  --color-emerald-ink: #06160f;
-  /* Challenges, streaks, special events. */
-  --color-apricot: #f2b98b;
-  --color-apricot-soft: #2c2119;
-  --color-apricot-ink: #1d1209;
-  --color-apricot-text: #f2b98b;
-  --color-danger: #f08a84;
-  --color-warn: #f2b98b;
+  /* Salmon, the one accent: selection, victory, progress. */
+  --color-accent: #ff9580;
+  --color-accent-hover: #ffb3a3;
+  --color-accent-deep: #f58772;
+  --color-accent-soft: #33201b;
+  --color-accent-ink: #220b06;
+  --color-danger: #ff5c5c;
+  --color-warn: #ff5c5c;
   --color-bar: #09090b;
   --color-control: #232327;
   --color-track: #1a1a1d;
@@ -78,6 +73,7 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
   /* Tailwind copies shadow values into the class, so the theme switch goes through a second variable. */
   --shadow-pop: var(--pop-shadow);
+  --text-color-accent: #ff9580;
 }
 
 /* Daylight. Same roles, other values: components never ask which theme is on. */
@@ -96,15 +92,13 @@
   --color-brand: #09090b;
   --color-brand-hover: #2f2f33;
   --color-brand-ink: #fafafa;
-  --color-emerald: #087a50;
-  --color-emerald-hover: #066441;
-  --color-emerald-deep: #066441;
-  --color-emerald-soft: #d8f3e7;
-  --color-emerald-ink: #ffffff;
-  --color-apricot-soft: #fce8d7;
-  --color-apricot-text: #8f4f1b;
-  --color-danger: #b3302b;
-  --color-warn: #8f4f1b;
+  --color-accent: #ff8d77;
+  --color-accent-hover: #f97a62;
+  --color-accent-deep: #f58772;
+  --color-accent-soft: #ffe3dc;
+  --color-accent-ink: #220b06;
+  --color-danger: #b4151c;
+  --color-warn: #b4151c;
   --color-bar: #f0f0f2;
   --color-control: #e4e4e8;
   --color-track: #e2e2e6;
@@ -120,6 +114,7 @@
   --tile-hover: #d8d8dd;
   --ambient: transparent;
   --bar: #ffffff;
+  --text-color-accent: #a63c28;
 }
 
 /* Black and white alone: states are told by weight, fill and words. */
@@ -137,15 +132,11 @@
   --color-brand: #ffffff;
   --color-brand-hover: #d6d6d6;
   --color-brand-ink: #000000;
-  --color-emerald: #ffffff;
-  --color-emerald-hover: #d6d6d6;
-  --color-emerald-deep: #8a8a8a;
-  --color-emerald-soft: #2a2a2a;
-  --color-emerald-ink: #000000;
-  --color-apricot: #c8c8c8;
-  --color-apricot-soft: #222222;
-  --color-apricot-ink: #000000;
-  --color-apricot-text: #c8c8c8;
+  --color-accent: #ffffff;
+  --color-accent-hover: #d6d6d6;
+  --color-accent-deep: #8a8a8a;
+  --color-accent-soft: #2a2a2a;
+  --color-accent-ink: #000000;
   --color-danger: #ffffff;
   --color-warn: #ffffff;
   --color-bar: #000000;
@@ -153,6 +144,7 @@
   --color-track: #161616;
   --color-stage: #000000;
   --color-stage-2: #141414;
+  --text-color-accent: #ffffff;
 }
 
 :root {
@@ -207,6 +199,8 @@
 @keyframes pop { from { opacity: 0; transform: translateY(4px) scale(0.985); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes sheet { from { transform: translateY(100%); } }
+.press { transition: transform 120ms var(--ease-out), background-color 100ms; }
+.press:active { transform: scale(0.95); }
 .pop { animation: pop 160ms var(--ease-out); }
 .fade { animation: fade 180ms var(--ease-out); }
 dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out; }
@@ -256,11 +250,30 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .game-square { width: 100%; max-width: calc(100dvh - 230px); margin-inline: auto; }
 .game-side { display: none; }
 @media (max-width: 899px) {
-  :root:has(.game-full) { --tabbar: 0px; }
+  :root:has(.game-full), :root:has(.welcome) { --tabbar: 0px; }
   .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .game-air { flex: 1; }
+  .game-top { display: flex; flex-direction: column; flex: 1 0 auto; }
+  /* The opponent stands on the far edge of the board, as tall as the screen allows. */
+  .game-full:has(.game-foe) .game-board { height: 100dvh; min-height: 600px; }
+  .game-top:has(.game-foe) { flex: 100 1 120px; max-height: 296px; }
+  .game-top:has(.game-foe) .game-air { display: none; }
+  .game-foe { container-type: size; flex: 1 1 0; }
+  .game-foe-in { height: 100%; }
+  .game-foe-art { align-self: flex-end; flex: none; width: min(100cqh, 176px); height: min(100cqh, 176px); margin-left: -6px; }
+  @container (min-height: 112px) {
+    .game-foe-in { display: grid; grid-template: 1fr auto auto / auto minmax(0, 1fr) auto; padding-bottom: 12px; }
+    .game-foe-art { grid-area: 1 / 1 / 4 / 2; margin-bottom: -12px; }
+    .game-foe-text, .game-foe-note { display: contents; }
+    .game-foe-text > :first-child { grid-area: 1 / 2 / 2 / 4; align-self: end; }
+    .game-foe-note > span { grid-area: 2 / 2 / 3 / 4; white-space: normal; font-size: 0.9375rem; line-height: 1.25rem; }
+    .game-foe-note > div { grid-area: 3 / 2; }
+    .game-foe-name { font-size: 1.5rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.035em; }
+    .game-foe-clock { grid-area: 3 / 3; }
+  }
+  :root[data-theme='light'] .game-top:has(.game-foe) { color-scheme: dark; background: #1a1a1d; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-accent: #ff9580; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
 }
-@media (min-width: 900px) { .game-air { display: none; } }
+@media (min-width: 900px) { .game-air, .game-foe-art { display: none; } .game-top { display: contents; } }
 @media (max-width: 899px) { .rb { --rb-radius: var(--board-radius, 0px); } }
 @media (min-width: 900px) {
   .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px), calc(100vw - var(--sidebar) - var(--panel) - 88px)); min-height: 100dvh; grid-template-columns: var(--board) var(--panel); justify-content: center; align-content: center; gap: 32px; padding: 16px 28px; }
@@ -276,8 +289,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
 
 /* On a stage the roles are those of the dark theme, whatever the page wears. */
-.stage { color-scheme: dark; background: #1a1a1d; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-apricot-text: #f2b98b; }
-:root:not([data-theme='mono']) .stage { --color-emerald: #3dce98; --color-emerald-soft: #10281f; --color-emerald-ink: #06160f; --color-danger: #f08a84; }
+.stage { color-scheme: dark; background: #1a1a1d; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; }
+:root:not([data-theme='mono']) .stage { --color-accent: #ff9580; --color-accent-soft: #33201b; --color-accent-ink: #220b06; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
 /* The brand diagonal, kept for competition, duels and the profile. */
 .stage-cut { background: linear-gradient(151deg, #19191c 56%, #232327 56.15%); }
 .on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
@@ -296,8 +309,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 /* Something to press. */
 .tile { background: var(--tile); box-shadow: var(--tile-shadow); transition: transform 120ms var(--ease-out), filter 120ms; }
 .tile:is(a, button):hover, a:hover > .tile, button:hover > .tile { background: var(--tile-hover); }
-/* Chosen is emerald; white is kept for the one thing to do. */
-.tile[data-on='true'] { background: var(--color-emerald); color: var(--color-emerald-ink); }
+/* Chosen is salmon; white is kept for the one thing to do. */
+.tile[data-on='true'] { background: var(--color-accent); color: var(--color-accent-ink); }
 .face { background-image: var(--brand-face); box-shadow: var(--brand-shadow); }
 .face:hover { filter: brightness(0.94); }
 .bar { background: var(--bar); }
@@ -308,7 +321,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 /* Light falls on the top of every page. */
 main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), transparent 72%) no-repeat; }
 /* On phones it starts behind the header, which only blurs what slides under it. */
-@media (max-width: 899px) { main:not(:has(.game-full)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--color-base) 80%, transparent), transparent); } }
+@media (max-width: 899px) { main:not(:has(.game-full, .welcome)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--color-base) 80%, transparent), transparent); } }
 
 /* Page column: one on phones, the full useful width on a desk. In a layer, so that utilities can set its top. */
 @layer components {
@@ -322,7 +335,6 @@ main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), tr
 @keyframes cut-in { from { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); } }
 @keyframes slide-l { from { transform: translateX(-7%); opacity: 0; } }
 @keyframes slide-r { from { transform: translateX(7%); opacity: 0; } }
-@keyframes veil { 0%, 72% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -2% -10% 0); } }
 @keyframes grow-x { from { transform: scaleX(0); } }
@@ -330,7 +342,38 @@ main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), tr
 .wipe { animation: wipe 300ms var(--ease-out); }
 .rise { animation: rise 240ms var(--ease-out) backwards; }
 .grow-x { transform-origin: left; animation: grow-x 300ms var(--ease-out) backwards; }
-.versus { animation: veil 1300ms ease-in forwards; pointer-events: none; }
+/* The board below already answers while the duel is up. */
+.versus { pointer-events: none; }
+.versus[data-lifted='true'] { opacity: 0; transition: opacity 240ms ease-in; }
+
+/* Between screens: the page fades, named objects travel, the rest stays put. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { display: none; }
+::view-transition-new(root) { animation: none; }
+::view-transition-old(.page) { animation: 90ms ease-out both fade-out; }
+::view-transition-new(.page) { animation: 180ms var(--ease-out) 40ms both page-in; }
+::view-transition-group(.fly) { animation-duration: 280ms; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(.fly) { animation: 160ms ease-out both fade-out; height: 100%; object-fit: contain; }
+::view-transition-new(.fly) { animation: 160ms ease-out both fade-in; height: 100%; object-fit: contain; }
+.tabbar { view-transition-name: tabbar; }
+.topbar { view-transition-name: topbar; }
+::view-transition-group(tabbar), ::view-transition-group(topbar) { animation: none; z-index: 20; }
+::view-transition-old(tabbar), ::view-transition-old(topbar) { display: none; }
+::view-transition-new(tabbar), ::view-transition-new(topbar) { animation: none; }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; } }
+:root[data-motion='off']::view-transition-group(*), :root[data-motion='off']::view-transition-old(*), :root[data-motion='off']::view-transition-new(*) { animation-duration: 1ms !important; animation-delay: 0s !important; }
+
+/* A feat: the object arrives, then its new colour crosses it along the cut. */
+.feat[open] { animation: fade-in 200ms ease-out; }
+.feat-art { animation: feat-in 420ms var(--ease-out) backwards, feat-beat 300ms ease-out 1080ms; }
+.feat-turn { animation: feat-turn 520ms cubic-bezier(0.5, 0, 0.2, 1) 620ms backwards; clip-path: polygon(0 -2%, 100% -32%, 100% 132%, 0 132%); }
+.feat-text { animation: rise 300ms var(--ease-out) 980ms backwards; }
+@keyframes feat-in { from { opacity: 0; transform: scale(0.86); } }
+@keyframes feat-beat { 40% { transform: scale(1.045); } }
+@keyframes feat-turn { from { clip-path: polygon(0 132%, 100% 102%, 100% 132%, 0 132%); } }
 .versus .from-l { animation: slide-l 280ms var(--ease-out); }
 .versus .from-r { animation: slide-r 280ms var(--ease-out); }
 
@@ -351,3 +394,6 @@ main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), tr
   .eval-bar .eval-text[data-side='w'], .eval-bar[data-flip='true'] .eval-text[data-side='b'] { left: 0; right: 0; bottom: 0; top: auto; }
   .eval-bar .eval-text[data-side='b'], .eval-bar[data-flip='true'] .eval-text[data-side='w'] { left: 0; right: 0; top: 0; bottom: auto; }
 }
+/* Without colour, the object goes from shadow to light instead. */
+:root[data-theme='mono'] .feat-art > svg { filter: brightness(0.36); }
+:root[data-theme='mono'] .feat-turn svg { filter: grayscale(1) brightness(1.45); }

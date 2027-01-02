@@ -77,7 +77,7 @@ export function RushView() {
             </>
           ) : (
             <>
-              {phase === 'over' && <div><p className="text-small text-ink-3">{t.training.score}</p><p className="flex items-baseline gap-3"><span className="figure text-[5rem]">{score}</span>{record && <span className="font-semibold text-apricot-text">{t.training.newBest}</span>}</p></div>}
+              {phase === 'over' && <div><p className="text-small text-ink-3">{t.training.score}</p><p className="flex items-baseline gap-3"><span className="figure text-[5rem]">{score}</span>{record && <span className="font-semibold text-accent">{t.training.newBest}</span>}</p></div>}
               <Segmented label={t.training.rush} value={mode} onChange={setMode} options={(['3', '5', 'survival'] as const).map((value) => ({ value, label: value === 'survival' ? '∞' : `${value} min`, title: t.training.rushModes[value] }))} />
               <p className="text-small text-ink-3">{t.training.rushRule} {stats?.best[mode] ? `${t.training.best} : ${stats.best[mode]}.` : ''}</p>
               <div className="grid"><Button variant="primary" size="lg" onClick={begin}>{phase === 'over' ? t.training.again : t.training.start}</Button></div>

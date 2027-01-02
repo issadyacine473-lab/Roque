@@ -39,7 +39,7 @@ export function LineTrainer({ data, onDone, actions, panel, title, back = '/trai
     <ExerciseLayout
       title={title ?? t.training.review} back={back}
       board={<PlayBoard position={positions[Math.min(ply, positions.length - 1)]!} orientation={data.side} movable={yours && !finished && !wrong ? data.side : null} onMove={onMove} lastMove={ply ? moves[ply - 1]! : null} shapes={wrong ? [{ from: wrong.from, to: wrong.to }] : []} />}
-      status={finished ? <><span className="flex flex-1 items-center gap-2.5 text-body text-emerald"><Check size={17} strokeWidth={2} />{t.explorer.lineDone}</span>{actions(misses === 0)}</> : wrong ? <span className="text-body text-danger">{t.explorer.expected(localSan(toSan(positions[ply]!, wrong), locale))}</span> : <span className="flex items-center gap-2.5 text-body"><TurnMark color={data.side} />{t.explorer.trainLine}</span>}
+      status={finished ? <><span className="flex flex-1 items-center gap-2.5 text-body text-accent"><Check size={17} strokeWidth={2} />{t.explorer.lineDone}</span>{actions(misses === 0)}</> : wrong ? <span className="text-body text-danger">{t.explorer.expected(localSan(toSan(positions[ply]!, wrong), locale))}</span> : <span className="flex items-center gap-2.5 text-body"><TurnMark color={data.side} />{t.explorer.trainLine}</span>}
       panel={panel}
     />
   );

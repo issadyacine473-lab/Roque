@@ -26,7 +26,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
             <div className="relative grid justify-items-start gap-6">
               <h1 className="headline max-w-[9ch] text-[3.5rem] min-[560px]:text-[5rem] min-[1100px]:text-[7rem]">{l.slogan}</h1>
               <p className="max-w-[34ch] text-[1.125rem] leading-7 text-ink-2">{l.text}</p>
-              <ButtonLink href="/play" variant="primary" size="xl" className="max-sm:w-full min-[900px]:min-w-64">{l.play}</ButtonLink>
+              <ButtonLink href="/start" variant="primary" size="xl" className="max-sm:w-full min-[900px]:min-w-64">{l.play}</ButtonLink>
             </div>
             <HeroPuzzle />
           </div>

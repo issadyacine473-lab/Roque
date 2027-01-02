@@ -10,7 +10,7 @@ import type { Medal } from '@/lib/personal';
 /** A plate parted by the brand cut. Its edge gains a tone with each step reached; an unearned one is only outlined. */
 export function MedalArt({ medal, size = 64 }: { medal: Medal; size?: number }) {
   const id = useId(), got = medal.level > 0;
-  const [hi, lo, foot, ink] = [['', '', '', ''], ['#85858d', '#5a5a62', '#35353a', '#f7f7f8'], ['#ffffff', '#c4c4cb', '#7d7d85', '#18181a'], ['#6fe6b8', '#1f9a6b', '#064a31', '#04170f']][medal.level]!;
+  const [hi, lo, foot, ink] = [['', '', '', ''], ['#85858d', '#5a5a62', '#35353a', '#f7f7f8'], ['#ffffff', '#c4c4cb', '#7d7d85', '#18181a'], ['#ffb9a9', '#f58772', '#8f3b2a', '#220b06']][medal.level]!;
   const shape = 'M10 4h44l6 6v44l-6 6H10l-6-6V10Z';
   return (
     <span aria-hidden="true" className={`relative grid shrink-0 place-items-center ${got ? 'drop-shadow-[0_8px_8px_rgb(0_0_0/0.45)]' : ''}`} style={{ width: size, height: size }}>
@@ -37,7 +37,7 @@ export function Medals({ medals, wide, limit }: { medals: Medal[]; wide?: boolea
             <span className="grid min-w-0 flex-1 gap-1.5">
               <span className="flex items-baseline justify-between gap-3"><span className="font-semibold">{t.you.medalNames[m.id]}</span><span className="tabular text-small text-ink-2">{m.next === null ? t.you.medalDone : t.you.medalProgress(m.value, m.next)}</span></span>
               <span className="text-small text-ink-2">{t.you.medalText[m.id]}</span>
-              <Bar value={share(m)} tone="emerald" />
+              <Bar value={share(m)} tone="salmon" />
             </span>
           </li>
         ))}

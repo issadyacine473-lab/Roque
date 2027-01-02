@@ -37,9 +37,9 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
   return (
     <Dialog open={open} onClose={onClose} title={title} width={520} bleed>
       <Stage>
-        <span aria-hidden="true" className={`cut-in absolute inset-0 ${won ? 'bg-emerald-deep' : 'bg-stage-3'}`} style={{ clipPath: 'polygon(0 100%, 100% 44%, 100% 100%)' }} />
+        <span aria-hidden="true" className={`cut-in absolute inset-0 ${won ? 'bg-accent-deep' : 'bg-stage-3'}`} style={{ clipPath: 'polygon(0 100%, 100% 44%, 100% 100%)' }} />
         <div className="relative h-56">
-          {persona && !won ? <Portrait id={persona} size="100%" bare relief className="absolute -bottom-[6%] right-[-1%] !h-[94%] !w-auto" /> : <BigPiece type="k" color={won ? 'w' : 'b'} className="-bottom-10 -right-6 h-[118%]" />}
+          {persona && !won ? <Portrait id={persona} size="100%" bare relief className="absolute -bottom-[6%] right-[-1%] !h-[94%] !w-auto" /> : <BigPiece type="k" color={won ? 'w' : 'b'} className="-bottom-10 -right-12 h-[116%]" />}
           <div className="absolute inset-y-0 left-5 grid max-w-[62%] content-center gap-1"><p className="headline text-[2.75rem]">{title}</p><p className="font-medium">{detail}</p></div>
         </div>
       </Stage>

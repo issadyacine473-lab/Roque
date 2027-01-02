@@ -14,9 +14,7 @@ export function GameLayout({ top, board, bottom, side, strip, bar, fit, head }: 
   return (
     <div className={cx('game-grid', left && 'game-grid-left', Boolean(head) && 'game-full')}>
       <div className="game-board">
-        {head && <div className="min-[900px]:hidden">{head}</div>}
-        {head && <span className="game-air" />}
-        {top}
+        {head ? <div className="game-top"><div className="min-[900px]:hidden">{head}</div><span className="game-air" />{top}</div> : top}
         <div className="game-square">{board}</div>
         {bottom}
         {strip && <div className="min-[900px]:hidden">{strip}</div>}

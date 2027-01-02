@@ -5,7 +5,8 @@ import { PERSONA_ORDER, PERSONAS, type PersonaId } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
 import { Check } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ViewTransition } from 'react';
+import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Stage } from '@/components/ui/Stage';
@@ -14,6 +15,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useLocale, useT } from '@/i18n';
 import { personal } from '@/lib/personal';
 import { rivalry } from '@/lib/standing';
+import { flight } from '@/lib/flight';
 import { ago } from '@/lib/time';
 import { useStored } from '@/lib/useStored';
 import { useSettings } from '@/stores/settings';
@@ -80,20 +82,20 @@ export function ComputerSetup() {
     <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
       <h1 className="headline mb-5 text-[2.25rem] min-[900px]:mb-8 min-[900px]:text-display">{r.title}</h1>
       <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
-        <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
-          <Portrait key={id} id={id} size="100%" bare relief className="rise absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
+        <ViewTransition name="foe-card" share="fly" default="none"><Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+          <Portrait id={id} size="100%" bare relief className="foe-hero absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
           <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
-            <div><h2 className="headline max-w-[7ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{persona.name}</h2><p className="mt-1 text-ink-2">{t.personas[id].style}</p></div>
+            <div><h2 className="headline max-w-[7ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{persona.name}</h2><p className="mt-1 max-w-[12ch] text-ink-2 min-[900px]:max-w-none">{t.personas[id].style}</p></div>
             <p className="figure text-[2.25rem] min-[380px]:text-[2.75rem] min-[900px]:text-[3.5rem]"><span className="sr-only">{id === 'architect' ? t.computer.beyond : r.level} </span>{strength(t, id).replace('≈ ', '')}</p>
           </div>
-        </Stage>
+        </Stage></ViewTransition>
         <div className="flex flex-col justify-center gap-5 min-[900px]:gap-6">
           <div role="radiogroup" aria-label={t.computer.choose} className="grid grid-cols-4 gap-2 min-[900px]:gap-3">
             {PERSONA_ORDER.map((key) => (
               <label key={key} data-on={key === id} className="tile relative grid cursor-pointer justify-items-center gap-1 rounded-lg p-1.5 pb-2 has-focus-visible:outline-2 has-focus-visible:outline-ink">
-                <input type="radio" name="persona" className="absolute inset-0 z-10 cursor-pointer opacity-0" checked={key === id} onChange={() => set({ opponent: key })} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}${beaten.has(key) ? `, ${r.beaten}` : ''}`} />
-                <span className="relative w-full overflow-hidden rounded-md min-[900px]:max-w-[92px]"><Portrait id={key} size="100%" className="hue" tone={beaten.has(key) ? 'emerald' : 'silver'} /></span>
-                <span className="flex max-w-full items-center gap-1 text-small font-semibold"><span className="truncate">{PERSONAS[key].name.replace('The ', '')}</span>{beaten.has(key) && <Check size={13} strokeWidth={3.4} className={key === id ? '' : 'text-emerald'} />}</span>
+                <input type="radio" name="persona" className="absolute inset-0 z-10 cursor-pointer opacity-0" checked={key === id} onChange={(e) => { const from = e.target.parentElement!.querySelector('svg')!.getBoundingClientRect(); flushSync(() => set({ opponent: key })); const hero = document.querySelector<SVGElement>('.foe-hero'); flight(from, hero, hero?.parentElement ?? null); }} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}${beaten.has(key) ? `, ${r.beaten}` : ''}`} />
+                <span className="relative w-full overflow-hidden rounded-md min-[900px]:max-w-[92px]"><Portrait id={key} size="100%" className="hue" tone={beaten.has(key) ? 'salmon' : 'silver'} /></span>
+                <span className="flex max-w-full items-center gap-1 text-small font-semibold"><span className="truncate">{PERSONAS[key].name.replace('The ', '')}</span>{beaten.has(key) && <Check size={13} strokeWidth={3.4} className={key === id ? '' : 'text-accent'} />}</span>
               </label>
             ))}
           </div>

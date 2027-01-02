@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { DESKTOP, PHONE, visitor } from './helpers.ts';
 
-const SCREENS = ['/home', '/play', '/play/computer', '/play/local', '/play/friend', '/compete', '/training', '/training/tactics', '/training/daily', '/training/rush', '/training/endgames', '/training/history', '/openings', '/analysis', '/analysis/editor', '/profile', '/profile/games', '/profile/dna', '/settings', '/licences', '/method'];
+const SCREENS = ['/start', '/home', '/play', '/play/computer', '/play/local', '/play/friend', '/compete', '/training', '/training/tactics', '/training/daily', '/training/rush', '/training/endgames', '/training/history', '/openings', '/analysis', '/analysis/editor', '/profile', '/profile/games', '/profile/dna', '/settings', '/licences', '/method'];
 
 for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) for (const theme of ['dark', 'light'] as const) {
   test(`every screen holds on a ${name}, ${theme}`, async ({ browser }) => {

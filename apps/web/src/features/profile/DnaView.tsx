@@ -81,9 +81,9 @@ export function DnaView() {
                 const { value, evidence } = dna.scores[d], past = other?.scores[d].value ?? null, change = value !== null && past !== null ? value - past : 0;
                 return value !== null && (
                   <div key={d} onPointerEnter={() => setActive(i)} onPointerLeave={() => setActive(null)} className={cx('grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 rounded-lg py-3.5 transition-colors duration-100', active === i && 'bg-raised')}>
-                    <dt className="font-semibold">{t.dna.dimensions[d]}{strong.has(d) && <span className="ml-3 text-small text-emerald">{t.dnaLock.strong}</span>}{weak.has(d) && <span className="ml-3 text-small text-apricot-text">{t.dnaLock.weak}</span>}</dt>
-                    <dd className="flex items-baseline gap-2">{change !== 0 && <span className={cx('tabular font-mono text-small', change > 0 ? 'text-emerald' : 'text-ink-2')}>{change > 0 ? '+' : '−'}{Math.abs(change)}</span>}<span className="figure w-10 text-right text-[1.5rem]">{value}</span></dd>
-                    <dd aria-hidden="true" className="col-span-2"><Bar value={value / 100} tone={strong.has(d) ? 'emerald' : 'ink'} /></dd>
+                    <dt className="font-semibold">{t.dna.dimensions[d]}{strong.has(d) && <span className="ml-3 text-small text-accent">{t.dnaLock.strong}</span>}{weak.has(d) && <span className="ml-3 text-small text-accent">{t.dnaLock.weak}</span>}</dt>
+                    <dd className="flex items-baseline gap-2">{change !== 0 && <span className={cx('tabular font-mono text-small', change > 0 ? 'text-accent' : 'text-ink-2')}>{change > 0 ? '+' : '−'}{Math.abs(change)}</span>}<span className="figure w-10 text-right text-[1.5rem]">{value}</span></dd>
+                    <dd aria-hidden="true" className="col-span-2"><Bar value={value / 100} tone={strong.has(d) ? 'salmon' : 'ink'} /></dd>
                     <dd className="col-span-2 text-small text-ink-2">{t.dna.evidence[d]!(evidence)}</dd>
                   </div>
                 );
@@ -114,7 +114,7 @@ function Skills() {
   const stats = useStored(progress);
   const rows = [...(stats?.themes ?? [])].filter(([theme, r]) => r.tried >= 4 && t.puzzleThemes[theme] && !['short', 'long', 'veryLong'].includes(theme)).sort(([, a], [, b]) => a.solved / a.tried - b.solved / b.tried).slice(0, 6);
   if (!rows.length) return null;
-  return <section><Heading>{l.skills}</Heading><ul className="sheet">{rows.map(([theme, r]) => { const rate = r.solved / r.tried; return <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 transition-colors duration-100 hover:bg-raised"><span className="font-medium">{t.puzzleThemes[theme]}</span><span className="tabular text-small text-ink-2">{l.success(Math.round(rate * 100))}</span><Bar value={rate} tone={rate >= 0.7 ? 'emerald' : 'ink'} className="col-span-2" /></Link></li>; })}</ul></section>;
+  return <section><Heading>{l.skills}</Heading><ul className="sheet">{rows.map(([theme, r]) => { const rate = r.solved / r.tried; return <li key={theme}><Link href={`/training/tactics?theme=${theme}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-3 transition-colors duration-100 hover:bg-raised"><span className="font-medium">{t.puzzleThemes[theme]}</span><span className="tabular text-small text-ink-2">{l.success(Math.round(rate * 100))}</span><Bar value={rate} tone={rate >= 0.7 ? 'salmon' : 'ink'} className="col-span-2" /></Link></li>; })}</ul></section>;
 }
 
 const SIDES = DIMENSIONS.length;
@@ -126,7 +126,7 @@ function Seal({ lit }: { lit: number }) {
       <svg viewBox="-110 -110 220 220" className="absolute inset-0">
         {[1, 0.78, 0.56].map((k) => <polygon key={k} points={Array.from({ length: SIDES }, (_, i) => at(i, 100 * k)).join(' ')} fill="none" stroke="#2a2a2d" />)}
         {Array.from({ length: SIDES }, (_, i) => <line key={i} x1={at(i, 56).split(',')[0]} y1={at(i, 56).split(',')[1]} x2={at(i, 100).split(',')[0]} y2={at(i, 100).split(',')[1]} stroke="#2a2a2d" />)}
-        {Array.from({ length: DNA_MINIMUM }, (_, n) => { const step = SIDES / DNA_MINIMUM, a = n * step, b = a + step; const arc = Array.from({ length: 5 }, (_, k) => a + ((b - a) * k) / 4); return <polygon key={n} points={[...arc.map((i) => at(i, 100)), ...arc.reverse().map((i) => at(i, 80))].join(' ')} fill={n < lit ? '#3dce98' : '#171719'} stroke="#09090b" strokeWidth="2" />; })}
+        {Array.from({ length: DNA_MINIMUM }, (_, n) => { const step = SIDES / DNA_MINIMUM, a = n * step, b = a + step; const arc = Array.from({ length: 5 }, (_, k) => a + ((b - a) * k) / 4); return <polygon key={n} points={[...arc.map((i) => at(i, 100)), ...arc.reverse().map((i) => at(i, 80))].join(' ')} fill={n < lit ? '#ff9580' : '#171719'} stroke="#09090b" strokeWidth="2" />; })}
       </svg>
       <span className="absolute inset-[24%]"><Symbol size={200} tone="mono" className="size-full text-ink" /></span>
     </span>

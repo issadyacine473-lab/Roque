@@ -11,23 +11,29 @@ const icons = `${root}apps/web/public/icons/`;
 const app = `${root}apps/web/src/app/`;
 for (const dir of [brand, icons, app]) mkdirSync(dir, { recursive: true });
 
-const EMERALD = '#3ECF8E';
-const DEEP = '#0A7C4E';
+const SALMON = '#FF9580';
+const DEEP = '#CF6852';
 const INK = { dark: '#F4F4F5', light: '#09090B' };
 const svg = (viewBox, body, attrs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"${attrs}>${body}</svg>\n`;
 
-const flat = `<path d="${S.head}" fill="${EMERALD}"/><path d="${S.base}" fill="${DEEP}"/>`;
-const small = `<path d="${S.headSmall}" fill="${EMERALD}"/><path d="${S.baseSmall}" fill="#0E8A58"/>`;
+const flat = `<path d="${S.head}" fill="${SALMON}"/><path d="${S.base}" fill="${DEEP}"/>`;
+const small = `<path d="${S.headSmall}" fill="${SALMON}"/><path d="${S.baseSmall}" fill="${DEEP}"/>`;
 const mono = (ink) => `<g fill="${ink}"><path d="${S.head}"/><path d="${S.base}"/></g>`;
-const relief =
+/** Head lit and shaded, foot in three steps, lit edges of both, thickness below. */
+const COLOUR = ['#FFC0B1', '#FF9580', '#D97862', '#CF6852', '#A84834', '#FFE4DD', '#FFB3A4', '#6B2A1C'];
+const SILVER = ['#FFFFFF', '#E6E8EB', '#95A0A8', '#808C95', '#6C7881', '#FFFFFF', '#FFFFFF', '#414B53'];
+const inRelief = ([hi, lo, footHi, foot, footLo, edge, footEdge, under]) =>
   '<defs>' +
-  '<linearGradient id="h" x1="14" y1="8" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="#6BF2A8"/><stop offset="1" stop-color="#3BD683"/></linearGradient>' +
-  '<linearGradient id="b" x1="14" y1="36" x2="48" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#118A58"/><stop offset=".55" stop-color="#047A4A"/><stop offset="1" stop-color="#016F43"/></linearGradient>' +
-  '<linearGradient id="e" x1="14" y1="4" x2="40" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#C4FBDD"/><stop offset="1" stop-color="#3BD683"/></linearGradient>' +
+  `<linearGradient id="h" x1="14" y1="8" x2="42" y2="44" gradientUnits="userSpaceOnUse"><stop stop-color="${hi}"/><stop offset="1" stop-color="${lo}"/></linearGradient>` +
+  `<linearGradient id="b" x1="14" y1="36" x2="48" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="${footHi}"/><stop offset=".55" stop-color="${foot}"/><stop offset="1" stop-color="${footLo}"/></linearGradient>` +
+  `<linearGradient id="e" x1="14" y1="4" x2="40" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="${edge}"/><stop offset="1" stop-color="${lo}"/></linearGradient>` +
   '</defs>' +
-  `<g transform="translate(0 1.3)" fill="#04301E"><path d="${S.head}"/><path d="${S.base}"/></g>` +
-  `<path d="${S.head}" fill="url(#e)"/><path d="${S.base}" fill="#5FDCA0"/>` +
+  `<g transform="translate(0 1.3)" fill="${under}"><path d="${S.head}"/><path d="${S.base}"/></g>` +
+  `<path d="${S.head}" fill="url(#e)"/><path d="${S.base}" fill="${footEdge}"/>` +
   `<path transform="translate(.24 .28)" d="${S.head}" fill="url(#h)"/><path transform="translate(.18 .36)" d="${S.base}" fill="url(#b)"/>`;
+const relief = inRelief(COLOUR), silver = inRelief(SILVER);
+/** The application icon is black and white, like the navigation. */
+const favicon = `<rect width="64" height="64" rx="15" fill="#0C0C0E"/><g transform="translate(9 9) scale(.72)"><path d="${S.headSmall}" fill="#FFFFFF"/><path d="${S.baseSmall}" fill="#95A0A8"/></g>`;
 const word = (ink, x, y, k) => `<path transform="translate(${x} ${y}) scale(${k})" d="${W.d}" fill="${ink}"/>`;
 const lockupWidth = Math.ceil(70 + W.width * 1.35 + 4);
 const lockup = (symbol, ink) => svg(`0 0 ${lockupWidth} 64`, `${symbol}${word(ink, 70, 17, 1.35)}`);
@@ -45,13 +51,13 @@ const files = {
   'roque-logo-relief-on-dark.svg': lockup(relief, INK.dark),
 };
 for (const [name, content] of Object.entries(files)) writeFileSync(brand + name, content);
-writeFileSync(`${app}icon.svg`, svg('0 0 64 64', small));
+writeFileSync(`${app}icon.svg`, svg('0 0 64 64', favicon));
 
 /* Application icons: symbol on the product background; maskable keeps an 80% safe zone. */
 const tile = (ratio, radius) => {
   const size = 64 * ratio;
   const offset = (64 - size) / 2;
-  return svg('0 0 64 64', `<rect width="64" height="64" rx="${radius}" fill="#0C0C0E"/><svg x="${offset}" y="${offset}" width="${size}" height="${size}" viewBox="0 0 64 64">${relief}</svg>`);
+  return svg('0 0 64 64', `<rect width="64" height="64" rx="${radius}" fill="#0C0C0E"/><svg x="${offset}" y="${offset}" width="${size}" height="${size}" viewBox="0 0 64 64">${silver}</svg>`);
 };
 const png = (source, size, out) => sharp(Buffer.from(source), { density: (72 * size) / 64 }).resize(size, size).png({ compressionLevel: 9 }).toFile(out);
 await png(tile(0.66, 14), 192, `${icons}icon-192.png`);
@@ -61,7 +67,7 @@ await png(tile(0.62, 0), 180, `${app}apple-icon.png`);
 
 /* favicon.ico: PNG-in-ICO container, 16/32/48. */
 const sizes = [16, 32, 48];
-const images = await Promise.all(sizes.map((size) => sharp(Buffer.from(svg('0 0 64 64', small)), { density: (72 * size * 4) / 64 }).resize(size, size).png().toBuffer()));
+const images = await Promise.all(sizes.map((size) => sharp(Buffer.from(svg('0 0 64 64', favicon)), { density: (72 * size * 4) / 64 }).resize(size, size).png().toBuffer()));
 const header = Buffer.alloc(6 + 16 * sizes.length);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(sizes.length, 4);

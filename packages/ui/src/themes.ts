@@ -21,9 +21,9 @@ const ivory = { fill: '#F5F3EA', line: '#33363A', mark: '#33363A' };
 
 export const THEMES = {
   original: {
-    id: 'original', light: '#F0EFE4', dark: '#5F8F77', last: 'rgb(255 216 92 / .6)', select: 'rgb(255 220 104 / .8)',
-    white: ivory, black: graphite,
-    split: { white: split('#F7F7F8', '#D9DCE0', '#A4ACB5', '#727A85', '#08170F', '#FFFFFF', '#C9CED4'), black: split('#74F0AE', '#3FD587', '#0E8256', '#02663F', '#031C10', '#C2FBDC', '#57BE93') },
+    id: 'original', light: '#E8E9EC', dark: '#7B828D', last: 'rgb(255 149 128 / .42)', select: 'rgb(255 149 128 / .62)',
+    white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#24262B', line: '#0B0C0E', mark: '#FF9580' },
+    split: { white: split('#FFFFFF', '#E9EBEF', '#A4ACB5', '#6F7782', '#101216', '#FFFFFF', '#CDD2D9'), black: split('#FFB3A2', '#FF8B74', '#C9624C', '#9E4330', '#2A0F08', '#FFDCD3', '#E08A76') },
   },
   obsidian: {
     id: 'obsidian', light: '#A3A7AB', dark: '#5E646A', last: 'rgb(160 190 205 / .38)', select: 'rgb(200 215 225 / .45)',
@@ -31,7 +31,7 @@ export const THEMES = {
     split: { white: split('#F6F7F8', '#CDD2D7', '#98A0A8', '#6B737B', '#0B0D0F', '#FFFFFF', '#C3C9CF'), black: split('#4A4F55', '#2D3135', '#1A1C1F', '#0C0D0F', '#000000', '#8B929A', '#3E4349') },
   },
   competition: {
-    id: 'competition', light: '#ECECEE', dark: '#77777F', last: 'rgb(61 206 152 / .38)', select: 'rgb(61 206 152 / .58)',
+    id: 'competition', light: '#ECECEE', dark: '#77777F', last: 'rgb(20 22 28 / .22)', select: 'rgb(20 22 28 / .42)',
     white: { fill: '#FFFFFF', line: '#131315', mark: '#131315' }, black: { fill: '#1B1B1E', line: '#000000', mark: '#A1A1A8' },
     split: { white: split('#FFFFFF', '#E6E6EA', '#B2B2BA', '#84848C', '#0B0B0D', '#FFFFFF', '#D8D8DE'), black: split('#3C3C42', '#1E1E22', '#121214', '#070708', '#000000', '#85858D', '#34343A') },
   },
@@ -41,7 +41,7 @@ export const THEMES = {
     split: { white: split('#FFFEF8', '#EEEADA', '#BFC9AE', '#8E9C80', '#1C261E', '#FFFFFF', '#DFE6D2'), black: split('#4C6654', '#30433A', '#1E2C24', '#111A15', '#070C09', '#8BA592', '#3D5345') },
   },
   apricot: {
-    id: 'apricot', light: '#FAF2E6', dark: '#E0A87C', last: 'rgb(8 122 80 / .32)', select: 'rgb(8 122 80 / .48)',
+    id: 'apricot', light: '#FAF2E6', dark: '#E0A87C', last: 'rgb(72 34 12 / .26)', select: 'rgb(72 34 12 / .42)',
     white: { fill: '#FFFFFF', line: '#3A2618', mark: '#3A2618' }, black: { fill: '#2C211B', line: '#120C08', mark: '#D9B394' },
     split: { white: split('#FFFFFF', '#F4ECE2', '#D9B18F', '#B0855F', '#2A1A0F', '#FFFFFF', '#F0D6BF'), black: split('#54433A', '#332722', '#211813', '#130D0A', '#090504', '#8F7A6E', '#43342C') },
   },
@@ -76,14 +76,19 @@ export const THEMES = {
     split: { white: split('#FFFFFD', '#F1E9DA', '#D0AE80', '#A98355', '#33281A', '#FFFFFF', '#E8CFA8'), black: split('#6A5C4B', '#4A3F32', '#332A20', '#211A13', '#120D08', '#9A8A76', '#564838') },
   },
   carbon: {
-    id: 'carbon', light: '#A2A5A8', dark: '#63676B', last: 'rgb(62 207 142 / .3)', select: 'rgb(62 207 142 / .5)',
+    id: 'carbon', light: '#A2A5A8', dark: '#63676B', last: 'rgb(20 22 28 / .28)', select: 'rgb(255 149 128 / .5)',
     white: { fill: '#F1F2F3', line: '#24272A', mark: '#24272A' }, black: { fill: '#232527', line: '#0C0D0E', mark: '#9CA2A6' },
-    split: { white: split('#F7F8F8', '#D3D6D9', '#9DA2A7', '#70757A', '#0D0E0F', '#FFFFFF', '#C6CACD'), black: split('#46494D', '#2B2D30', '#3ECF8E', '#1F8F5F', '#060707', '#83888D', '#9AEBC4') },
+    split: { white: split('#F7F8F8', '#D3D6D9', '#9DA2A7', '#70757A', '#0D0E0F', '#FFFFFF', '#C6CACD'), black: split('#46494D', '#2B2D30', '#FF9580', '#B04C37', '#060707', '#83888D', '#FFC9BD') },
   },
   royal: {
     id: 'royal', light: '#D6D2C6', dark: '#4A5D86', last: 'rgb(214 184 110 / .5)', select: 'rgb(214 184 110 / .7)',
     white: { fill: '#F8F4E8', line: '#1F2A47', mark: '#1F2A47' }, black: { fill: '#1A2238', line: '#090D18', mark: '#D0B98A' },
     split: { white: split('#FFFCF3', '#E9E2CF', '#D5BC84', '#AB8F52', '#151D33', '#FFFFFF', '#EFDCB2'), black: split('#32436D', '#1E2B4C', '#111A30', '#090F1E', '#04070F', '#6D80AE', '#2C3A5E') },
+  },
+  first: {
+    id: 'first', light: '#F0EFE4', dark: '#5F8F77', last: 'rgb(255 216 92 / .6)', select: 'rgb(255 220 104 / .8)',
+    white: ivory, black: graphite,
+    split: { white: split('#F7F7F8', '#D9DCE0', '#A4ACB5', '#727A85', '#08170F', '#FFFFFF', '#C9CED4'), black: split('#74F0AE', '#3FD587', '#0E8256', '#02663F', '#031C10', '#C2FBDC', '#57BE93') },
   },
   classic: {
     id: 'classic', light: '#F0D9B5', dark: '#B58863', last: 'rgb(155 199 0 / .41)', select: 'rgb(20 120 60 / .45)',
@@ -94,7 +99,7 @@ export const THEMES = {
 
 export type ThemeId = keyof typeof THEMES;
 /** The main collections first, then the older ones. */
-export const THEME_IDS: ThemeId[] = ['original', 'competition', 'obsidian', 'sage', 'apricot', 'titanium', 'walnut', 'emerald', 'carbon', 'kyoto', 'imperial', 'nordic', 'royal', 'classic'];
+export const THEME_IDS: ThemeId[] = ['original', 'competition', 'obsidian', 'sage', 'apricot', 'titanium', 'walnut', 'emerald', 'carbon', 'kyoto', 'imperial', 'nordic', 'royal', 'classic', 'first'];
 /** Black, white and grey, for pieces used as pictures rather than on a board. */
 export const INK_SPLIT: { white: Split; black: Split } = {
   white: split('#FFFFFF', '#CFCFD5', '#8C8C94', '#55555C', '#09090B', '#FFFFFF', '#B6B6BE'),

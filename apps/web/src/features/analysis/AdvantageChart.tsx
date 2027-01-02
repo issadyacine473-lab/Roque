@@ -39,7 +39,7 @@ export function AdvantageChart({ review, values, ply, go }: { review: Review; /*
             {phases.map((p) => <line key={p.phase} x1={px(p.from)} x2={px(p.from)} y1="0" y2={H} stroke="var(--color-ink-3)" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" opacity="0.7" />)}
             <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--color-ink-3)" strokeWidth="1" vectorEffect="non-scaling-stroke" opacity="0.65" />
           </g>
-          <line x1={px(ply)} x2={px(ply)} y1="0" y2={H} stroke="var(--color-emerald)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          <line x1={px(ply)} x2={px(ply)} y1="0" y2={H} stroke="var(--color-accent)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           {shown !== null && <line x1={px(shown)} x2={px(shown)} y1="0" y2={H} stroke="var(--color-ink-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
         </svg>
         {review.moves.filter((m) => NOTABLE.has(m.quality) && m.quality !== 'inaccuracy').map((m) => (

@@ -4,7 +4,7 @@ import { PERSONAS } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ViewTransition } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
@@ -44,13 +44,13 @@ export function PlayHub() {
           </Stage>
         ) : (
           <Link href="/play/computer" className="block rounded-xl">
-            <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+            <ViewTransition name="foe-card" share="fly" default="none"><Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
               <Portrait id={opponent} size="100%" bare relief className="absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
               <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
                 <div><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{PERSONAS[opponent].name}</p><p className="mt-1 text-ink-2">{strength(t, opponent).replace('≈ ', '')}</p></div>
                 <span className="tile self-start rounded-full px-4 py-2 text-small font-semibold">{p.change}</span>
               </div>
-            </Stage>
+            </Stage></ViewTransition>
           </Link>
         )}
         <div className="flex flex-col justify-center gap-5 min-[900px]:gap-7">

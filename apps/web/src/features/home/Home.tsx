@@ -2,6 +2,7 @@
 
 import { PERSONAS } from '@roque/chess-engine';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
@@ -10,7 +11,7 @@ import { Goals } from '@/features/compete/Challenges';
 import { useStart } from '@/features/play/useStart';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
-import { remember } from '@/lib/known';
+import { known, remember } from '@/lib/known';
 import { personal, type Personal } from '@/lib/personal';
 import { placed, tierOf } from '@/lib/standing';
 import { useStored } from '@/lib/useStored';
@@ -21,7 +22,7 @@ import { Delta, GameRows } from './games';
 /** One thing to do: play. The rating says where you stand, the knight does the rest. */
 function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
   const t = useT();
-  const start = useStart();
+  const start = useStart(), router = useRouter();
   const { control, opponent } = useSettings();
   const main = own?.standing.main ?? null, last = main?.points.at(-1);
   return (
@@ -35,7 +36,7 @@ function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
           </Link>
         ) : <h2 className={cx('headline max-w-[9ch] text-[3.25rem] min-[900px]:text-[5.25rem]', !own && 'first-visit')}>{t.front.line}</h2>}
         <div className="grid gap-4 min-[900px]:flex min-[900px]:items-center min-[900px]:gap-7">
-          {resume ? <ButtonLink href="/play/board" variant="primary" size="xl" className="min-[900px]:min-w-64">{t.front.resume}</ButtonLink> : <Button variant="primary" size="xl" className="min-[900px]:min-w-64" onClick={() => start()}>{t.front.play}</Button>}
+          {resume ? <ButtonLink href="/play/board" variant="primary" size="xl" className="min-[900px]:min-w-64">{t.front.resume}</ButtonLink> : <Button variant="primary" size="xl" className="min-[900px]:min-w-64" onClick={() => (known() ? start() : router.push('/start'))}>{t.front.play}</Button>}
           <Link href="/play" className="justify-self-center rounded-sm py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[6px] transition-colors duration-100 hover:text-ink">{control} {t.front.versus(PERSONAS[opponent].name)}</Link>
         </div>
       </div>

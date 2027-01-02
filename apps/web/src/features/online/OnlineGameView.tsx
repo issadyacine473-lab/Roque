@@ -5,7 +5,7 @@ import type { Premove } from '@roque/ui/board';
 import { ChevronLeft, ChevronsUpDown, Copy, Flag, Handshake, Maximize2, MoreHorizontal, RotateCcw, Settings2, X } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Lost } from '@/components/ui/Lost';
@@ -21,6 +21,7 @@ import { QuickSettings } from '@/features/game/QuickSettings';
 import { resultText } from '@/features/game/result';
 import { ResultSheet } from '@/features/game/ResultSheet';
 import { toggleFullscreen, useFocusMode } from '@/features/game/useFocusMode';
+import { ThumbBar } from '@/features/game/ThumbBar';
 import { useHistoryKeys } from '@/features/game/useHistoryKeys';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -30,7 +31,6 @@ import { useSettings } from '@/stores/settings';
 import { nameOf } from './keep';
 
 const icon = { size: 20, strokeWidth: 1.9 } as const;
-const big = { size: 23, strokeWidth: 2 } as const;
 
 /** A game held by the server. This screen shows what it says and asks; it decides nothing. */
 export function OnlineGameView() {
@@ -159,14 +159,17 @@ export function OnlineGameView() {
       <span className="ml-auto">{menu}</span>
     </div>
   );
-  const act = (label: string, glyph: ReactNode, onClick: () => void, disabled = false) => <button key={label} type="button" disabled={disabled} onClick={onClick} className="flex h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-md text-[11px] font-medium leading-none text-ink-2 transition-colors duration-100 active:bg-raised disabled:opacity-40">{glyph}<span className="max-w-full truncate px-1">{label}</span></button>;
   const thumb = over || !you ? (
     <div className="flex gap-2 p-1">
       {you ? <Button variant="primary" size="bar" className="flex-1" disabled={rematchAsked || Boolean(view.rematchId)} onClick={rematch}>{rematchLabel}</Button> : <ButtonLink variant="primary" size="bar" className="flex-1" href="/play">{t.front.play}</ButtonLink>}
       {kept && over && <ButtonLink size="bar" className="flex-1" href={`/analysis/game?id=${id}`}>{t.game.analyse}</ButtonLink>}
     </div>
   ) : (
-    <div className="flex">{act(mine ? t.game.drawOffered : t.game.offerDraw, <Handshake {...big} />, draw, early || mine)}{act(t.board.flip, <RotateCcw {...big} />, flip)}{act(leave.label, <leave.glyph {...big} />, leave.run)}</div>
+    <ThumbBar actions={[
+      { label: mine ? t.game.drawOffered : t.game.offerDraw, short: t.game.bar.draw, icon: Handshake, run: draw, disabled: early || mine, on: mine },
+      { label: t.board.flip, short: t.game.bar.flip, icon: RotateCcw, run: flip },
+      { label: leave.label, short: early ? t.game.bar.abort : t.game.bar.resign, icon: leave.glyph, run: leave.run },
+    ]} />
   );
   const ask = (text: string, yes: [string, () => void], no?: [string, () => void]) => <div role="status" className="flex items-center justify-between gap-3 rounded-lg bg-raised p-3"><span className="text-body">{text}</span><span className="flex shrink-0 gap-2">{no && <Button size="sm" variant="quiet" onClick={no[1]}>{no[0]}</Button>}<Button size="sm" variant="primary" onClick={yes[1]}>{yes[0]}</Button></span></div>;
   const answer = (accept: boolean) => send({ t: 'answerDraw', game: id, accept });
@@ -175,7 +178,7 @@ export function OnlineGameView() {
     : claimSeconds === 0 && you ? ask(t.game.opponentAway, [t.game.claimWin, () => send({ t: 'claimAbandon', game: id })])
     : claimable ? ask(t.end[claimable], [t.game.claimDraw, () => send({ t: 'claimDraw', game: id })])
     : early && you ? <p className="px-1 text-small text-ink-2">{t.game.firstMove}</p> : null;
-  const result = verdict && <button type="button" onClick={() => setSheet(true)} className="flex w-full items-center gap-3 rounded-md bg-raised px-4 py-3 text-left transition-colors duration-100 hover:bg-hover"><span className="grid flex-1"><span className={cx('headline text-[1.375rem]', won && 'text-emerald')}>{verdict.title}</span><span className="text-small text-ink-2">{verdict.detail}</span></span>{you && <span className="text-small font-semibold">{t.after.open}</span>}</button>;
+  const result = verdict && <button type="button" onClick={() => setSheet(true)} className="flex w-full items-center gap-3 rounded-md bg-raised px-4 py-3 text-left transition-colors duration-100 hover:bg-hover"><span className="grid flex-1"><span className={cx('headline text-[1.375rem]', won && 'text-accent')}>{verdict.title}</span><span className="text-small text-ink-2">{verdict.detail}</span></span>{you && <span className="text-small font-semibold">{t.after.open}</span>}</button>;
 
   return (
     <>

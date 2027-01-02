@@ -54,7 +54,7 @@ export function standing(games: readonly GameRecord[]): Standing {
 /** Tiers, lowest first. Each one has its own material. */
 export const TIERS = [
   { id: 'slate', from: 0 }, { id: 'basalt', from: 1000 }, { id: 'graphite', from: 1200 }, { id: 'steel', from: 1400 }, { id: 'titanium', from: 1600 },
-  { id: 'silver', from: 1800 }, { id: 'ivory', from: 2000 }, { id: 'emerald', from: 2200 }, { id: 'obsidian', from: 2400 },
+  { id: 'silver', from: 1800 }, { id: 'ivory', from: 2000 }, { id: 'salmon', from: 2200 }, { id: 'obsidian', from: 2400 },
 ] as const;
 export type TierId = (typeof TIERS)[number]['id'];
 export interface Tier { id: TierId; index: number; from: number; next: { id: TierId; from: number } | null; /** 0 to 1 within the tier. */ progress: number }
