@@ -10,13 +10,13 @@ const cropped = (page: Page) => page.evaluate(() => [...document.querySelectorAl
   return a.left < b.left || a.right > b.right + 0.5 || a.top < b.top - 0.5 || a.bottom > b.bottom + 0.5 ? [`${Math.round(a.width)}x${Math.round(a.height)} ${svg.getAttribute('class')}`] : [];
 }));
 
-for (const palette of ['plum', 'ink', 'clay', 'mono']) test(`colours stay readable in ${palette}`, async ({ browser }) => {
+for (const palette of ['night', 'plum', 'ink', 'clay']) test(`colours stay readable in ${palette}`, async ({ browser }) => {
   test.setTimeout(90_000);
   const { page } = await visitor(browser, PHONE), found: string[] = [];
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const appearance of palette === 'mono' ? ['mono'] : ['dark', 'light']) for (const path of ['/home', '/play', '/play/computer', '/compete', '/training', '/profile', '/settings']) {
+  for (const appearance of ['dark', 'light']) for (const path of ['/home', '/play', '/play/computer', '/compete', '/training', '/profile', '/settings']) {
     await page.goto(path);
-    await page.evaluate((state) => localStorage.setItem('roque:settings', JSON.stringify({ state, version: 3 })), { appearance, ...(palette === 'mono' ? {} : { palette }) });
+    await page.evaluate((state) => localStorage.setItem('roque:settings', JSON.stringify({ state, version: 4 })), { appearance, palette });
     await page.reload();
     await page.waitForTimeout(250);
     const { violations } = await new AxeBuilder({ page }).withRules(['color-contrast']).analyze();
@@ -52,13 +52,12 @@ for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) te
   const { page } = await visitor(browser, size);
   const covered = async (where: string) => {
     await page.evaluate(() => { const f = Object.assign(document.createElement('iframe'), { id: 'nl-badge-frame' }); f.style.cssText = 'position:fixed;right:13px;bottom:13px;width:175px;height:46px;border:0;z-index:2147483645'; document.getElementById(f.id)?.remove(); document.body.append(f); });
-    await page.waitForTimeout(350);
-    expect(await page.evaluate(() => {
+    await expect.poll(() => page.evaluate(() => {
       const b = document.getElementById('nl-badge-frame')!.getBoundingClientRect(), wide = innerWidth >= 900;
       // On a phone the analysis scrolls under the bar; only a game fills the screen.
       const fixed = (e: Element) => e.closest(wide ? '.game-board, .game-side, .welcome, aside' : '.tabbar, .game-full .game-board, .welcome');
       return [...document.querySelectorAll('button, a')].filter((e) => fixed(e) && e.checkVisibility()).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > b.left && r.bottom > b.top && r.top < b.bottom; }).map((e) => e.textContent || e.getAttribute('aria-label'));
-    }), where).toEqual([]);
+    }), { message: where, timeout: 2000 }).toEqual([]);
   };
   for (const path of ['/start', '/home', '/analysis']) { await page.goto(path); await covered(path); }
   await page.goto('/play/computer');

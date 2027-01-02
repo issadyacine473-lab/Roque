@@ -6,6 +6,7 @@ test('a friend joins by link, drops out, comes back, resigns and takes a rematch
   await a.goto('/play/friend');
   await a.getByRole('radio', { name: 'Blancs' }).check({ force: true });
   await a.getByRole('button', { name: 'Créer le lien' }).click();
+  await expect(a.locator('input[readonly]')).toHaveValue(/friend\?id=/);
   await b.goto(await a.locator('input[readonly]').inputValue());
   await b.getByRole('button', { name: 'Jouer', exact: true }).click();
   for (const page of [a, b]) await page.waitForURL(/play\/online\?id=/);

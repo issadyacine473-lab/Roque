@@ -43,7 +43,7 @@ export function AdvantageChart({ review, values, ply, go }: { review: Review; /*
           {shown !== null && <line x1={px(shown)} x2={px(shown)} y1="0" y2={H} stroke="var(--color-ink-2)" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
         </svg>
         {review.moves.filter((m) => NOTABLE.has(m.quality) && m.quality !== 'inaccuracy').map((m) => (
-          <span key={m.ply} className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-base" style={{ left: `${(m.ply / last) * 100}%`, top: `${100 - values[m.ply]!}%`, background: QUALITY[m.quality].color }} />
+          <span key={m.ply} className="pointer-events-none absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-stage" style={{ left: `${(m.ply / last) * 100}%`, top: `${100 - values[m.ply]!}%`, background: QUALITY[m.quality].color }} />
         ))}
         {shown !== null && (
           <div className="pointer-events-none absolute -top-1 z-10 -translate-y-full whitespace-nowrap rounded-md bg-hover px-2 py-1 text-meta text-ink" style={{ left: `${(shown / last) * 100}%`, transform: `translate(${shown / last > 0.7 ? '-100%' : shown / last < 0.3 ? '0' : '-50%'}, -100%)` }}>

@@ -149,8 +149,8 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const startDemo = (move: ReviewedMove) => { const e = move.explanation!; const base = line[ply - (e.from === 'after' ? 1 : 2)]?.id ?? ''; setDemo({ base, line: e.line, step: 0 }); };
   const note = demo ? (
     <div className="flex items-center justify-between gap-3">
-      <p className="min-w-0 text-small text-ink-2">{demoLine?.moves.map((m, i) => <span key={i} className={cx('mr-1.5', i < demo.step ? 'text-ink' : 'text-ink-3')}>{localSan(toSan(i ? demoLine.positions[i - 1]! : demoBase!.position, m), locale)}</span>)}</p>
-      <Button size="sm" onClick={() => setDemo(null)}>{t.analysis.backToGame}</Button>
+      <p className="flex min-w-0 flex-wrap gap-x-1.5 text-small text-ink-2">{demoLine?.moves.map((m, i) => <span key={i} className={i < demo.step ? 'text-ink' : 'text-ink-3'}>{localSan(toSan(i ? demoLine.positions[i - 1]! : demoBase!.position, m), locale)}</span>)}</p>
+      <Button size="sm" className="shrink-0" onClick={() => setDemo(null)}>{t.analysis.backToGame}</Button>
     </div>
   ) : judged ? <MoveNote move={judged} best={betterMove || null} sanBest={betterMove ? localSan(toSan(path.at(-2)?.position ?? tree.root.position, betterMove), locale) : null} onShow={judged.explanation?.line.length ? () => startDemo(judged) : undefined} /> : null;
 

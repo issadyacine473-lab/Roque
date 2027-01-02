@@ -63,8 +63,8 @@ export function SettingsView() {
       {tab !== 'board' ? (
         <div className="grid max-w-3xl gap-8">
           {tab === 'display' && <Group id="display" title={l.display}>
-            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set(appearance === 'mono' && s.theme === 'original' ? { appearance, theme: 'competition' } : appearance !== 'mono' && s.appearance === 'mono' && s.theme === 'competition' ? { appearance, theme: 'original' } : { appearance })} options={(['dark', 'light', 'mono', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
-            {s.appearance !== 'mono' && <Row label={l.palette}><Segmented label={l.palette} value={s.palette} onChange={(palette) => s.set({ palette })} options={PALETTE_IDS.map((value) => ({ value, label: l.palettes[value] }))} /></Row>}
+            <Row label={l.appearance}><Segmented label={l.appearance} value={s.appearance} onChange={(appearance) => s.set({ appearance })} options={(['dark', 'light', 'system'] as const).map((value) => ({ value, label: l.appearances[value] }))} /></Row>
+            <Row label={l.palette}><Segmented label={l.palette} value={s.palette} onChange={(palette) => s.set({ palette })} options={PALETTE_IDS.map((value) => ({ value, label: l.palettes[value] }))} /></Row>
             <Row label={l.language}><Segmented label={l.language} value={locale} onChange={setLocale} options={(['fr', 'en'] as const).map((value) => ({ value, label: LANGUAGES[value] }))} /></Row>
             <Switch label={l.motion} checked={s.reduceMotion} onChange={(reduceMotion) => s.set({ reduceMotion })} />
           </Group>}

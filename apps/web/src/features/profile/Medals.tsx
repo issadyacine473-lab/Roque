@@ -14,7 +14,7 @@ export function MedalArt({ medal, size = 64 }: { medal: Medal; size?: number }) 
   const shape = 'M10 4h44l6 6v44l-6 6H10l-6-6V10Z';
   return (
     <span aria-hidden="true" className={`relative grid shrink-0 place-items-center ${got ? 'drop-shadow-[0_8px_8px_rgb(0_0_0/0.45)]' : ''}`} style={{ width: size, height: size }}>
-      <svg viewBox="0 0 64 64" className="absolute inset-0">
+      <svg viewBox="0 0 64 64" className="hue absolute inset-0">
         {got ? <><defs><linearGradient id={`${id}g`} x1="8" y1="4" x2="48" y2="52" gradientUnits="userSpaceOnUse"><stop stopColor={hi} /><stop offset="1" stopColor={lo} /></linearGradient><clipPath id={`${id}a`}><path d="M0 0h64v38L0 54Z" /></clipPath><clipPath id={`${id}b`}><path d="M0 57 64 41v23H0Z" /></clipPath></defs><path d={shape} fill={`url(#${id}g)`} clipPath={`url(#${id}a)`} /><path d={shape} fill={foot} clipPath={`url(#${id}b)`} /></> : <path d={shape} fill="none" stroke="var(--color-line-strong)" strokeWidth="1.5" strokeDasharray="3 3" />}
       </svg>
       <span className={got ? 'relative -mt-[14%]' : 'relative text-ink-3'} style={got ? { color: ink } : undefined}><Icon name={medal.icon} size={Math.round(size * 0.42)} /></span>

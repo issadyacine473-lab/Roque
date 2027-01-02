@@ -5,7 +5,7 @@ import { TIERS, type TierId } from '@/lib/standing';
 export const MATERIAL: Record<TierId, [string, string, string, string]> = {
   slate: ['#6c6c74', '#4a4a50', '#2c2c30', '#d2d2d8'], basalt: ['#4a4a50', '#2f2f33', '#1a1a1d', '#a1a1a8'], graphite: ['#85858d', '#5a5a62', '#35353a', '#f7f7f8'],
   steel: ['#bcbcc2', '#8b8b92', '#55555b', '#17191b'], titanium: ['#e6e6ea', '#b7b7bf', '#74747d', '#17191b'], silver: ['#ffffff', '#c4c4cb', '#7d7d85', '#1b1b1e'],
-  ivory: ['#fffdf4', '#e6dfc9', '#a79f86', '#2b2719'], salmon: ['#ffb9a9', '#f58772', '#8f3b2a', '#220b06'], obsidian: ['#34343a', '#0e0e10', '#000000', '#ff9580'],
+  ivory: ['#fffdf4', '#e6dfc9', '#a79f86', '#2b2719'], salmon: ['#ffffff', '#ededf0', '#a9a9b2', '#0b0b0d'], obsidian: ['#34343a', '#0e0e10', '#000000', '#ffffff'],
 };
 /** Three families of three: the shield gains an edge, then a crown. */
 const SHAPES = ['M9 8h46v30L32 60 9 38Z', 'M32 3 57 13v25L32 61 7 38V13Z', 'M7 10l12 7L32 4l13 13 12-7v28L32 61 7 38Z'];

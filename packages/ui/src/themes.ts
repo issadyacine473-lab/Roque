@@ -10,6 +10,8 @@ export interface BoardTheme {
   /** Last move and selection tints, already tuned per square shade. */
   last: string;
   select: string;
+  /** Frame of the chosen square, where no colour can tell it apart. */
+  ring?: string;
   white: { fill: string; line: string; mark: string };
   black: { fill: string; line: string; mark: string };
   /** Signature set: a body, a foot, and the edge around both. */
@@ -31,7 +33,7 @@ export const THEMES = {
     split: { white: split('#F6F7F8', '#CDD2D7', '#98A0A8', '#6B737B', '#0B0D0F', '#FFFFFF', '#C3C9CF'), black: split('#4A4F55', '#2D3135', '#1A1C1F', '#0C0D0F', '#000000', '#8B929A', '#3E4349') },
   },
   competition: {
-    id: 'competition', light: '#ECECEE', dark: '#77777F', last: 'rgb(20 22 28 / .22)', select: 'rgb(20 22 28 / .42)',
+    id: 'competition', light: '#ECECEE', dark: '#80808A', last: 'rgb(176 176 184 / .8)', select: 'rgb(176 176 184 / .8)', ring: '#0B0B0D',
     white: { fill: '#FFFFFF', line: '#131315', mark: '#131315' }, black: { fill: '#1B1B1E', line: '#000000', mark: '#A1A1A8' },
     split: { white: split('#FFFFFF', '#E6E6EA', '#B2B2BA', '#84848C', '#0B0B0D', '#FFFFFF', '#D8D8DE'), black: split('#3C3C42', '#1E1E22', '#121214', '#070708', '#000000', '#85858D', '#34343A') },
   },
@@ -99,6 +101,11 @@ export const THEMES = {
 
 /** The ROQUE board of each palette: squares, feet and dark side share its hue. */
 export const PALETTE_BOARDS = {
+  mono: {
+    id: 'mono', light: '#EDEDED', dark: '#868686', last: 'rgb(178 178 178 / .8)', select: 'rgb(178 178 178 / .8)', ring: '#0A0A0A',
+    white: { fill: '#FFFFFF', line: '#131313', mark: '#131313' }, black: { fill: '#1B1B1B', line: '#000000', mark: '#A1A1A1' },
+    split: { white: split('#FFFFFF', '#E7E7E7', '#B3B3B3', '#808080', '#0B0B0B', '#FFFFFF', '#D8D8D8'), black: split('#3E3E3E', '#1E1E1E', '#121212', '#070707', '#000000', '#868686', '#353535') },
+  },
   night: {
     id: 'night', light: '#E6EAF3', dark: '#7383AB', last: 'rgb(255 149 128 / .5)', select: 'rgb(255 149 128 / .72)',
     white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#222C52', line: '#03050D', mark: '#8D9CD0' },
@@ -136,7 +143,7 @@ export const inkVars = (): Record<string, string> => ({ ...splitVars('--wp', INK
 /** CSS custom properties consumed by board.css and the piece sprites. */
 export function themeVars(theme: BoardTheme, pieces: BoardTheme = theme): Record<string, string> {
   return {
-    '--sq-light': theme.light, '--sq-dark': theme.dark, '--sq-last': theme.last, '--sq-select': theme.select,
+    '--sq-light': theme.light, '--sq-dark': theme.dark, '--sq-last': theme.last, '--sq-select': theme.select, '--sq-ring': theme.ring ?? 'transparent',
     '--wp-fill': pieces.white.fill, '--wp-line': pieces.white.line, '--wp-mark': pieces.white.mark,
     '--bp-fill': pieces.black.fill, '--bp-line': pieces.black.line, '--bp-mark': pieces.black.mark,
     ...splitVars('--wp', pieces.split.white), ...splitVars('--bp', pieces.split.black),

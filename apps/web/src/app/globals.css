@@ -118,40 +118,6 @@
   --text-color-accent: #a63c28;
 }
 
-/* Black and white alone: states are told by weight, fill and words. */
-:root[data-theme='mono'] {
-  --color-base: #000000;
-  --color-deep: #0a0a0a;
-  --color-surface: #121212;
-  --color-raised: #1d1d1d;
-  --color-hover: #2a2a2a;
-  --color-line: #2a2a2a;
-  --color-line-strong: #565656;
-  --color-ink: #ffffff;
-  --color-ink-2: #a8a8a8;
-  --color-ink-3: #909090;
-  --color-brand: #ffffff;
-  --color-brand-hover: #d6d6d6;
-  --color-brand-ink: #000000;
-  --color-accent: #ffffff;
-  --color-accent-hover: #d6d6d6;
-  --color-accent-deep: #8a8a8a;
-  --color-accent-soft: #2a2a2a;
-  --color-accent-ink: #000000;
-  --color-danger: #ffffff;
-  --color-warn: #ffffff;
-  --color-bar: #000000;
-  --color-control: #161616;
-  --color-track: #161616;
-  --color-stage: #000000;
-  --color-stage-2: #141414;
-  --text-color-accent: #ffffff;
-  /* Large objects: greys without a trace of blue. */
-  --c-hi: #ffffff; --c-lo: #dedede; --c-foot-hi: #9c9c9c; --c-foot-lo: #676767; --c-edge: #ffffff; --c-under: #858585; --c-foot-under: #3c3c3c;
-  --a-hi: #d0d0d0; --a-lo: #ababab; --a-foot-hi: #828282; --a-foot-lo: #5e5e5e; --a-edge: #ececec; --a-under: #777777; --a-foot-under: #3a3a3a;
-  --plate: #1b1b1b; --duel: #ababab;
-}
-
 :root {
   color-scheme: dark;
   --pop-shadow: 0 28px 72px rgb(0 0 0 / 0.72), 0 4px 12px rgb(0 0 0 / 0.5);
@@ -170,6 +136,9 @@
   --badge: 0px;
   --tabbar: var(--badge);
 }
+/* Marks of the review. In black and white the worse the move, the harder the contrast; the sign says the rest. */
+:root { --q-brilliant: #ff9580; --q-best: #d2d2d8; --q-excellent: #b9b9c1; --q-good: #96969f; --q-inaccuracy: #ecd9a0; --q-mistake: #e3b341; --q-blunder: #f2544f; --q-blunder-ink: #0b0b0b; --q-miss: #8e8e98; }
+:root[data-palette='mono'] { --q-brilliant: #ffffff; --q-best: #d4d4d4; --q-excellent: #bbbbbb; --q-good: #989898; --q-inaccuracy: #c8c8c8; --q-mistake: #9a9a9a; --q-blunder: var(--color-ink); --q-blunder-ink: var(--color-base); --q-miss: #909090; --arrow: #0a0a0a; --arrow-bad: #ffffff; --arrow-edge: #ffffff; --arrow-bad-edge: #0a0a0a; --cursor: #ffffff; }
 :root:has(#nl-badge-frame) { --badge: 60px; }
 :root[data-sidebar='collapsed'] { --sidebar: 68px; }
 @media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom) + var(--badge)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
@@ -190,7 +159,7 @@
 }
 
 @utility tabular { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero' 0; }
-:root[data-theme='mono'] .hue { filter: grayscale(1); }
+:root[data-palette='mono'] .hue { filter: grayscale(1); }
 
 :root[data-known] .first-visit { visibility: hidden; }
 
@@ -260,6 +229,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 :root:has(.welcome) { --tabbar: 0px; }
 @media (max-width: 899px) {
   :root:has(.game-full) { --tabbar: 0px; }
+  /* The bars leave with the previous page, not a moment after. */
+  :root:has(.game-full) :is(.topbar, .tabbar) { display: none; }
   .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom) + var(--badge)); }
   .game-air { flex: 1; }
   .game-top { display: flex; flex-direction: column; flex: 1 0 auto; }
@@ -300,7 +271,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 
 /* On a stage the roles are those of the dark theme, whatever the page wears. */
 .stage { color-scheme: dark; background: var(--stage, #1a1a1d); --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; }
-:root:not([data-theme='mono']) .stage { --color-accent: #ff9580; --color-accent-soft: #33201b; --color-accent-ink: #220b06; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
+.stage { --color-accent: #ff9580; --color-accent-soft: #33201b; --color-accent-ink: #220b06; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
 /* One rule for every large object: whole, standing on the line where the text ends, one margin from the edge. */
 .stage { --pad: 20px; --tall: 0.84; }
 .stand { position: absolute; max-width: calc(100% - 2 * var(--pad)); object-position: right bottom; right: var(--pad); bottom: var(--pad); width: auto !important; height: calc((100% - 2 * var(--pad)) * var(--tall)) !important; }
@@ -338,7 +309,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 /* Light falls on the top of every page. */
 main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), transparent 72%) no-repeat; }
 /* On phones it starts behind the header, which only blurs what slides under it. */
-@media (max-width: 899px) { main:not(:has(.game-full, .welcome)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, color-mix(in srgb, var(--color-base) 80%, transparent), transparent); } }
+@media (max-width: 899px) { main:not(:has(.game-full, .welcome)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, var(--color-base) 82%, transparent); } }
 
 /* Page column: one on phones, the full useful width on a desk. In a layer, so that utilities can set its top. */
 @layer components {
@@ -412,5 +383,5 @@ main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), tr
   .eval-bar .eval-text[data-side='b'], .eval-bar[data-flip='true'] .eval-text[data-side='w'] { left: 0; right: 0; top: 0; bottom: auto; }
 }
 /* Without colour, the object goes from shadow to light instead. */
-:root[data-theme='mono'] .feat-art > svg { filter: brightness(0.36); }
-:root[data-theme='mono'] .feat-turn svg { filter: grayscale(1) brightness(1.45); }
+:root[data-palette='mono'] .feat-art > svg { filter: brightness(0.36); }
+:root[data-palette='mono'] .feat-turn svg { filter: grayscale(1) brightness(1.45); }
