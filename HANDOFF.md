@@ -56,6 +56,11 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 - `@netlify/plugin-nextjs` doit rester déclaré : sans lui, Netlify ne reconnaît pas Next.js et tout répond 404.
 - L'offre gratuite impose la pastille « Powered by Netlify » aux équipes créées depuis le 30 octobre 2026, ce qui est le cas de celle-ci. L'utilisateur veut la retirer : il faut une offre payante, une équipe plus ancienne ou un autre hébergeur, à lui de choisir. Ne la masque pas en CSS : `--badge` (`globals.css`) lui réserve sa place quand elle est là.
 - Projet `playroque` (https://playroque.netlify.app), créé le 2 janvier avec l'accord de l'utilisateur dans une autre de ses équipes, plus ancienne, où la pastille peut être désactivée. Encore vide : cette équipe a épuisé ses crédits gratuits du mois (« account credit usage exceeded »), ils reviennent sans doute le 11 janvier. Ses crédits sont partagés avec d'autres sites de l'utilisateur : ne touche pas à ces sites, et un envoi en production coûte 15 crédits sur 300. L'ancien site reste en service.
+- Cloudflare, accepté par l'utilisateur le 2 janvier pour se passer de la pastille : offre gratuite, rien d'encore publié. Il manque au connecteur le droit d'écrire des Workers (`workers-scripts.write`), que seul l'utilisateur peut donner. Tout le reste est prêt :
+  - `pnpm build:static` écrit le site en simples fichiers dans `apps/web/out` (397 fichiers, 12 Mo ; limite gratuite : 20 000 fichiers). Les fichiers sont servis sans quota ; seules les pages passent par `cloudflare/worker.mjs`, qui choisit la langue (100 000 appels par jour).
+  - Dans ce mode, `page.export.tsx` remplace `page.node.tsx` et `proxy.node.ts` est ignoré (`pageExtensions` dans `next.config.ts`). Une route à paramètre a besoin des deux. Les en-têtes sont dans `headers.ts`, communs aux deux hébergeurs.
+  - Essai en local : `pnpm build:e2e:static && E2E_STATIC=1 pnpm test:e2e` (émulateur officiel, 32 parcours sur 32).
+  - Variables pour la vraie version : celles de `netlify.toml`, plus `NEXT_PUBLIC_SITE_URL` et `ROQUE_NOINDEX=1` tant que l'adresse est provisoire. Ne publie pas sur une offre payante.
 - Les projets `roque-chess` et `roque-realtime` de la même équipe sont vides et n'ont pas été créés par Claude Code : n'y touche pas sans l'accord de l'utilisateur.
 
 - Supabase, projet gratuit `roque` (`sqwwivnsztqtznibfoql`, Paris) : base et fonction `play`. Limites de l'offre gratuite : 500 000 appels par mois, 200 connexions simultanées, et mise en pause après une semaine sans activité.
@@ -74,7 +79,7 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 
 ## Vérifié
 
-- 176 tests unitaires, dont 23 sur le serveur de jeu. Types sans erreur.
+- 188 tests unitaires, dont 23 sur le serveur de jeu. Types sans erreur.
 - 32 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, comptes, partie classée entre amis, spectateur, correspondance, synchronisation, code de secours, suppression, hors ligne, et 28 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé (aussi en 360×640, 844×390 et 768×1024), sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
 - Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
 - À l'œil : 360×800 à 1920×1080, sombre, clair, français et anglais sur les écrans principaux.

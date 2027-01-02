@@ -2,8 +2,8 @@
 
 import { RATING_CATEGORIES } from '@roque/shared';
 import { MoreHorizontal } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { Banner } from '@/components/ui/Banner';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
@@ -17,6 +17,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { toast } from '@/components/ui/Toast';
 import { useLocale, useT } from '@/i18n';
 import { rpc } from '@/lib/supabase';
+import { usePath } from '@/lib/usePath';
 import { useRemote } from '@/lib/useRemote';
 import { useIdentity } from '@/stores/identity';
 import { ChallengeDialog } from './ChallengeDialog';
@@ -25,10 +26,16 @@ import type { GameCard, PublicPlayer } from './types';
 
 const REASONS = ['cheating', 'name', 'behaviour', 'other'] as const;
 
-/** What everyone can see of a player. */
+/** The name comes from the address, not from the route: a static site has one page for all players. */
 export function PlayerPage() {
+  const name = decodeURIComponent(usePath().split('/')[2] ?? '');
+  useEffect(() => { document.title = `${name} · ROQUE`; }, [name]);
+  return <Player key={name} name={name} />;
+}
+
+/** What everyone can see of a player. */
+function Player({ name }: { name: string }) {
   const t = useT(), p = t.people, locale = useLocale(), router = useRouter();
-  const name = decodeURIComponent(String(useParams().name));
   const { data: player, failed, reload, set } = useRemote<PublicPlayer | null>('player', { n: name });
   const games = useRemote<GameCard[]>('player_games', { n: name });
   const me = useIdentity((s) => s.me), signedIn = useIdentity((s) => s.signedIn);

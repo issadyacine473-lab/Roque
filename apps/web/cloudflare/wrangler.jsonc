@@ -1,0 +1,9 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "roque",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // Names are exact: the worker answers for everything that is not a file.
+  "assets": { "directory": "../out", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "none" }
+}
