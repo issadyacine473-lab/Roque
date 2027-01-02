@@ -2,7 +2,7 @@
 
 import type { PersonaId } from '@roque/chess-engine';
 import type { PieceStyle } from '@roque/ui/pieces';
-import { PALETTE_BOARDS, THEMES, themeVars, type PaletteId, type ThemeId } from '@roque/ui/themes';
+import { PALETTE_BOARDS, pieceVars, THEMES, themeVars, type PaletteId, type PieceColorId, type ThemeId } from '@roque/ui/themes';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { VARS_KEY } from '@/lib/prepaint';
@@ -17,8 +17,8 @@ export interface Settings {
   name: string;
   avatar: string;
   theme: ThemeId;
-  /** Piece colours follow the squares, or come from another collection. */
-  tones: 'board' | ThemeId;
+  /** Your pieces wear the colours of the board collection, or one of their own. */
+  tones: 'board' | PieceColorId;
   /** Plate behind the profile name. */
   banner: BannerId;
   pieces: PieceStyle;
@@ -65,7 +65,7 @@ export const SETTINGS_KEY = 'roque:settings';
 export const useSettings = create<Store>()(
   persist((set) => ({ ...DEFAULTS, set: (patch) => set(patch) }), {
     name: SETTINGS_KEY,
-    version: 4,
+    version: 5,
     // Dark became the look of the brand; a theme someone chose by hand is kept.
     migrate: (old, version) => {
       const s = { ...(old as Settings) };
@@ -78,6 +78,8 @@ export const useSettings = create<Store>()(
         if ((s.appearance as string) === 'mono') { s.appearance = 'dark'; s.palette = 'mono'; if (s.theme === 'competition') s.theme = 'original'; }
         else if (!s.palette || s.palette === 'night') s.palette = 'ink';
       }
+      // Version 5 gave pieces colours of their own, in place of those borrowed from another collection.
+      if (version < 5) s.tones = ({ first: 'emerald', emerald: 'emerald', original: 'salmon', royal: 'sapphire', imperial: 'gold', competition: 'ink', obsidian: 'ink', carbon: 'ink', titanium: 'ink' } as Record<string, Settings['tones']>)[s.tones] ?? 'board';
       return s;
     },
     storage: createJSONStorage(() => localStorage),
@@ -96,17 +98,18 @@ const ACCENTS = { salmon: 'rgb(255 149 128 / .62)', gold: 'rgb(226 190 104 / .7)
 export function applySettings(s: Settings): void {
   const root = document.documentElement;
   const own = s.theme === 'original' || !(s.theme in THEMES) ? PALETTE_BOARDS[s.palette] ?? PALETTE_BOARDS.ink : THEMES[s.theme];
-  const vars = { ...themeVars(own, s.tones === 'board' ? undefined : THEMES[s.tones]) };
+  const vars = { ...themeVars(own), ...(s.tones !== 'board' && pieceVars(s.tones)) };
   if (s.accent !== 'theme') vars['--sq-select'] = ACCENTS[s.accent];
   for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);
   root.dataset.palette = s.palette;
   root.dataset.sidebar = innerWidth < COMPACT_WIDTH ? 'collapsed' : s.sidebar;
+  root.dataset.tones = s.tones;
   root.dataset.motion = s.reduceMotion ? 'off' : 'on';
   const light = s.appearance === 'light' || (s.appearance === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
   root.dataset.theme = light ? 'light' : 'dark';
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(root).getPropertyValue('--color-base').trim());
   try {
-    localStorage.setItem(VARS_KEY, JSON.stringify({ vars, sidebar: s.sidebar, motion: root.dataset.motion, palette: s.palette, appearance: s.appearance }));
+    localStorage.setItem(VARS_KEY, JSON.stringify({ vars, sidebar: s.sidebar, motion: root.dataset.motion, tones: s.tones, palette: s.palette, appearance: s.appearance }));
   } catch { /* private browsing: nothing to restore next time */ }
 }
 

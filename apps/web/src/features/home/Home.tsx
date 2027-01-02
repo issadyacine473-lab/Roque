@@ -20,24 +20,26 @@ import { useSettings } from '@/stores/settings';
 import { Delta, GameRows } from './games';
 
 /** One thing to do: play. The rating says where you stand, the knight does the rest. */
-function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
+type Saved = ReturnType<typeof hasSavedGame>;
+function Hero({ own, saved }: { own: Personal | undefined; saved: Saved }) {
   const t = useT();
   const start = useStart(), router = useRouter();
   const { control, opponent } = useSettings();
+  const against = saved && (saved.config.persona ? PERSONAS[saved.config.persona].name : null);
   const main = own?.standing.main ?? null, last = main?.points.at(-1);
   return (
     <section className="hero stage relative isolate overflow-hidden">
-      <div className="flex h-[calc(min(600px,100svh-150px)+var(--hero-top)-12px)] min-h-[480px] flex-col gap-7 p-5 pt-[calc(var(--hero-top)+8px)] min-[900px]:h-[460px] min-[900px]:justify-center min-[900px]:gap-9 min-[900px]:p-14">
-        <div className="grid min-h-0 flex-1 place-items-center min-[900px]:absolute min-[900px]:inset-y-14 min-[900px]:right-14"><Knight className="h-full max-h-[300px] w-auto min-[900px]:max-h-none" /></div>
+      <div className="hero-in flex flex-col gap-7 side:justify-center desk:justify-center desk:gap-9 desk:p-14">
+        <div className="grid min-h-0 flex-1 place-items-center side:absolute side:inset-y-8 side:right-8 desk:absolute desk:inset-y-14 desk:right-14"><Knight className="h-full max-h-[300px] w-auto side:max-h-none desk:max-h-none" /></div>
         {main && own ? (
           <Link href="/compete" className="justify-self-start rounded-md">
             <span className="block font-medium text-ink-2">{t.compete.ratingIn(t.time[main.id])}{placed(main) && `, ${t.compete.tier[tierOf(main.value).id]}`}</span>
-            <span className="mt-2 flex items-baseline gap-4"><span className="figure text-[6.25rem] min-[900px]:text-[9rem]">{main.value}</span>{last && <Delta change={own.standing.changes.get(last.id)} className="text-[1.125rem]" />}</span>
+            <span className="mt-2 flex items-baseline gap-4"><span className="figure text-[6.25rem] desk:text-[9rem]">{main.value}</span>{last && <Delta change={own.standing.changes.get(last.id)} className="text-[1.125rem]" />}</span>
           </Link>
-        ) : <h2 className={cx('headline max-w-[9ch] text-[3.25rem] min-[900px]:text-[5.25rem]', !own && 'first-visit')}>{t.front.line}</h2>}
-        <div className="grid gap-4 min-[900px]:flex min-[900px]:items-center min-[900px]:gap-7">
-          {resume ? <ButtonLink href="/play/board" variant="primary" size="xl" className="min-[900px]:min-w-64">{t.front.resume}</ButtonLink> : <Button variant="primary" size="xl" className="min-[900px]:min-w-64" onClick={() => (known() ? start() : router.push('/start'))}>{t.front.play}</Button>}
-          <Link href="/play" className="justify-self-center rounded-sm py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[6px] transition-colors duration-100 hover:text-ink">{control} {t.front.versus(PERSONAS[opponent].name)}</Link>
+        ) : <h2 className={cx('headline max-w-[9ch] text-[3.25rem] max-[359px]:text-[2.75rem] desk:text-[clamp(3.75rem,5.8vw,6rem)]', !own && 'first-visit')}>{saved ? t.front.waits(against) : t.front.line}</h2>}
+        <div className="grid gap-4 side:flex side:items-center side:gap-6 desk:flex desk:items-center desk:gap-7">
+          {saved ? <ButtonLink href="/play/board" variant="primary" size="xl" className="desk:min-w-64">{t.front.resume}</ButtonLink> : <Button variant="primary" size="xl" className="desk:min-w-64" onClick={() => (known() ? start() : router.push('/start'))}>{t.front.play}</Button>}
+          <Link href="/play" className="justify-self-center rounded-sm py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[6px] transition-colors duration-100 hover:text-ink">{saved ? t.game.newGame : `${control} ${t.front.versus(PERSONAS[opponent].name)}`}</Link>
         </div>
       </div>
     </section>
@@ -46,16 +48,16 @@ function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
 
 export function Home() {
   const t = useT();
-  const [resume, setResume] = useState(false);
+  const [saved, setSaved] = useState<Saved>(null);
   const own = useStored(personal);
-  useEffect(() => setResume(hasSavedGame() !== null), []);
+  useEffect(() => setSaved(hasSavedGame()), []);
   useEffect(() => { if (own?.games.length) remember(); }, [own]);
   return (
-    <div className="min-[900px]:pt-6">
+    <div className="desk:pt-6">
       <h1 className="sr-only">{t.nav.home}</h1>
-      <div className="mx-auto max-w-[1180px] min-[900px]:px-10"><Hero own={own} resume={resume} /></div>
-      <div className="mx-auto grid max-w-[1180px] gap-9 px-4 pb-12 pt-6 min-[900px]:grid-cols-2 min-[900px]:gap-8 min-[900px]:px-10 min-[900px]:pt-9">
-        {own ? <><Goals own={own} />{own.games.length > 0 && <section><Heading href="/profile/games" more={t.hub.all}>{t.front.recent}</Heading><GameRows games={own.games.slice(0, 3)} changes={own.standing.changes} accuracy={own.accuracy} /></section>}</> : <div className="h-64" aria-busy="true" />}
+      <div className="col !px-0"><Hero own={own} saved={saved} /></div>
+      <div className={cx('col grid gap-9 pb-12 pt-6 desk:gap-10 desk:pt-10', Boolean(own?.games.length) && 'side:grid-cols-2 side:gap-6 desk:grid-cols-2')}>
+        {own ? <><Goals own={own} wide={!own.games.length} />{own.games.length > 0 && <section><Heading href="/profile/games" more={t.hub.all}>{t.front.recent}</Heading><GameRows games={own.games.slice(0, 3)} changes={own.standing.changes} accuracy={own.accuracy} /></section>}</> : <div className="h-64" aria-busy="true" />}
       </div>
     </div>
   );

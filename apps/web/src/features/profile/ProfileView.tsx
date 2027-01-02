@@ -13,7 +13,6 @@ import { Emblem } from '@/components/ui/Emblem';
 import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
 import { Segmented } from '@/components/ui/Segmented';
 import { Bar } from '@/components/ui/Spark';
-import { Goals } from '@/features/compete/Challenges';
 import { GameRows } from '@/features/home/games';
 import { useLocale, useT } from '@/i18n';
 import { dnaFrom, insights } from '@/lib/insights';
@@ -36,13 +35,13 @@ export function ProfileView() {
   const main = own?.standing.main ?? null, tier = placed(main) ? tierOf(main.value) : null;
   const medal = (id: string) => own?.medals.find((m) => m.id === id)?.value ?? 0;
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-12 min-[900px]:px-10 min-[900px]:pt-6">
-      <Banner id={banner} className="mt-2 h-60 rounded-xl min-[900px]:mt-0 min-[900px]:h-72">
+    <div className="col pb-12 desk:pt-6">
+      <Banner id={banner} className="mt-2 h-60 rounded-xl desk:mt-0 desk:h-72">
         <div className="flex h-full flex-col justify-between p-4 min-[700px]:p-7">
           <div className="flex justify-end gap-2"><Button variant="secondary" icon={<Pencil size={16} />} onClick={() => setEditing(true)}>{t.you.edit}</Button><ButtonLink href="/settings" variant="secondary" aria-label={t.you.settings} className="px-3"><Settings size={19} /></ButtonLink></div>
-          <div className="flex items-end gap-4 min-[900px]:gap-6">
-            <PlayerAvatar name={shown} avatar={avatar} size={96} className="rounded-[16px] shadow-[0_18px_30px_-12px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.2)]" />
-            <div className="min-w-0 pb-1"><h1 className="headline line-clamp-2 break-words text-[2rem] min-[900px]:text-[3.5rem]">{shown}</h1><p className="mt-1 text-small text-ink-2">{own?.since ? t.me.since(new Date(own.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' })) : t.me.fresh}</p></div>
+          <div className="flex items-end gap-4 desk:gap-6">
+            <PlayerAvatar name={shown} avatar={avatar} size={96} />
+            <div className="min-w-0 pb-1"><h1 className="headline line-clamp-2 break-words text-[2rem] desk:text-[3.5rem]">{shown}</h1><p className="mt-1 text-small text-ink-2">{own?.since ? t.me.since(new Date(own.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' })) : t.me.fresh}</p></div>
             {tier && <Link href="/compete" aria-label={t.compete.tier[tier.id]} className="ml-auto hidden rounded-md min-[700px]:block"><Emblem tier={tier.id} size={72} /></Link>}
           </div>
         </div>
@@ -60,13 +59,13 @@ type Tab = (typeof TABS)[number];
 function Body({ own }: { own: Personal }) {
   const t = useT();
   const [tab, setTab] = useState<Tab>('summary');
-  if (!own.games.length) return <div className="mt-9 grid gap-9 min-[900px]:mt-12 min-[900px]:grid-cols-2 min-[900px]:gap-10"><Goals own={own} /><Medals medals={own.medals} limit={4} /></div>;
+  if (!own.games.length) return <div className="mt-9 grid gap-9 desk:mt-12 desk:grid-cols-2 desk:gap-10"><Dna /><Medals medals={own.medals} limit={4} /></div>;
   return (
     <>
-      <Segmented label={t.me.title} value={tab} onChange={setTab} options={TABS.map((value) => ({ value, label: t.me.tabs[value] }))} className="my-5 min-[900px]:my-8 min-[900px]:max-w-xl" />
-      {tab === 'summary' && <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10"><Summary own={own} /><Dna /></div>}
+      <Segmented label={t.me.title} value={tab} onChange={setTab} options={TABS.map((value) => ({ value, label: t.me.tabs[value] }))} className="my-5 desk:my-8 desk:max-w-xl" />
+      {tab === 'summary' && <div className="grid gap-5 desk:grid-cols-2 desk:gap-10"><Summary own={own} /><Dna /></div>}
       {tab === 'games' && <><GameRows games={own.games.slice(0, 10)} changes={own.standing.changes} accuracy={own.accuracy} />{own.games.length > 10 && <div className="mt-4 text-center"><ButtonLink href="/profile/games">{t.you.historyAll}</ButtonLink></div>}</>}
-      {tab === 'stats' && <div className="grid gap-9 min-[900px]:grid-cols-2 min-[900px]:gap-10"><Records own={own} /><div className="grid content-start gap-9">{own.time.size > 0 && <PlayTime time={own.time} />}<Openings own={own} /></div></div>}
+      {tab === 'stats' && <div className="grid gap-9 desk:grid-cols-2 desk:gap-10"><Records own={own} /><div className="grid content-start gap-9">{own.time.size > 0 && <PlayTime time={own.time} />}<Openings own={own} /></div></div>}
       {tab === 'medals' && <Medals wide medals={own.medals} />}
     </>
   );
@@ -78,8 +77,8 @@ function Summary({ own }: { own: Personal }) {
   const all = tally(own.games);
   const parts = [[t.me.wins, all.wins, 'bg-accent'], [t.me.draws, all.draws, 'bg-ink-3'], [t.me.losses, all.losses, 'bg-line-strong']] as const;
   return (
-    <section className="sheet flex flex-col justify-between gap-8 !p-5 [&>*]:!px-0 min-[900px]:!p-8">
-      <p className="grid gap-2"><span className="figure text-[5rem] min-[900px]:text-[7rem]">{all.games}</span><span className="text-ink-2">{t.me.played(all.games)}</span></p>
+    <section className="sheet flex flex-col justify-between gap-8 !p-5 [&>*]:!px-0 desk:!p-8">
+      <p className="grid gap-2"><span className="figure text-[5rem] desk:text-[7rem]">{all.games}</span><span className="text-ink-2">{t.me.played(all.games)}</span></p>
       <div className="grid gap-5">
         <div role="img" aria-label={parts.map(([label, n]) => `${label} ${n}`).join(', ')} className="flex h-3 gap-1">{parts.map(([label, n, tone]) => n > 0 && <span key={label} className={`${tone} rounded-full`} style={{ flexGrow: n }} />)}</div>
         <dl className="flex justify-between">{parts.map(([label, n, tone]) => <div key={label} className="grid gap-1"><dd className="figure order-first text-[1.75rem]">{n}</dd><dt className="flex items-center gap-1.5 text-small text-ink-2"><span aria-hidden="true" className={`size-2 rounded-full ${tone}`} />{label}</dt></div>)}</dl>
@@ -94,8 +93,8 @@ function Dna() {
   const dna = useMemo(() => (reviewed && reviewed.analysed.length >= DNA_MINIMUM ? dnaFrom(reviewed.analysed) : null), [reviewed]);
   const count = reviewed?.analysed.length ?? 0;
   return (
-    <Link href="/profile/dna" className="sheet group grid content-between gap-5 !p-5 min-[900px]:!p-8">
-      <span className="flex items-center justify-between"><span className="headline text-[1.375rem] min-[900px]:text-[1.5rem]">{dna?.profile ? t.dna.profiles[dna.profile] : t.me.dna}</span><ChevronRight size={20} className="text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" /></span>
+    <Link href="/profile/dna" className="sheet group grid content-between gap-5 !p-5 desk:!p-8">
+      <span className="flex items-center justify-between"><span className="headline text-[1.375rem] desk:text-[1.5rem]">{dna?.profile ? t.dna.profiles[dna.profile] : t.me.dna}</span><ChevronRight size={20} className="text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5" /></span>
       {dna ? <Radar dna={dna} /> : <span className="grid gap-3"><span className="text-ink-2">{t.dnaLock.text}</span><Bar value={count / DNA_MINIMUM} tone="salmon" /><span className="text-small font-semibold">{t.dnaLock.progress(count, DNA_MINIMUM)}</span></span>}
     </Link>
   );
@@ -134,7 +133,7 @@ function Openings({ own }: { own: Personal }) {
   return (
     <section>
       <Heading href="/openings" more={t.hub.all}>{t.me.favourites}</Heading>
-      <ul className="sheet">{rows.map(([name, r]) => <li key={name}><Link href={`/openings?line=${encodeURIComponent(r.line)}&side=${r.side}`} className="flex min-h-14 items-center gap-3 py-2 transition-colors duration-100 hover:bg-raised min-[900px]:px-2"><span className="grid min-w-0 flex-1"><span className="truncate font-medium">{openingName(name, locale)}</span><span className="text-small text-ink-2">{t.me.favouriteRow(r.games, Math.round((r.points / r.games) * 100))}</span></span><ChevronRight size={17} className="text-ink-3" /></Link></li>)}</ul>
+      <ul className="sheet">{rows.map(([name, r]) => <li key={name}><Link href={`/openings?line=${encodeURIComponent(r.line)}&side=${r.side}`} className="flex min-h-14 items-center gap-3 py-2 transition-colors duration-100 hover:bg-raised desk:px-2"><span className="grid min-w-0 flex-1"><span className="truncate font-medium">{openingName(name, locale)}</span><span className="text-small text-ink-2">{t.me.favouriteRow(r.games, Math.round((r.points / r.games) * 100))}</span></span><ChevronRight size={17} className="text-ink-3" /></Link></li>)}</ul>
     </section>
   );
 }

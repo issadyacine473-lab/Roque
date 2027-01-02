@@ -17,6 +17,7 @@ import { QualityMark } from '@/features/analysis/quality';
 import { reviewGame, storedReview, treeOf } from '@/features/analysis/store';
 import { Delta } from '@/features/home/games';
 import { useLocale, useT } from '@/i18n';
+import { cx } from '@/lib/cx';
 import { localSan } from '@/lib/san';
 import { PLACEMENT, standing, tierOf, type Change, type Ladder } from '@/lib/standing';
 import { database, getGame, type GameRecord } from '@/lib/storage';
@@ -40,7 +41,7 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
         <span aria-hidden="true" className={`cut-in absolute inset-0 ${won ? 'bg-accent-deep' : 'bg-stage-3'}`} style={{ clipPath: 'polygon(0 100%, 100% 44%, 100% 100%)' }} />
         <div className="relative h-60">
           {persona && !won ? <Portrait id={persona} size="100%" bare relief className="stand" /> : <BigPiece type="k" color={won ? 'w' : 'b'} />}
-          <div className="absolute left-5 top-5 grid max-w-[75%] gap-1 min-[900px]:left-8 min-[900px]:top-8"><p className="headline text-[2.25rem] min-[900px]:text-[2.75rem]">{title}</p><p className="font-medium">{detail}</p></div>
+          <div className="absolute left-5 top-5 grid max-w-[75%] gap-1 desk:left-8 desk:top-8"><p className="headline text-[2.25rem] desk:text-[2.75rem]">{title}</p><p className="font-medium">{detail}</p></div>
         </div>
       </Stage>
       <div className="grid gap-5 p-5">
@@ -118,8 +119,8 @@ function Facts({ id }: { id: string }) {
           <span className="max-w-[17ch] text-right text-small text-ink-2">{tier ? tier.next && t.compete.toNext(tier.next.from - ladder.value, t.compete.tier[tier.next.id]) : t.compete.placement(PLACEMENT - ladder.games)}</span>
         </div>
       )}
-      <dl className="sheet grid grid-cols-3 !py-4">
-        {([[a.moves, Math.ceil(game.moves.length / 2)], [a.time, formatClock((game.seconds ?? 0) * 1000, false)], [a.accuracy, accuracy === null ? (reviewing ? '…' : '–') : `${Math.round(accuracy)} %`]] as const).map(([label, value]) => <div key={label} className="grid gap-1"><dt className="text-small text-ink-2">{label}</dt><dd className="figure text-[1.5rem]">{value}</dd></div>)}
+      <dl className={cx('sheet grid !py-4', accuracy === null && !reviewing ? 'grid-cols-2' : 'grid-cols-3')}>
+        {([[a.moves, Math.ceil(game.moves.length / 2)], [a.time, formatClock((game.seconds ?? 0) * 1000, false)], [a.accuracy, accuracy === null ? (reviewing ? '…' : '–') : `${Math.round(accuracy)} %`]] as const).filter(([, value]) => value !== '–').map(([label, value]) => <div key={label} className="grid gap-1"><dt className="text-small text-ink-2">{label}</dt><dd className="figure text-[1.5rem]">{value}</dd></div>)}
       </dl>
       {reviewing && !review && <div className="grid gap-2" role="status"><span className="text-small text-ink-2">{a.analysing}</span><Bar value={progress} /></div>}
       {keys.length > 0 && (

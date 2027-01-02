@@ -15,7 +15,7 @@ export function AnalysisLists() {
   const studies = useStored(async () => (await (await database()).getAll('studies')).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20));
   if (!games?.length && !studies?.length) return null;
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 min-[900px]:grid-cols-2 min-[900px]:px-8">
+    <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 desk:grid-cols-2 desk:px-8">
       {games && games.length > 0 && <Section title={t.analysis.fromGames}><GameRows games={games} /></Section>}
       {studies && studies.length > 0 && (
         <Section title={t.analysis.saves}>

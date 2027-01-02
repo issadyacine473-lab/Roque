@@ -9,6 +9,7 @@ import { useEffect, useState, ViewTransition } from 'react';
 import { flushSync } from 'react-dom';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { PageHead } from '@/components/ui/Page';
 import { Stage } from '@/components/ui/Stage';
 import { Field, Input, Slider } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -80,22 +81,22 @@ export function ComputerSetup() {
   const summary = [options.control ?? t.time.unlimited, r.side[color], options.variant === 'chess960' ? 'Chess960' : options.variant === 'custom' ? t.quick.position : null].filter(Boolean).join(', ');
   const facts = [[r.strengths, r.good[id]!], [r.weaknesses, r.bad[id]!], [r.history, past?.games ? [t.front.headToHead(past.wins, past.draws, past.losses), ...(past.last ? [`${r.lastOne} ${ago(t, locale, past.last.at)}`] : [])] : [r.none]]] as const;
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
-      <h1 className="headline mb-5 text-[2.25rem] min-[900px]:mb-8 min-[900px]:text-display">{r.title}</h1>
-      <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
-        <ViewTransition name="foe-card" share="fly" default="none"><Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+    <div className="col pb-12 pt-5 desk:pt-10">
+      <PageHead title={r.title} back="/play" />
+      <div className="duo">
+        <ViewTransition name="foe-card" share="fly" default="none"><Stage className="poster side:[--tall:0.7]">
           <Portrait id={id} size="100%" bare relief className="foe-hero stand" />
-          <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
-            <div><h2 className="headline max-w-[7ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{persona.name}</h2><p className="mt-1 max-w-[12ch] text-ink-2 min-[900px]:max-w-none">{t.personas[id].style}</p></div>
-            <p className="figure text-[2.25rem] min-[380px]:text-[2.75rem] min-[900px]:text-[3.5rem]"><span className="sr-only">{id === 'architect' ? t.computer.beyond : r.level} </span>{strength(t, id).replace('≈ ', '')}</p>
+          <div className="relative flex h-full flex-col justify-between p-5 desk:p-8">
+            <div><h2 className="headline max-w-[7ch] text-[2.25rem] desk:text-[3.25rem]">{persona.name}</h2><p className="mt-1 max-w-[12ch] text-ink-2 desk:max-w-none">{t.personas[id].style}</p></div>
+            <p className="figure text-[2.25rem] min-[380px]:text-[2.75rem] desk:text-[3.5rem]"><span className="sr-only">{id === 'architect' ? t.computer.beyond : r.level} </span>{strength(t, id).replace('≈ ', '')}</p>
           </div>
         </Stage></ViewTransition>
-        <div className="flex flex-col justify-center gap-5 min-[900px]:gap-6">
-          <div role="radiogroup" aria-label={t.computer.choose} className="grid grid-cols-4 gap-2 min-[900px]:gap-3">
+        <div className="flex flex-col justify-center gap-5 desk:gap-6">
+          <div role="radiogroup" aria-label={t.computer.choose} className="grid grid-cols-4 gap-2 desk:gap-3">
             {PERSONA_ORDER.map((key) => (
               <label key={key} data-on={key === id} className="tile relative grid cursor-pointer justify-items-center gap-1 rounded-lg p-1.5 pb-2 has-focus-visible:outline-2 has-focus-visible:outline-ink">
                 <input type="radio" name="persona" className="absolute inset-0 z-10 cursor-pointer opacity-0" checked={key === id} onChange={(e) => { const from = e.target.parentElement!.querySelector('svg')!.getBoundingClientRect(); flushSync(() => set({ opponent: key })); const hero = document.querySelector<SVGElement>('.foe-hero'); flight(from, hero, hero?.parentElement ?? null); }} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}${beaten.has(key) ? `, ${r.beaten}` : ''}`} />
-                <span className="relative w-full overflow-hidden rounded-md min-[900px]:max-w-[92px]"><Portrait id={key} size="100%" className="hue" tone={beaten.has(key) ? 'salmon' : 'silver'} /></span>
+                <span className="relative w-full overflow-hidden rounded-md desk:max-w-[92px]"><Portrait id={key} size="100%" className="hue" tone={beaten.has(key) ? 'salmon' : 'silver'} /></span>
                 <span className="flex max-w-full items-center gap-1 text-small font-semibold"><span className="truncate">{PERSONAS[key].name.replace('The ', '')}</span>{beaten.has(key) && <Check size={12} className={cx('absolute bottom-3 right-1', key !== id && 'text-accent')} />}</span>
               </label>
             ))}
@@ -104,9 +105,9 @@ export function ComputerSetup() {
           <button type="button" onClick={() => setSettings(true)} className="mx-auto rounded-sm py-1 font-medium text-ink-2 underline decoration-line-strong underline-offset-[6px] hover:text-ink">{options.invalid ? t.setup.invalidFen : summary}</button>
         </div>
       </div>
-      <section className="mt-9 min-[900px]:mt-12">
+      <section className="mt-9 desk:mt-12">
         <p className="mb-5 max-w-prose text-[1.0625rem] leading-7">{t.personas[id].text}</p>
-        <dl className="sheet grid !py-4 min-[900px]:grid-cols-3">{facts.map(([title, lines]) => <div key={title} className="grid content-start gap-1 py-2.5"><dt className="text-small text-ink-2">{title}</dt>{lines.map((line) => <dd key={line} className="font-medium">{line}</dd>)}</div>)}</dl>
+        <dl className="sheet grid !py-4 desk:grid-cols-3">{facts.map(([title, lines]) => <div key={title} className="grid content-start gap-1 py-2.5"><dt className="text-small text-ink-2">{title}</dt>{lines.map((line) => <dd key={line} className="font-medium">{line}</dd>)}</div>)}</dl>
       </section>
       <Dialog open={settings} onClose={() => setSettings(false)} title={r.setup} width={460}>
         <div className="grid gap-5">

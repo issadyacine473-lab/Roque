@@ -47,6 +47,51 @@ for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) fo
   });
 }
 
+// A phone on its side and a tablet have layouts of their own.
+for (const [name, size] of [['small phone', { width: 360, height: 640 }], ['phone on its side', { width: 844, height: 390 }], ['tablet', { width: 768, height: 1024 }]] as const) test(`every screen fits a ${name}`, async ({ browser }) => {
+  test.setTimeout(90_000);
+  const { page, errors } = await visitor(browser, size);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const path of ['/', ...SCREENS]) {
+    await page.goto(path);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} overflows`).toBeLessThanOrEqual(0);
+    expect(await cropped(page), `${path} crops an object`).toEqual([]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the public page shows the product and leads to a game', async ({ browser }) => {
+  const { page, errors } = await visitor(browser);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('h1')).toHaveText('Maîtrise la position.');
+  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(violations.map((v) => `${v.id} ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+  await page.getByRole('radio', { name: /^Sofia/ }).check();
+  await expect(page.getByRole('link', { name: 'Affronter Sofia' })).toHaveAttribute('href', '/play/computer?opponent=sofia');
+  await page.getByRole('radio', { name: 'Émeraude', exact: true }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-tones', 'emerald');
+  await page.getByRole('link', { name: 'Jouer maintenant' }).first().click();
+  await page.waitForURL(/start/);
+  expect(errors).toEqual([]);
+});
+
+test('your pieces wear the colour you chose, whichever side you hold', async ({ browser }) => {
+  for (const color of ['white', 'black'] as const) {
+    const { page } = await visitor(browser);
+    await page.addInitScript((color) => localStorage.setItem('roque:settings', JSON.stringify({ state: { tones: 'emerald', color, opponent: 'arthur', control: '10+0' }, version: 5 })), color);
+    await page.goto('/play');
+    await page.getByRole('button', { name: 'Jouer', exact: true }).click();
+    await page.waitForURL(/play\/board/);
+    const body = (side: 'w' | 'b') => page.locator('.rb').first().evaluate((e, side) => getComputedStyle(e).getPropertyValue(`--${side}p-body`).trim().toUpperCase(), side);
+    const mine = color === 'white' ? 'w' : 'b';
+    expect(await body(mine)).toBe('#27BE78');
+    expect(await body(mine === 'w' ? 'b' : 'w')).not.toBe('#27BE78');
+    await page.context().close();
+  }
+});
+
 // Netlify's free plan lays a badge over the bottom right corner. Nothing to press may end up under it.
 for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) test(`the host's badge covers no button on a ${name}`, async ({ browser }) => {
   const { page } = await visitor(browser, size);

@@ -12,7 +12,7 @@ export const core: Pick<Messages, 'common' | 'nav' | 'palette' | 'board' | 'time
     main: 'Main navigation', home: 'Home', play: 'Play', training: 'Learn', analysis: 'Analysis', openings: 'Openings', tournaments: 'Tournaments', community: 'Community', compete: 'Compete', rankings: 'Rankings', feed: 'Feed', messages: 'Messages', notifications: 'Notifications', settings: 'Settings', profile: 'Profile', signIn: 'Sign in', guest: 'Guest', collapse: 'Collapse menu', expand: 'Expand menu', local: 'On this device',
   },
   palette: {
-    placeholder: 'Search for a page or an action', empty: 'No results', pages: 'Pages', actions: 'Actions', hint: 'Search',
+    placeholder: 'Page, opening, lesson, opponent', empty: 'No results', pages: 'Pages', actions: 'Actions', hint: 'Search',
     newGame: 'New game', computer: 'Play the computer', local: 'Two players on this device', daily: 'Daily puzzle', tactics: 'Tactics', editor: 'Position editor', importPgn: 'Import a PGN', theme: (name) => `${name} board`, language: 'Passer en français',
   },
   board: {

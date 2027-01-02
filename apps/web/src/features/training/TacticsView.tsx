@@ -53,11 +53,11 @@ export function TacticsView() {
   }, [theme]);
   useEffect(() => { void load(); }, [load]);
 
-  const solver = useSolver(puzzle, (solved) => {
+  const solver = useSolver(puzzle, (solved, helped) => {
     if (!puzzle) return;
     seen.current?.add(puzzle.id);
     setResults((r) => [...r, solved]);
-    void scorePuzzle(puzzle, solved, Math.round((Date.now() - since.current) / 1000), 'tactic', rated).then(({ before, after }) => setDelta(Math.round(after) - Math.round(before)));
+    void scorePuzzle(puzzle, solved, Math.round((Date.now() - since.current) / 1000), 'tactic', rated && !helped).then(({ before, after }) => { if (!helped) setDelta(Math.round(after) - Math.round(before)); });
   });
   const themes = useMemo(() => (index?.themes ?? []).filter((x) => t.puzzleThemes[x]).sort((a, b) => t.puzzleThemes[a]!.localeCompare(t.puzzleThemes[b]!)), [index, t]);
 
@@ -70,7 +70,8 @@ export function TacticsView() {
         <>
           <div title={t.training.strengthHint}>
             <p className="text-small text-ink-2">{t.training.strength}</p>
-            <p className="flex items-baseline gap-2"><span className="figure text-[3.5rem]">{rating ? Math.round(rating.rating) : '–'}{rating && isProvisional(rating) ? '?' : ''}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-accent' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
+            <p className="flex items-baseline gap-2"><span className="figure text-[3.5rem]">{rating ? Math.round(rating.rating) : '–'}</span>{delta !== null && rated && <span className={`tabular text-section font-semibold ${delta >= 0 ? 'text-accent' : 'text-danger'}`}>{t.training.delta(delta)}</span>}</p>
+            {rating && isProvisional(rating) && <p className="mt-2 text-small text-ink-2">{t.training.provisional}</p>}
           </div>
           <label className="grid gap-1.5 text-small text-ink-2">{t.training.theme}
             <Select value={theme ?? ''} className="w-full [&>select]:w-full" onChange={(e) => router.replace(e.target.value ? `/training/tactics?theme=${e.target.value}` : '/training/tactics', { scroll: false })}>

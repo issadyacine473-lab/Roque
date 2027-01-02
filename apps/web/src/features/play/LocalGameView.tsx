@@ -2,7 +2,7 @@
 
 import type { Move } from '@roque/chess-core';
 import { PERSONAS } from '@roque/chess-engine';
-import { ChevronLeft, ChevronsUpDown, Copy, Flag, Handshake, Lightbulb, Maximize2, MoreHorizontal, RotateCcw, Settings2, Undo2 } from 'lucide-react';
+import { ChevronLeft, ChevronsUpDown, Copy, Flag, Handshake, Lightbulb, Maximize2, MessageSquare, MoreHorizontal, RotateCcw, Settings2, Undo2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -144,7 +144,7 @@ export function LocalGameView() {
     const name = isPersona ? persona.name : persona ? settings.name || t.common.you : color === 'w' ? t.common.white : t.common.black;
     return (
       <PlayerStrip
-        color={color} name={name} avatar={persona && !isPersona ? settings.avatar : null} persona={isPersona ? persona.id : null} facing={Boolean(isPersona) && color === sides[0]} position={position}
+        color={color} name={name} avatar={persona && !isPersona ? settings.avatar : null} persona={isPersona ? persona.id : null} facing={Boolean(isPersona) && color === sides[0]} position={position} start={game.start}
         note={isPersona ? (thinking ? t.computer.thinking : settings.reactions && mood ? t.reactions[mood][persona.id] : undefined) : undefined}
         clock={clock && <Clock clock={clock} color={color} name={name} warn={color === you} />}
       />
@@ -161,7 +161,7 @@ export function LocalGameView() {
         { label: focus ? t.game.leaveFocus : t.game.focus, icon: <Maximize2 {...icon} />, onSelect: toggleFocus },
         { label: t.game.fullscreen, icon: <Maximize2 {...icon} />, onSelect: toggleFullscreen },
         { label: t.game.copyFen, icon: <Copy {...icon} />, onSelect: () => void copy(position.toFen()), separated: true },
-        ...(persona ? [{ label: t.computer.reactions, icon: null, checked: settings.reactions, onSelect: () => settings.set({ reactions: !settings.reactions }) }] : []),
+        ...(persona ? [{ label: t.computer.reactions, icon: <MessageSquare {...icon} />, checked: settings.reactions, onSelect: () => settings.set({ reactions: !settings.reactions }) }] : []),
         { label: t.game.settings, icon: <Settings2 {...icon} />, onSelect: () => setQuick(true) },
       ]}
     />
@@ -180,7 +180,7 @@ export function LocalGameView() {
       {persona && !clock && <IconButton label={t.computer.hint} disabled={blocked || game.turn !== you || thinking} onClick={() => void askHint()}><Lightbulb {...icon} /></IconButton>}
       {!persona && <IconButton label={t.game.offerDraw} disabled={game.ply < 2} onClick={state.agreeDraw}><Handshake {...icon} /></IconButton>}
       <IconButton label={t.game.resign} disabled={game.ply < 2} onClick={resign}><Flag {...icon} /></IconButton>
-      <IconButton label={t.board.flip} onClick={flip} className="max-[899px]:hidden"><RotateCcw {...icon} /></IconButton>
+      <IconButton label={t.board.flip} onClick={flip} className="hand:hidden"><RotateCcw {...icon} /></IconButton>
       <span className="ml-auto">{menu}</span>
     </div>
   );
@@ -193,7 +193,7 @@ export function LocalGameView() {
     ]} />
   );
   const head = (
-    <div className="flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
+    <div className="box-content flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
       <Link href="/home" aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={24} /></Link>
       <h1 className="tabular min-w-0 flex-1 truncate text-center text-section">{persona ? <><span className="sr-only">{t.hub.against(persona.name)}, </span>{config.control ?? t.time.unlimited}</> : t.local.title}</h1>
       <span className="grid size-11 place-items-center">{menu}</span>
@@ -213,7 +213,7 @@ export function LocalGameView() {
   return (
     <>
       <GameLayout
-        head={head}
+        head={head} mine={persona ? you : null}
         top={strip(sides[0])}
         bottom={strip(sides[1])}
         board={
@@ -232,7 +232,7 @@ export function LocalGameView() {
         strip={<MoveList layout="strip" moves={moves} current={ply} onSelect={go} startPly={startPly(game)} className="h-10" />}
         bar={<div className="grid gap-1">{result && <div className="px-1 pt-1">{result}</div>}{notice}{thumb}</div>}
         side={
-          <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
+          <div className="flex min-h-0 flex-1 flex-col hand:hidden">
             {result && <div className="pb-4">{result}</div>}
             <div className="flex items-center justify-between pb-1">
               <h2 className="text-section">{t.game.moves}</h2>

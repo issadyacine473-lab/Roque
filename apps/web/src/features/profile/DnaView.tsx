@@ -43,7 +43,7 @@ export function DnaView() {
     return (data?.analysed ?? []).filter((i) => i.record.playedAt >= since && (category === 'all' || i.record.category === category));
   }, [data, period, category]);
   const dna = useMemo(() => dnaFrom(list), [list]);
-  if (!data) return <Page title={t.dna.title} lead={t.dna.lead} width="lg"><div className="h-96" /></Page>;
+  if (!data) return <Page title={t.dna.title} back="/profile"><div className="h-96" /></Page>;
 
   const ranked = DIMENSIONS.filter((d) => dna.scores[d].value !== null).sort((a, b) => dna.scores[b].value! - dna.scores[a].value!);
   const strong = new Set<Dimension>(ranked.slice(0, 2).filter((d) => dna.scores[d].value! >= 60));
@@ -60,18 +60,18 @@ export function DnaView() {
   const before = period === 'all' ? (list.length >= DNA_MINIMUM * 2 ? list.slice(Math.ceil(list.length / 2)) : []) : data.analysed.filter((i) => i.record.playedAt < since && (category === 'all' || i.record.category === category));
   const other = before.length >= DNA_MINIMUM ? dnaFrom(before) : null;
   return (
-    <Page title={t.dna.title} width="lg">
+    <Page title={t.dna.title} back="/profile">
       {(data.pending.length > 0 || batch.running) && (
         <div className="mb-6 sheet flex flex-wrap items-center justify-between gap-3 !px-5 !py-3">
           <p className="text-body text-ink-2" role="status">{batch.running ? t.dna.analysing(batch.running.done, batch.running.total) : t.dna.pending(data.pending.length)}</p>
           {batch.running ? <Button size="sm" variant="quiet" onClick={batch.stop}>{t.analysis.stop}</Button> : <Button size="sm" onClick={() => void batch.start()}>{t.dna.analyse}</Button>}
         </div>
       )}
-      <Segmented label={t.dna.title} value={tab} onChange={setTab} options={(['shape', 'mistakes', 'advice'] as const).map((value) => ({ value, label: t.dnaLock.tabs[value] }))} className="mb-5 min-[900px]:mb-8 min-[900px]:max-w-md" />
+      <Segmented label={t.dna.title} value={tab} onChange={setTab} options={(['shape', 'mistakes', 'advice'] as const).map((value) => ({ value, label: t.dnaLock.tabs[value] }))} className="mb-5 desk:mb-8 desk:max-w-md" />
       {tab === 'shape' && (
-        <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
-          <Stage as="section" className="self-start rounded-xl p-5 min-[900px]:p-8">
-            {dna.profile && <div className="mb-4"><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{t.dna.profiles[dna.profile]}</p><p className="mt-2 max-w-[40ch] text-ink-2">{t.dna.profileText[dna.profile]}</p></div>}
+        <div className="grid gap-5 desk:grid-cols-2 desk:gap-10">
+          <Stage as="section" className="self-start rounded-xl p-5 desk:p-8">
+            {dna.profile && <div className="mb-4"><p className="headline text-[2.25rem] desk:text-[3.25rem]">{t.dna.profiles[dna.profile]}</p><p className="mt-2 max-w-[40ch] text-ink-2">{t.dna.profileText[dna.profile]}</p></div>}
             <Radar dna={dna} other={other} active={active} onActive={setActive} />
           </Stage>
           <div className="grid content-start gap-5">
@@ -94,9 +94,9 @@ export function DnaView() {
           </div>
         </div>
       )}
-      {tab === 'mistakes' && <div className="grid gap-9 min-[900px]:grid-cols-2 min-[900px]:gap-10"><ErrorMap list={list} />{trend.length >= 3 && <section><Heading>{t.dna.evolution}</Heading><TrendChart framed max={100} points={trend} label={t.dna.evolution} format={(v) => `${Math.round(v)}`} footer={t.dna.evolutionHint} /></section>}</div>}
+      {tab === 'mistakes' && <div className="grid gap-9 desk:grid-cols-2 desk:gap-10"><ErrorMap list={list} />{trend.length >= 3 && <section><Heading>{t.dna.evolution}</Heading><TrendChart framed max={100} points={trend} label={t.dna.evolution} format={(v) => `${Math.round(v)}`} footer={t.dna.evolutionHint} /></section>}</div>}
       {tab === 'advice' && (
-        <div className="grid gap-9 min-[900px]:grid-cols-2 min-[900px]:gap-10">
+        <div className="grid gap-9 desk:grid-cols-2 desk:gap-10">
           <div className="grid content-start gap-9">
             <CoachList insights={list} />
             {openings && book && <Section title={t.dna.openings}>{([['w', openings.white], ['b', openings.black]] as const).flatMap(([color, names]) => names.map((name) => { const line = lineOf(name); return line && <RowLink key={name} href={`/openings?line=${encodeURIComponent(line)}&side=${color}`} chevron><span className="flex-1">{openingName(name, locale)}</span><span className="text-small text-ink-2">{color === 'w' ? t.common.white : t.common.black}</span></RowLink>; }))}</Section>}
@@ -122,7 +122,7 @@ const SIDES = DIMENSIONS.length;
 function Seal({ lit }: { lit: number }) {
   const at = (i: number, r: number) => { const a = (i / SIDES) * 2 * Math.PI - Math.PI / 2; return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`; };
   return (
-    <span aria-hidden="true" className="relative mx-auto block aspect-square w-full max-w-[420px]">
+    <span aria-hidden="true" className="relative mx-auto block aspect-square w-full max-w-[250px] desk:max-w-[400px]">
       <svg viewBox="-110 -110 220 220" className="absolute inset-0">
         {[1, 0.78, 0.56].map((k) => <polygon key={k} points={Array.from({ length: SIDES }, (_, i) => at(i, 100 * k)).join(' ')} fill="none" className="stroke-line" />)}
         {Array.from({ length: SIDES }, (_, i) => <line key={i} x1={at(i, 56).split(',')[0]} y1={at(i, 56).split(',')[1]} x2={at(i, 100).split(',')[0]} y2={at(i, 100).split(',')[1]} className="stroke-line" />)}
@@ -137,12 +137,11 @@ function Seal({ lit }: { lit: number }) {
 function Locked({ analysed, pending, batch }: { analysed: number; pending: number; batch: BatchReview }) {
   const t = useT(), l = t.dnaLock;
   return (
-    <div className="page min-[900px]:pt-6">
+    <Page title={t.dna.title} back="/profile">
       <Stage as="section" className="rounded-xl">
-        <div className="grid items-center gap-8 p-5 py-8 min-[900px]:grid-cols-2 min-[900px]:p-12">
-          <div className="grid justify-items-start gap-4 max-[899px]:order-2">
-            <h1 className="text-body font-semibold text-ink-2">{t.dna.title}</h1>
-            <p className="headline max-w-[13ch] text-[2.5rem] min-[900px]:text-[4rem]">{l.title}</p>
+        <div className="grid items-center gap-6 p-5 side:grid-cols-[1fr_240px] desk:grid-cols-2 desk:p-12">
+          <div className="grid justify-items-start gap-4">
+            <p className="headline max-w-[13ch] text-[2.5rem] desk:text-[4rem]">{l.title}</p>
             <p className="max-w-[46ch] text-ink-2">{l.text}</p>
             <p className="tabular font-semibold" role="status">{batch.running ? t.dna.analysing(batch.running.done, batch.running.total) : l.progress(analysed, DNA_MINIMUM)}</p>
             <div className="flex flex-wrap gap-2">{batch.running ? <Button variant="secondary" size="xl" onClick={batch.stop}>{t.analysis.stop}</Button> : pending > 0 ? <Button variant="primary" size="xl" onClick={() => void batch.start()}>{l.review(pending)}</Button> : null}<ButtonLink href="/play" variant={pending > 0 || batch.running ? 'secondary' : 'primary'} size="xl">{l.play}</ButtonLink></div>
@@ -150,8 +149,8 @@ function Locked({ analysed, pending, batch }: { analysed: number; pending: numbe
           <Seal lit={analysed} />
         </div>
       </Stage>
-      <section className="mt-12"><Heading>{l.what}</Heading><ul className="grid grid-cols-2 gap-2 min-[1000px]:grid-cols-4">{DIMENSIONS.map((d) => <li key={d} className="tile flex min-h-14 items-center rounded-lg px-4 font-medium">{t.dna.dimensions[d]}</li>)}</ul></section>
-    </div>
+      <section className="mt-12"><Heading>{l.what}</Heading><ul className="grid grid-cols-2 gap-2 desk:grid-cols-4">{DIMENSIONS.map((d) => <li key={d} className="tile flex min-h-14 items-center rounded-lg px-4 font-medium">{t.dna.dimensions[d]}</li>)}</ul></section>
+    </Page>
   );
 }
 

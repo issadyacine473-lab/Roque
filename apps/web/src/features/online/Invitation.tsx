@@ -27,12 +27,12 @@ export function Invitation() {
   const setup = own?.setup ?? received?.setup;
   const title = gone ? f.expired : received ? f.incoming(nameOf(t, received.from)) : own ? f.waiting : f.title;
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
-      <h1 className="headline mb-5 max-w-[18ch] text-[2.25rem] min-[900px]:mb-8 min-[900px]:max-w-none min-[900px]:text-display">{title}</h1>
-      <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
-        <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+    <div className="col pb-12 pt-5 desk:pt-10">
+      <h1 className="headline mb-5 max-w-[18ch] text-[2.25rem] desk:mb-8 desk:max-w-none desk:text-display">{title}</h1>
+      <div className="grid gap-5 desk:grid-cols-2 desk:gap-10">
+        <Stage className="h-[264px] rounded-xl desk:h-[440px]">
           <Pair type="n" low={Boolean(setup)} />
-          {setup && <div className="relative p-5 min-[900px]:p-8"><p className="figure text-[3rem] min-[900px]:text-[4rem]">{setup.timeControl}</p>{setup.variant === 'chess960' && <p className="text-ink-2">{t.online.chess960}</p>}</div>}
+          {setup && <div className="relative p-5 desk:p-8"><p className="figure text-[3rem] desk:text-[4rem]">{setup.timeControl}</p>{setup.variant === 'chess960' && <p className="text-ink-2">{t.online.chess960}</p>}</div>}
         </Stage>
         <div className="flex flex-col justify-center gap-5">
           {gone ? <><p className="text-ink-2">{f.expiredHint}</p><ButtonLink variant="primary" size="xl" href="/play">{t.front.play}</ButtonLink></>

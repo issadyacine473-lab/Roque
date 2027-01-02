@@ -42,23 +42,23 @@ export function Welcome() {
   };
   const heading = [w.level, w.foe, w.you][step]!;
   return (
-    <div className="welcome mx-auto flex min-h-dvh max-w-[1180px] flex-col px-4 pb-[calc(20px+env(safe-area-inset-bottom)+var(--badge))] pt-[env(safe-area-inset-top)] min-[900px]:px-10">
-      <header className="flex h-16 items-center gap-4 min-[900px]:h-24">
+    <div className="welcome col flex min-h-dvh flex-col pb-[calc(20px+env(safe-area-inset-bottom)+var(--badge))] pt-[env(safe-area-inset-top)]">
+      <header className="flex h-16 items-center gap-4 desk:h-24">
         <button type="button" aria-label={w.back} onClick={() => go(step - 1)} className={cx('-ml-2 grid size-11 place-items-center rounded-full active:bg-hover', step === 0 && 'invisible')}><ChevronLeft size={24} /></button>
         <div role="img" aria-label={w.step(step + 1)} className="mx-auto flex w-32 gap-1.5">{[0, 1, 2].map((i) => <span key={i} className={cx('h-1.5 flex-1 rounded-full transition-colors duration-200', i <= step ? 'bg-accent' : 'bg-hover')} />)}</div>
         <Link href="/home" onClick={remember} className="rounded-sm py-2 font-medium text-ink-2 hover:text-ink">{w.skip}</Link>
       </header>
       <ViewTransition key={step} enter="page" exit="page" default="none">
-        <div className="grid flex-1 grid-rows-[minmax(190px,1fr)_auto] gap-6 min-[900px]:max-h-[560px] min-[900px]:grid-cols-2 min-[900px]:grid-rows-1 min-[900px]:items-center min-[900px]:gap-12">
-          <Stage className="rounded-xl min-[900px]:h-full">
-            {step === 0 ? <Knight className="absolute left-1/2 top-1/2 h-[min(76%,300px)] w-auto -translate-x-1/2 -translate-y-1/2 min-[900px]:h-[72%]" />
-              : step === 1 ? <Portrait key={foe} id={foe} size="100%" bare relief className="rise stand [--tall:0.76] min-[900px]:[--tall:0.84]" />
-              : <BigPiece key={piece} type={piece} className="rise stand [--tall:0.76] min-[900px]:[--tall:0.84]" />}
-            {step === 1 && <div className="relative p-5 min-[900px]:p-8" aria-live="polite"><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{PERSONAS[foe].name}</p><p className="mt-1 text-ink-2">{t.personas[foe].style}, {strength(t, foe).replace('≈ ', '')}</p></div>}
-            {step === 2 && <p className="headline relative max-w-[8ch] break-words p-5 text-[2.25rem] min-[900px]:p-8 min-[900px]:text-[3.25rem]">{name.trim() || t.common.you}</p>}
+        <div className="grid flex-1 grid-rows-[minmax(190px,1fr)_auto] gap-6 desk:max-h-[560px] desk:grid-cols-2 desk:grid-rows-1 desk:items-center desk:gap-12">
+          <Stage className="rounded-xl desk:h-full">
+            {step === 0 ? <Knight className="absolute left-1/2 top-1/2 h-[min(76%,300px)] w-auto -translate-x-1/2 -translate-y-1/2 desk:h-[72%]" />
+              : step === 1 ? <Portrait key={foe} id={foe} size="100%" bare relief className="rise stand [--tall:0.76] desk:[--tall:0.84]" />
+              : <BigPiece key={piece} type={piece} className="rise stand [--tall:0.76] desk:[--tall:0.84]" />}
+            {step === 1 && <div className="relative p-5 desk:p-8" aria-live="polite"><p className="headline text-[2.25rem] desk:text-[3.25rem]">{PERSONAS[foe].name}</p><p className="mt-1 text-ink-2">{t.personas[foe].style}, {strength(t, foe).replace('≈ ', '')}</p></div>}
+            {step === 2 && <p className="headline relative max-w-[8ch] break-words p-5 text-[2.25rem] desk:p-8 desk:text-[3.25rem]">{name.trim() || t.common.you}</p>}
           </Stage>
-          <div className="grid gap-5 min-[900px]:gap-7">
-            <h1 ref={title} tabIndex={-1} className="headline text-[2.25rem] outline-none min-[900px]:text-display">{heading}</h1>
+          <div className="grid gap-5 desk:gap-7">
+            <h1 ref={title} tabIndex={-1} className="headline text-[2.25rem] outline-none desk:text-display">{heading}</h1>
             {step === 0 && (
               <ul className="grid gap-2">
                 {LEVELS.map((l) => { const [label, note] = w.levels[l.id]!; return (

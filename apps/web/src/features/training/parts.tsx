@@ -20,12 +20,12 @@ export function ExerciseLayout({ title, back, aside, board, status, panel }: { t
   const t = useT();
   return (
     <GameLayout
-      fit
-      top={<div className="flex h-12 items-center gap-1 px-2 min-[900px]:px-0"><Link href={back} aria-label={t.common.back} className="grid size-10 place-items-center rounded-md text-ink transition-colors duration-100 hover:bg-hover min-[900px]:-ml-2"><ArrowLeft size={20} /></Link><h1 className="min-w-0 flex-1 truncate text-section">{title}</h1>{aside}</div>}
+      fit solo="exercise"
+      top={<div className="box-content flex h-12 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] desk:px-0"><Link href={back} aria-label={t.common.back} className="grid size-10 place-items-center rounded-md text-ink transition-colors duration-100 hover:bg-hover desk:-ml-2"><ArrowLeft size={20} /></Link><h1 className="min-w-0 flex-1 truncate text-section">{title}</h1>{aside}</div>}
       board={board}
-      bottom={<div className="flex min-h-12 items-center px-4 max-[899px]:py-2 min-[900px]:px-0" aria-live="polite">{status}</div>}
+      bottom={<div className="flex min-h-12 items-center px-4 hand:py-2 desk:px-0" aria-live="polite">{status}</div>}
       bar={<div className="grid gap-5 p-4">{panel}</div>}
-      side={<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pt-1 scroll-slim max-[899px]:hidden">{panel}</div>}
+      side={<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pt-1 scroll-slim hand:hidden">{panel}</div>}
     />
   );
 }
@@ -49,8 +49,9 @@ export function TurnMark({ color }: { color: Color }) {
 export function SolverStatus({ solver, prompt, onNext, children }: { solver: Solver; prompt?: string; onNext?: () => void; children?: ReactNode }) {
   const t = useT();
   const { phase, failed, finished, you, step } = solver;
+  const { helped } = solver;
   const color = phase === 'solved' ? 'text-accent' : phase === 'wrong' ? 'text-danger' : 'text-ink';
-  const text = phase === 'solved' ? (failed ? t.training.solvedLate : t.training.solved) : phase === 'shown' ? t.training.solution : phase === 'wrong' ? t.training.wrong : phase === 'judge' ? t.training.judging : step > 0 ? t.training.keepGoing : (prompt ?? t.training.find);
+  const text = phase === 'solved' ? (failed ? t.training.solvedLate : helped ? t.training.solvedHelped : t.training.solved) : phase === 'shown' ? t.training.solution : phase === 'wrong' ? t.training.wrong : phase === 'judge' ? t.training.judging : step > 0 ? t.training.keepGoing : (prompt ?? t.training.find);
   return (
     <>
       <span className={cx('flex min-w-0 flex-1 items-center gap-2.5 text-body', color)}>

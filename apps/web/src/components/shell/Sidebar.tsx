@@ -41,7 +41,7 @@ export function Sidebar() {
   const item = ({ key, href, icon }: Destination) => <Item key={key} href={href} label={t.nav[key]} current={isCurrent(path, href)}>{icon === 'knight' ? <Symbol size={21} tone="mono" /> : <Icon name={icon} size={20} />}</Item>;
   const you = (me && !me.guest ? me.name : name) || t.nav.profile;
   return (
-    <aside className="sidebar fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar)] flex-col bg-base max-[899px]:hidden">
+    <aside className="sidebar fixed inset-y-0 left-0 z-30 flex w-[var(--sidebar)] flex-col bg-base hand:hidden">
       <div className="side-head flex h-[68px] shrink-0 items-center px-5">
         <Link href="/home" aria-label="ROQUE" className="rounded-sm text-ink"><Logo size={28} height={15} className="gap-3" nameClass="side-label" /></Link>
       </div>

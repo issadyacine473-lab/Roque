@@ -2,10 +2,9 @@ import { expect, type Browser, type Page } from '@playwright/test';
 
 export const PHONE = { width: 390, height: 844 }, DESKTOP = { width: 1440, height: 900 };
 
-/** A browser of its own, already past the welcome page. Any error in the page fails the test that reads `errors`. */
+/** A browser of its own. Any error in the page fails the test that reads `errors`. */
 export async function visitor(browser: Browser, viewport = DESKTOP, baseURL = 'http://localhost:3100'): Promise<{ page: Page; errors: string[] }> {
   const context = await browser.newContext({ viewport, baseURL, locale: 'fr-FR', hasTouch: viewport.width < 900 });
-  await context.addCookies([{ name: 'roque_home', value: '1', url: baseURL }]);
   const page = await context.newPage(), errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });

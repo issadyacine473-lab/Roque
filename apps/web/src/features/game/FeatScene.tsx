@@ -25,7 +25,7 @@ export function FeatScene({ feat, onDone }: { feat: Feat; onDone: () => void }) 
     <dialog ref={ref} aria-label={title} onClose={onDone} onClick={() => ref.current?.close()} className="feat stage fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none">
       <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center gap-10 px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-10 text-center">
         <div className="feat-art relative my-auto aspect-square w-[min(78vw,44dvh)]">{before}<span className="feat-turn absolute inset-0 block">{after}</span></div>
-        <div className="feat-text grid gap-3"><p className="headline text-[2.75rem] min-[900px]:text-[3.5rem]">{title}</p><p className="text-ink-2">{note}</p></div>
+        <div className="feat-text grid gap-3"><p className="headline text-[2.75rem] desk:text-[3.5rem]">{title}</p><p className="text-ink-2">{note}</p></div>
         <Button variant="primary" size="xl" className="feat-text w-full" autoFocus>{f.go}</Button>
       </div>
     </dialog>

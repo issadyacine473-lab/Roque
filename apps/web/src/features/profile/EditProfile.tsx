@@ -7,7 +7,7 @@ import { Banner, BANNERS, unlocked } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input } from '@/components/ui/Field';
-import { AVATAR_COLORS, AVATAR_PIECES, parseAvatar, PlayerAvatar, type AvatarColor } from '@/components/ui/PlayerAvatar';
+import { AVATAR_COLORS, AVATAR_PIECES, parseAvatar, plateVars, PlayerAvatar, type AvatarColor } from '@/components/ui/PlayerAvatar';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
 import { useSettings } from '@/stores/settings';
@@ -39,7 +39,7 @@ function Form({ onClose, feats }: { onClose: () => void; feats: Feats }) {
         <fieldset><legend className="mb-3 text-small text-ink-2">{t.you.avatarPiece}</legend>
           <div className="flex flex-wrap gap-3">{(['w', 'b'] as const).flatMap((color) => AVATAR_PIECES.map((type) => {
             const on = look.type === type && look.color === color;
-            return <button key={color + type} type="button" aria-pressed={on} aria-label={`${t.board.pieces[type]} ${t.board.colors[color]}`} onClick={() => setLook({ ...look, type, color })} className={cx(choice, 'size-10', on ? 'outline-ink' : 'outline-transparent hover:outline-line-strong')} style={{ background: AVATAR_COLORS[look.back] }}><span className="size-7"><PieceGlyph color={color} type={type} simple /></span></button>;
+            return <button key={color + type} type="button" aria-pressed={on} aria-label={`${t.board.pieces[type]} ${t.board.colors[color]}`} onClick={() => setLook({ ...look, type, color })} className={cx(choice, 'size-10', on ? 'outline-ink' : 'outline-transparent hover:outline-line-strong')} style={{ ...plateVars(look.back), background: AVATAR_COLORS[look.back] }}><span className="size-7"><PieceGlyph color={color} type={type} simple /></span></button>;
           }))}</div>
         </fieldset>
         <fieldset><legend className="mb-3 text-small text-ink-2">{t.you.avatarColor}</legend>

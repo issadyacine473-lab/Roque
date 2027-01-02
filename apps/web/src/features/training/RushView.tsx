@@ -23,7 +23,7 @@ const targetFor = (n: number) => 650 + n * 42;
 
 /** Before the clock starts there is nothing to solve yet, only the promise of speed. */
 const BOLT = 'M58 8 20 55h23l-7 34 41-50H53Z';
-const Poster = () => <Stage className="aspect-square min-[900px]:rounded-lg"><Cast viewBox="19.4 7.4 42.2 83.2" unit={0.8} head={BOLT} className="absolute left-1/2 top-1/2 h-[68%] w-auto -translate-x-1/2 -translate-y-1/2" /></Stage>;
+const Poster = () => <Stage className="aspect-square desk:rounded-lg"><Cast viewBox="19.4 7.4 42.2 83.2" unit={0.8} head={BOLT} className="absolute left-1/2 top-1/2 h-[68%] w-auto -translate-x-1/2 -translate-y-1/2" /></Stage>;
 
 export function RushView() {
   const t = useT();

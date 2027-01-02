@@ -26,7 +26,7 @@ function List() {
   const text = useText();
   const stats = useStored(progress);
   return (
-    <Page title={t.training.learn} lead={t.training.learnNote} width="lg">
+    <Page title={t.training.learn} back="/training" lead={t.training.learnNote}>
       <div className="gap-10 min-[1000px]:columns-2 [&>*]:mb-8 [&>*]:break-inside-avoid">{(['base', 'tactics', 'strategy'] as const).map((branch) => (
         <Section key={branch} title={t.training.branches[branch]}>
           <ul>{LESSONS.filter((l) => l.branch === branch).map((l) => <li key={l.id}><RowLink href={`/training/learn?id=${l.id}`} chevron><Done done={stats?.solved.has(`lesson:${l.id}`)} /><span className="min-w-0 flex-1 font-medium">{text(l.title)}</span></RowLink></li>)}</ul>

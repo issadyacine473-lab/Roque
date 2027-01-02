@@ -4,8 +4,7 @@ import { Position, toSan, parseUci } from '@roque/chess-core';
 import { winPercent } from '@roque/chess-engine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { cardClass } from '@/components/ui/Card';
-import { Empty, Page } from '@/components/ui/Page';
+import { Blank, Page } from '@/components/ui/Page';
 import { useLocale, useT } from '@/i18n';
 import { engine } from '@/lib/engine';
 import type { MistakeData } from '@/lib/insights';
@@ -39,10 +38,10 @@ export function ReviewView() {
     if (value !== 'remove') setResults((r) => [...r, ok]);
     setQueue((q) => { const [first, ...rest] = q!; return value === 'again' ? [...rest, first!] : rest; });
   }, [card]);
-  if (!queue) return <Page title={t.training.review}><div className="h-64" /></Page>;
+  if (!queue) return <Page title={t.training.review} back="/training"><div className="h-64" /></Page>;
   if (!card) return (
-    <Page title={t.training.review} lead={t.training.reviewNote} width="sm">
-      <div className={`${cardClass} !p-4`}><Empty title={results.length ? t.training.allDone : t.training.nothingDue} action={<div className="flex gap-2"><ButtonLink href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink><ButtonLink href="/profile/dna">{t.dna.analyse}</ButtonLink></div>}>{stats?.nextDue ? `${t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))}.` : t.training.allDoneHint}</Empty></div>
+    <Page title={t.training.review} back="/training">
+      <Blank piece="r" title={results.length ? t.training.allDone : t.training.nothingDue} action={<><ButtonLink size="xl" href="/training/tactics" variant="primary">{t.training.tactics}</ButtonLink><ButtonLink size="xl" href="/profile/dna">{t.dna.analyse}</ButtonLink></>}>{t.training.reviewNote} {stats?.nextDue ? `${t.training.nextDue(new Date(stats.nextDue).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' }))}.` : ''}</Blank>
       <div className="mt-6"><Marks results={results} /></div>
     </Page>
   );

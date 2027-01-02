@@ -2,7 +2,8 @@
 
 import { parseUci, Position, toSan, toUci, type Color, type Move } from '@roque/chess-core';
 import { newSchedule } from '@roque/coaching';
-import { Check, ChevronRight, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, Plus, RotateCcw, Search, Trash2 } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
@@ -163,11 +164,12 @@ function Explorer({ line: initial, side: from, cards }: { line: string[]; side: 
   );
   return (
     <GameLayout
-      top={<div className="flex h-12 items-center px-4 min-[900px]:px-0"><h1 className="text-section min-[900px]:text-page">{t.explorer.title}</h1></div>}
+      solo="head"
+      top={<div className="box-content flex h-12 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] desk:px-0"><Link href="/training" aria-label={t.common.back} className="grid size-10 place-items-center rounded-full active:bg-hover desk:hidden"><ArrowLeft size={20} /></Link><h1 className="text-section desk:text-page">{t.explorer.title}</h1></div>}
       board={<PlayBoard position={position} orientation={side} movable={position.hasLegalMove() ? 'both' : null} onMove={play} lastMove={at ? path.moves[at - 1]! : null} drawable />}
-      bottom={<div className="flex h-12 items-center justify-between px-2 min-[900px]:px-0"><span className="px-2 text-small text-ink-2 min-[900px]:px-0">{t.training.turn[position.turn]}</span><IconButton label={t.board.flip} side="end" onClick={() => setSide((v) => (v === 'w' ? 'b' : 'w'))}><RotateCcw size={20} /></IconButton></div>}
+      bottom={<div className="flex h-12 items-center justify-between px-2 desk:px-0"><span className="px-2 text-small text-ink-2 desk:px-0">{t.training.turn[position.turn]}</span><IconButton label={t.board.flip} side="end" onClick={() => setSide((v) => (v === 'w' ? 'b' : 'w'))}><RotateCcw size={20} /></IconButton></div>}
       bar={<div className="p-3">{body}</div>}
-      side={<div className="scroll-slim -mx-2 min-h-0 flex-1 overflow-y-auto px-2 max-[899px]:hidden">{body}</div>}
+      side={<div className="scroll-slim -mx-2 min-h-0 flex-1 overflow-y-auto px-2 hand:hidden">{body}</div>}
     />
   );
 }

@@ -2,15 +2,16 @@
 
 import { opposite, Position, squareName, squareShade, type Color, type Piece, type PieceType, type Square } from '@roque/chess-core';
 import { PieceGlyph } from '@roque/ui/pieces';
-import { Eraser } from 'lucide-react';
+import { ArrowLeft, Eraser } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Field, Input, Switch } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
+import { GameLayout } from '@/features/game/GameLayout';
 import { useBoardLabels } from '@/features/game/useBoardLabels';
 import { useT } from '@/i18n';
-import { cx } from '@/lib/cx';
 import { useSettings } from '@/stores/settings';
 
 type Tool = Piece | 'erase' | null;
@@ -71,46 +72,53 @@ export function Editor() {
   const load = (value: string) => { setBoard(readBoard(value)); setTurn(value.split(' ')[1] === 'b' ? 'b' : 'w'); setRights(value.split(' ')[2] ?? '-'); setHeld(null); };
   useEffect(() => { if (text !== null && Position.tryFen(text)) load(text); }, [text]);
 
+  // The trays are squares of the board, so that every set can be told apart on them.
   const tray = (color: Color) => (
-    <div className="flex gap-1">
+    <div className="grid grid-cols-6 overflow-hidden rounded-md" style={{ background: color === 'w' ? 'var(--sq-dark)' : 'var(--sq-light)' }}>
       {TYPES.map((type) => {
         const active = tool !== null && tool !== 'erase' && tool.type === type && tool.color === color;
-        return <button key={type} type="button" aria-pressed={active} aria-label={`${t.board.pieces[type]} ${t.board.colors[color]}`} onClick={() => { setHeld(null); setTool(active ? null : { type, color }); }} className={cx('off-board aspect-square w-full max-w-12 rounded-md p-0.5 transition-colors duration-100', active ? 'bg-hover ring-2 ring-accent' : 'hover:bg-hover')}><PieceGlyph color={color} type={type} look={look} /></button>;
+        return <button key={type} type="button" aria-pressed={active} aria-label={`${t.board.pieces[type]} ${t.board.colors[color]}`} onClick={() => { setHeld(null); setTool(active ? null : { type, color }); }} className="relative mx-auto aspect-square w-full max-w-16 p-0.5 outline-offset-[-3px]">{active && <span className="absolute inset-0 rounded-md" style={{ background: 'var(--sq-select)' }} />}<span className="relative block"><PieceGlyph color={color} type={type} look={look} /></span></button>;
       })}
+    </div>
+  );
+  const body = (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
+      <div className="grid gap-2" role="group" aria-label={t.editor.tray}>{tray('b')}{tray('w')}
+        <div className="flex items-center gap-1">
+          <IconButton label={t.editor.erase} active={tool === 'erase'} onClick={() => setTool(tool === 'erase' ? null : 'erase')}><Eraser size={20} /></IconButton>
+          <Button size="sm" variant="quiet" onClick={() => load('8/8/8/8/8/8/8/8 w - - 0 1')}>{t.editor.clear}</Button>
+          <Button size="sm" variant="quiet" onClick={() => load(START)}>{t.editor.start}</Button>
+        </div>
+      </div>
+      <Segmented label={t.editor.turn} value={turn} onChange={setTurn} options={[{ value: 'w', label: `${t.editor.turn} : ${t.common.white}` }, { value: 'b', label: `${t.editor.turn} : ${t.common.black}` }]} />
+      {Object.values(possible).some(Boolean) && (
+        <div role="group" aria-label={t.editor.castling}>
+          {([['K', t.editor.whiteShort], ['Q', t.editor.whiteLong], ['k', t.editor.blackShort], ['q', t.editor.blackLong]] as const).filter(([r]) => possible[r]).map(([r, label]) => <Switch key={r} label={label} checked={rights.includes(r)} onChange={(on) => setRights((v) => (on ? v.replace('-', '') + r : v.replace(r, '') || '-'))} />)}
+        </div>
+      )}
+      <Field label={t.editor.fen} error={valid ? null : t.editor.invalid}>{({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} spellCheck={false} className="font-mono text-small" value={text ?? fen} onFocus={() => setText(fen)} onBlur={() => setText(null)} onChange={(e) => setText(e.target.value)} />}</Field>
+      <div className="grid gap-2">
+        <Button variant="primary" size="lg" disabled={!valid} onClick={() => router.push(`/analysis?fen=${encodeURIComponent(fen)}`)}>{t.editor.analyse}</Button>
+        <Button size="lg" disabled={!valid || !position!.hasLegalMove()} onClick={() => router.push(`/play/computer?fen=${encodeURIComponent(fen)}`)}>{t.editor.play}</Button>
+      </div>
     </div>
   );
 
   return (
-    <div className="mx-auto grid w-full max-w-[1180px] gap-5 pb-16 min-[900px]:gap-10 min-[900px]:grid-cols-[minmax(0,1fr)_360px] min-[900px]:px-8 min-[900px]:pt-10">
-      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-120px))]">
-        <div className="grid aspect-square grid-cols-8 overflow-hidden min-[900px]:rounded-md" role="group" aria-label={t.board.label}>
+    <GameLayout
+      fit solo="exercise"
+      top={<div className="box-content flex h-12 items-center gap-1 px-2 pt-[env(safe-area-inset-top)] desk:px-0"><Link href="/analysis" aria-label={t.common.back} className="grid size-10 place-items-center rounded-full text-ink transition-colors duration-100 hover:bg-hover desk:-ml-2"><ArrowLeft size={20} /></Link><h1 className="text-section">{t.editor.title}</h1></div>}
+      board={
+        <div className="grid aspect-square grid-cols-8 overflow-hidden desk:rounded-sm" role="group" aria-label={t.board.label}>
           {Array.from({ length: 64 }, (_, i) => (7 - (i >> 3)) * 8 + (i & 7)).map((sq) => {
             const piece = board[sq];
             return <button key={sq} type="button" aria-label={labels.square(squareName(sq), piece ? `${labels.pieces[piece.type]} ${labels.colors[piece.color]}` : labels.empty)} onClick={() => press(sq)} className="relative outline-offset-[-3px]" style={{ background: squareShade(sq) ? 'var(--sq-light)' : 'var(--sq-dark)' }}>{held === sq && <span className="absolute inset-0" style={{ background: 'var(--sq-select)' }} />}{piece && <span className="absolute inset-0"><PieceGlyph color={piece.color} type={piece.type} look={look} /></span>}</button>;
           })}
         </div>
-      </div>
-      <div className="grid content-start gap-5 px-4 min-[900px]:self-center min-[900px]:px-0">
-        <h1 className="headline text-[1.75rem]">{t.editor.title}</h1>
-        <div className="grid gap-2" role="group" aria-label={t.editor.tray}>{tray('w')}{tray('b')}
-          <div className="flex items-center gap-1">
-            <IconButton label={t.editor.erase} active={tool === 'erase'} onClick={() => setTool(tool === 'erase' ? null : 'erase')}><Eraser size={16} /></IconButton>
-            <Button size="sm" variant="quiet" onClick={() => load('8/8/8/8/8/8/8/8 w - - 0 1')}>{t.editor.clear}</Button>
-            <Button size="sm" variant="quiet" onClick={() => load(START)}>{t.editor.start}</Button>
-          </div>
-        </div>
-        <Segmented label={t.editor.turn} value={turn} onChange={setTurn} options={[{ value: 'w', label: `${t.editor.turn} : ${t.common.white}` }, { value: 'b', label: `${t.editor.turn} : ${t.common.black}` }]} />
-        {Object.values(possible).some(Boolean) && (
-          <div role="group" aria-label={t.editor.castling}>
-            {([['K', t.editor.whiteShort], ['Q', t.editor.whiteLong], ['k', t.editor.blackShort], ['q', t.editor.blackLong]] as const).filter(([r]) => possible[r]).map(([r, label]) => <Switch key={r} label={label} checked={rights.includes(r)} onChange={(on) => setRights((v) => (on ? v.replace('-', '') + r : v.replace(r, '') || '-'))} />)}
-          </div>
-        )}
-        <Field label={t.editor.fen} error={valid ? null : t.editor.invalid}>{({ id, describedBy, invalid }) => <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} spellCheck={false} className="font-mono text-small" value={text ?? fen} onFocus={() => setText(fen)} onBlur={() => setText(null)} onChange={(e) => setText(e.target.value)} />}</Field>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="primary" disabled={!valid} onClick={() => router.push(`/analysis?fen=${encodeURIComponent(fen)}`)}>{t.editor.analyse}</Button>
-          <Button disabled={!valid || !position!.hasLegalMove()} onClick={() => router.push(`/play/computer?fen=${encodeURIComponent(fen)}`)}>{t.editor.play}</Button>
-        </div>
-      </div>
-    </div>
+      }
+      bottom={<p className="flex h-12 items-center px-4 text-small text-ink-2 desk:px-0">{t.editor.help}</p>}
+      bar={<div className="p-4">{body}</div>}
+      side={<div className="scroll-slim -mx-1 min-h-0 flex-1 overflow-y-auto px-1 hand:hidden">{body}</div>}
+    />
   );
 }

@@ -17,7 +17,7 @@ export default async function AppLayout({ children, params }: { children: ReactN
       <Boot />
       <Sidebar />
       <TopBar />
-      <main id="main" tabIndex={-1} className="min-h-dvh pb-[var(--tabbar)] outline-none transition-[padding] duration-200 ease-out min-[900px]:pl-[var(--sidebar)]"><PageFade>{children}</PageFade></main>
+      <main id="main" tabIndex={-1} className="min-h-dvh pb-[var(--tabbar)] outline-none transition-[padding] duration-200 ease-out desk:pl-[var(--sidebar)]"><PageFade>{children}</PageFade></main>
       <TabBar />
       <CommandPalette />
       {features.online && <OnlineBridge />}

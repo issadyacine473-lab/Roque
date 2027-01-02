@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Method({ params }: Props) {
   const t = await messagesFor((await params).locale);
   return (
-    <Page title={t.method.title} lead={t.method.lead} width="lg">
+    <Page title={t.method.title} back="/profile" lead={t.method.lead} width="sm">
       <div className="grid gap-4 min-[1000px]:grid-cols-2">
         {t.method.sections.map(([title, text, limit]) => (
           <section key={title} className="sheet grid content-start gap-2 !p-6">

@@ -30,7 +30,7 @@ export function Medals({ medals, wide, limit }: { medals: Medal[]; wide?: boolea
   return (
     <section>
       <Heading note={t.goals.firstCount(medals.filter((m) => m.level > 0).length, medals.length)}>{t.me.distinctions}</Heading>
-      <ul className={wide ? 'sheet grid min-[900px]:grid-cols-2 min-[900px]:gap-x-6' : 'sheet'}>
+      <ul className={wide ? 'sheet grid desk:grid-cols-2 desk:gap-x-6' : 'sheet'}>
         {rows.map((m) => (
           <li key={m.id} className="flex items-center gap-4 px-3 py-3">
             <MedalArt medal={m} size={52} />

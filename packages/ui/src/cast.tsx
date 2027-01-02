@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 
 const shades = (set: 'c' | 'a') => ['hi', 'lo', 'foot-hi', 'foot-lo', 'edge', 'under', 'foot-under'].map((name) => `var(--${set}-${name})`) as [string, string, string, string, string, string, string];
 /** Lit and shaded end of the head, the same for the foot, the lit edge, then the thickness under each. The palette sets them. */
@@ -9,7 +9,7 @@ export type CastTone = keyof typeof CAST;
  * Every large object of ROQUE: head, cut, foot. Two clean planes, a lit edge and a little thickness below,
  * as in the logo. No fold, no fade: the outline does the work. `unit` is one hundredth of the drawing.
  */
-export function Cast({ viewBox, head, foot, slot, unit, tone = 'silver', className }: { viewBox: string; head: string; foot?: string; slot?: string | null; unit: number; tone?: CastTone; className?: string }) {
+export function Cast({ viewBox, head, foot, slot, unit, tone = 'silver', className, style }: { viewBox: string; head: string; foot?: string; slot?: string | null; unit: number; tone?: CastTone; className?: string; style?: CSSProperties }) {
   const id = useId(), url = (name: string) => `url(#${id}${name})`, [hi, lo, footHi, footLo, edge, under, footUnder] = CAST[tone];
   const plane = (d: string, name: string) => (
     <>
@@ -19,7 +19,7 @@ export function Cast({ viewBox, head, foot, slot, unit, tone = 'silver', classNa
     </>
   );
   return (
-    <svg viewBox={viewBox} className={tone === 'salmon' ? `hue ${className ?? ''}` : className} aria-hidden="true">
+    <svg viewBox={viewBox} className={tone === 'salmon' ? `hue ${className ?? ''}` : className} style={style} aria-hidden="true">
       <defs>
         <linearGradient id={`${id}h`} x1="0.15" y1="0.05" x2="0.85" y2="1"><stop style={{ stopColor: hi }} /><stop offset="1" style={{ stopColor: lo }} /></linearGradient>
         <linearGradient id={`${id}f`} x1="0.1" y1="0.1" x2="0.9" y2="1"><stop style={{ stopColor: footHi }} /><stop offset="1" style={{ stopColor: footLo }} /></linearGradient>

@@ -141,7 +141,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const strip = (color: Color) => {
     const sideOf = game && (color === 'w' ? game.white : game.black);
     const clock = onMain ? [...path].reverse().find((n) => (n.ply % 2 === 1) === (color === 'w') && n.clock !== undefined)?.clock : undefined;
-    return sideOf ? <PlayerStrip color={color} name={sideOf.name} avatar={game?.you === color ? avatar : null} rating={sideOf.rating} persona={(sideOf.persona as PersonaId | undefined) ?? null} position={position} clock={clock !== undefined && <span className="tabular font-mono text-section text-ink-3">{Math.floor(clock / 60)}:{String(Math.floor(clock % 60)).padStart(2, '0')}</span>} /> : null;
+    return sideOf ? <PlayerStrip start={tree.root.position} color={color} name={sideOf.name} avatar={game?.you === color ? avatar : null} rating={sideOf.rating} persona={(sideOf.persona as PersonaId | undefined) ?? null} position={position} clock={clock !== undefined && <span className="tabular font-mono text-section text-ink-3">{Math.floor(clock / 60)}:{String(Math.floor(clock % 60)).padStart(2, '0')}</span>} /> : null;
   };
   const top = strip(orientation === 'w' ? 'b' : 'w');
   const bottom = strip(orientation);
@@ -231,8 +231,9 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   return (
     <>
       <GameLayout
-        top={top ?? <div className="min-[900px]:h-12" />}
-        bottom={bottom ?? <div className="min-[900px]:h-12" />}
+        mine={game?.you ?? null}
+        top={top ?? <div className="desk:h-12" />}
+        bottom={bottom ?? <div className="desk:h-12" />}
         board={<div className="with-eval"><EvalBar score={score} orientation={orientation} mated={mated} /><PlayBoard position={position} orientation={orientation} movable={position.hasLegalMove() ? 'both' : null} onMove={onMove} lastMove={shownMove} shapes={shapes} drawable badge={!demo && judged && shownMove && (NOTABLE.has(judged.quality) || judged.quality === 'best') ? { square: shownMove.to, node: <QualityMark quality={judged.quality} size={22} /> } : null} /></div>}
         bar={
           <div className="grid grid-cols-[minmax(0,1fr)] gap-1 p-3">
@@ -244,7 +245,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
           </div>
         }
         side={
-          <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
+          <div className="flex min-h-0 flex-1 flex-col hand:hidden">
             <div className="flex items-center gap-2 pb-1">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
             {enginePanel}{reviewPanel}
             {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
@@ -334,8 +335,8 @@ function Turning({ review, go }: { review: Review; go: (ply: number) => void }) 
   const rows = (['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'miss', 'mistake', 'blunder'] as const).filter((q) => review.white.counts[q] + review.black.counts[q] > 0);
   const phase = (v: { accuracy: number | null }) => (v.accuracy === null ? '–' : Math.round(v.accuracy));
   return (
-    <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 pt-6 min-[900px]:grid-cols-2 min-[900px]:px-8">
-      <section aria-labelledby="turning"><h2 id="turning" className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{t.analysis.turning}</h2><div className={cx(cardClass, 'p-2')}>
+    <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 pt-6 desk:grid-cols-2 desk:px-8">
+      <section aria-labelledby="turning"><h2 id="turning" className="headline mb-3 text-[1.375rem] leading-7 desk:text-[1.5rem]">{t.analysis.turning}</h2><div className={cx(cardClass, 'p-2')}>
         {moments.length === 0 && <p className="p-3 text-ink-2">{t.analysis.turningNone}</p>}
         <ol>{moments.map((m) => (
           <li key={m.ply}><button type="button" onClick={() => go(m.ply)} className="grid w-full grid-cols-[24px_6rem_1fr] items-start gap-3 rounded-md px-3 py-3 text-left transition-colors duration-100 hover:bg-raised">
@@ -345,7 +346,7 @@ function Turning({ review, go }: { review: Review; go: (ply: number) => void }) 
           </button></li>
         ))}</ol></div>
       </section>
-      <section aria-labelledby="tally"><h2 id="tally" className="headline mb-3 text-[1.375rem] leading-7 min-[900px]:text-[1.5rem]">{t.analysis.moves}</h2><div className={cx(cardClass, 'px-5 py-3')}>
+      <section aria-labelledby="tally"><h2 id="tally" className="headline mb-3 text-[1.375rem] leading-7 desk:text-[1.5rem]">{t.analysis.moves}</h2><div className={cx(cardClass, 'px-5 py-3')}>
         <table className="w-full text-body">
           <thead className="text-small text-ink-3"><tr><th className="py-2 text-left font-normal" /><th className="w-20 py-2 text-right font-normal">{t.common.white}</th><th className="w-20 py-2 text-right font-normal">{t.common.black}</th></tr></thead>
           <tbody className="[&_td]:text-right [&_td]:font-semibold [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">

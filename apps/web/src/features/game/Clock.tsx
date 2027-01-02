@@ -42,7 +42,7 @@ export function Clock({ clock, color, name, warn = false, offset = 0, size = 'lg
       suppressHydrationWarning
       className={cx(
         'tabular rounded-md font-bold leading-none tracking-[-0.03em] transition-colors duration-150 data-[low=true]:text-danger',
-        size === 'lg' ? 'px-3 py-2 text-[1.875rem] min-[900px]:text-[2.125rem]' : 'px-2 py-1 text-[1.125rem]',
+        size === 'lg' ? 'px-3 py-2 text-[1.875rem] desk:text-[2.125rem]' : 'px-2 py-1 text-[1.125rem]',
         running ? 'bg-brand text-brand-ink data-[low=true]:bg-danger data-[low=true]:text-black' : 'text-ink-2',
       )}
     />

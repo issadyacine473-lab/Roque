@@ -3,7 +3,7 @@
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
-import { Empty, Page } from '@/components/ui/Page';
+import { Blank, Empty, Page } from '@/components/ui/Page';
 import { Segmented } from '@/components/ui/Segmented';
 import { toast } from '@/components/ui/Toast';
 import { GameRows } from '@/features/home/games';
@@ -29,12 +29,12 @@ export function GamesView() {
   };
   const filters: Filter[] = ['all', 'computer', ...(features.online ? ['online' as const] : []), 'import'];
   return (
-    <Page title={t.you.historyAll}>
-      <div className="mb-4"><Segmented label={t.you.history} value={filter} onChange={(f) => { setFilter(f); setLimit(STEP); }} options={filters.map((value) => ({ value, label: t.you.filter[value] }))} /></div>
+    <Page title={t.you.historyAll} back="/profile">
+      {Boolean(games?.length) && <div className="mb-4 desk:max-w-xl"><Segmented label={t.you.history} value={filter} onChange={(f) => { setFilter(f); setLimit(STEP); }} options={filters.map((value) => ({ value, label: t.you.filter[value] }))} /></div>}
       {games && (
         <div>
           {list.length ? <GameRows changes={own?.standing.changes} accuracy={own?.accuracy} games={list.slice(0, limit)} action={(g) => <IconButton label={t.you.remove} side="end" onClick={() => void remove(g)}><Trash2 size={20} /></IconButton>} />
-            : <Empty title={t.you.none} action={<ButtonLink href="/play" variant="primary">{t.nav.play}</ButtonLink>}>{t.you.noneHint}</Empty>}
+            : filter === 'all' ? <Blank piece="k" title={t.you.none} action={<ButtonLink size="xl" href="/play" variant="primary">{t.nav.play}</ButtonLink>}>{t.you.noneHint}</Blank> : <Empty title={t.you.none} />}
         </div>
       )}
       {list.length > limit && <Button className="mt-4 w-full" onClick={() => setLimit(limit + STEP)}>{t.common.more}</Button>}

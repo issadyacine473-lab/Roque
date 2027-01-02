@@ -35,7 +35,7 @@ export function GameRows({ games, changes, accuracy, action }: { games: readonly
         const reason = game.reason && game.reason !== 'aborted' ? t.end[game.reason] : null;
         return (
           <li key={game.id} className="flex items-center">
-            <Link href={`/analysis/game?id=${game.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 transition-colors duration-100 hover:bg-raised focus-visible:outline-offset-[-2px] min-[900px]:px-2">
+            <Link href={`/analysis/game?id=${game.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2.5 transition-colors duration-100 hover:bg-raised focus-visible:outline-offset-[-2px] desk:px-2">
               <PlayerAvatar name={name} persona={opponent?.persona} size={44} />
               <span className="grid min-w-0 flex-1"><span className="truncate font-semibold">{name}</span><span className="truncate text-small text-ink-2">{game.timeControl && `${game.timeControl}, `}{reason && <span className="max-[559px]:hidden">{reason}, </span>}{ago(t, locale, game.playedAt)}</span></span>
               <span className="grid shrink-0 justify-items-end"><Outcome game={game} />{changes?.get(game.id)?.placing === false ? <Delta change={changes.get(game.id)} /> : precision !== undefined ? <span className="tabular text-small text-ink-2">{Math.round(precision)} %</span> : null}</span>

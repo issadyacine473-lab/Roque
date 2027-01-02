@@ -42,18 +42,18 @@ function Now({ stats, next }: { stats: Progress; next: Stop | undefined }) {
   const today = stats.attempts.some((a) => a.kind === 'daily' && a.ref === dayKey());
   const now = !today ? { title: t.training.daily, note: l.dailyNote, href: '/training/daily', go: t.hub.dailyGo, piece: 'q' as const } : stats.due ? { title: l.mistakes, note: t.training.due(stats.due), href: '/training/review', go: l.go, piece: 'r' as const } : next ? { title: next.title, note: t.front.lesson, href: next.href, go: stats.solved.size ? l.continue : l.go, piece: 'b' as const } : { title: l.tactics, note: l.tacticsNote, href: '/training/tactics', go: l.go, piece: 'q' as const };
   return (
-    <Stage as="section" className="h-[300px] rounded-xl min-[900px]:h-[440px]">
-      <Relief type={now.piece} className="stand [--tall:0.7] min-[900px]:[--tall:0.84]" />
-      <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
-        <div className="grid max-w-[64%] gap-2"><h2 className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{now.title}</h2><p className="max-w-[15ch] text-ink-2 min-[900px]:max-w-[20ch]">{now.note}</p></div>
-        <ButtonLink href={now.href} variant="primary" size="xl" className="self-start min-[900px]:min-w-48">{now.go}</ButtonLink>
+    <Stage as="section" className="poster hand:min-h-[300px]">
+      <Relief type={now.piece} className="stand [--tall:0.7] desk:[--tall:0.84]" />
+      <div className="relative flex h-full flex-col justify-between p-5 desk:p-8">
+        <div className="grid max-w-[64%] gap-2"><h2 className="headline text-[2.25rem] desk:text-[3.25rem]">{now.title}</h2><p className="max-w-[15ch] text-ink-2 desk:max-w-[20ch]">{now.note}</p></div>
+        <ButtonLink href={now.href} variant="primary" size="xl" className="self-start desk:min-w-48">{now.go}</ButtonLink>
       </div>
     </Stage>
   );
 }
 
 function Mode({ href, icon, title, value }: { href: string; icon: IconName; title: string; value?: string | number | null }) {
-  return <li><Link href={href} className="flex h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised min-[900px]:h-[71px]"><Icon name={icon} size={22} className="shrink-0 text-ink-2" /><span className="min-w-0 flex-1 truncate text-[1.0625rem] font-semibold">{title}</span>{value !== undefined && value !== null && <span className="figure text-[1.25rem]">{value}</span>}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link></li>;
+  return <li><Link href={href} className="flex h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised desk:h-[71px]"><Icon name={icon} size={22} className="shrink-0 text-ink-2" /><span className="min-w-0 flex-1 truncate text-[1.0625rem] font-semibold">{title}</span>{value !== undefined && value !== null && <span className="figure text-[1.25rem]">{value}</span>}<ChevronRight size={18} className="shrink-0 text-ink-3" /></Link></li>;
 }
 
 const SHOWN = 6;
@@ -68,8 +68,8 @@ function Path({ levels }: { levels: Record<Level, Stop[]> }) {
   return (
     <section>
       <Heading note={l.done(done, steps.length)}>{l.paths}</Heading>
-      <Segmented label={l.paths} value={id} onChange={(next) => { setId(next); setAll(false); }} options={LEVELS.map((value) => ({ value, label: l.levels[value] }))} className="mb-4 min-[900px]:max-w-md" />
-      <ol className="sheet min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-x-4">
+      <Segmented label={l.paths} value={id} onChange={(next) => { setId(next); setAll(false); }} options={LEVELS.map((value) => ({ value, label: l.levels[value] }))} className="mb-4 desk:max-w-md" />
+      <ol className="sheet side:grid side:grid-cols-2 desk:grid desk:grid-cols-2 desk:gap-x-4">
         {steps.slice(from, all ? undefined : from + SHOWN).map((s, i) => {
           const here = from + i === current;
           return <li key={s.id}><Link href={s.href} aria-label={`${s.title}, ${s.done ? t.training.step.done : here ? t.training.step.current : t.training.step.next}`} className="flex min-h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised"><span className={cx('grid size-6 shrink-0 place-items-center rounded-full', s.done ? 'bg-accent text-accent-ink' : here ? 'border-2 border-ink' : 'border border-line-strong')}>{s.done && <Check size={14} />}</span><span className={cx('min-w-0 flex-1 truncate', here ? 'font-semibold' : 'text-ink-2')}>{s.title}</span>{here && <ChevronRight size={18} className="text-ink-3" />}</Link></li>;
@@ -85,8 +85,8 @@ export function TrainingHub() {
   const stats = useStored(progress);
   useEffect(() => { if (stats?.attempts.length) remember(); }, [stats]);
   return (
-    <div className="mx-auto max-w-[1180px] px-4 pb-12 pt-5 min-[900px]:px-10 min-[900px]:pt-10">
-      <h1 className="headline mb-5 text-[2.25rem] min-[900px]:mb-8 min-[900px]:text-display">{l.title}</h1>
+    <div className="col pb-12 pt-5 desk:pt-10">
+      <h1 className="headline mb-5 text-[2.25rem] desk:mb-8 desk:text-display">{l.title}</h1>
       <div key={stats ? 'own' : 'fresh'} className={stats ? undefined : 'first-visit'}><Body stats={stats ?? FRESH} /></div>
     </div>
   );
@@ -101,9 +101,9 @@ function Body({ stats }: { stats: Progress }) {
   const count = (kind: string) => [...stats.solved].filter((s) => s.startsWith(`${kind}:`)).length;
   return (
     <>
-      <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
+      <div className="duo">
         <Now stats={stats} next={next} />
-        <ul className="sheet self-center">
+        <ul className="sheet side:grid desk:grid">
           <Mode href="/training/tactics" icon="puzzle" title={l.tactics} value={rated ? Math.round(stats.rating.rating) : null} />
           <Mode href="/training/rush" icon="blitz" title={l.rush} value={best || null} />
           <Mode href="/training/review" icon="retry" title={l.mistakes} value={stats.due || null} />
@@ -112,7 +112,7 @@ function Body({ stats }: { stats: Progress }) {
           <Mode href="/openings" icon="openings" title={l.repertoire} />
         </ul>
       </div>
-      <div className="mt-9 min-[900px]:mt-12"><Path levels={levels} /></div>
+      <div className="mt-9 desk:mt-12"><Path levels={levels} /></div>
     </>
   );
 }

@@ -5,6 +5,7 @@ import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@roque/ui/icons';
 import { Bell, MessageCircle, Search } from 'lucide-react';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import { usePath } from '@/lib/usePath';
 import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
 import { useT } from '@/i18n';
@@ -24,7 +25,7 @@ export function TopBar() {
   const path = usePath();
   if (path === '/play/board' || path === '/play/online' || path === '/start') return null;
   return (
-    <header className="topbar sticky top-0 z-30 pl-4 pr-2 pt-[env(safe-area-inset-top)] min-[900px]:hidden">
+    <header className="topbar sticky top-0 z-30 pl-4 pr-2 pt-[env(safe-area-inset-top)] desk:hidden">
       <div className="flex h-14 items-center">
         <Link href="/home" aria-label="ROQUE" className="rounded-sm text-ink"><Logo size={26} height={14} className="gap-2.5" /></Link>
         <span className="ml-auto flex items-center">
@@ -49,9 +50,9 @@ export function TabBar() {
   // A game takes the whole screen; the top of the page leads back.
   if (path === '/play/board' || path === '/play/online' || path === '/start') return null;
   return (
-    <nav aria-label={t.nav.main} className="tabbar bar fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(6px+env(safe-area-inset-bottom)+var(--badge))] pt-1.5 min-[900px]:hidden">
-      <div className="relative mx-auto grid h-[54px] max-w-lg grid-cols-5">
-        {at >= 0 && <span aria-hidden="true" className="tile absolute inset-y-0 left-0 w-1/5 rounded-[20px] transition-transform duration-[260ms] ease-out" style={{ transform: `translateX(${at * 100}%)` }} />}
+    <nav aria-label={t.nav.main} className="tabbar bar fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(6px+env(safe-area-inset-bottom)+var(--badge))] pt-1.5 desk:hidden">
+      <div className="tabs relative mx-auto grid h-[54px] max-w-lg grid-cols-5">
+        {at >= 0 && <span aria-hidden="true" className="tab-mark tile absolute left-0 top-0 rounded-[20px]" style={{ '--at': at } as CSSProperties} />}
         {TABS.map(({ key, href, icon }) => {
           const current = isCurrent(path, href);
           return (

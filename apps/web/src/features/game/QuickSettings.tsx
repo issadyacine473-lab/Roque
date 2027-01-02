@@ -1,6 +1,8 @@
 'use client';
 
-import { THEME_IDS, THEMES } from '@roque/ui/themes';
+import { PieceGlyph } from '@roque/ui/pieces';
+import { PALETTE_BOARDS, PIECE_COLOR_IDS, pieceVars, THEME_IDS, THEMES, themeVars } from '@roque/ui/themes';
+import type { CSSProperties } from 'react';
 import { Dialog } from '@/components/ui/Dialog';
 import { Switch } from '@/components/ui/Field';
 import { Segmented } from '@/components/ui/Segmented';
@@ -8,17 +10,37 @@ import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
 import { useSettings } from '@/stores/settings';
 
-export function ThemeSwatches({ size = 44 }: { size?: number }) {
-  const t = useT();
-  const { theme, set } = useSettings();
+/** One colour for your pieces, shown on the squares you play on. */
+export function PieceColors({ className }: { className?: string }) {
+  const t = useT().settings;
+  const { theme, palette, tones, pieces, set } = useSettings();
+  const board = theme === 'original' ? PALETTE_BOARDS[palette] : THEMES[theme];
   return (
-    <div role="radiogroup" aria-label={t.settings.theme} className="flex flex-wrap gap-2">
-      {THEME_IDS.map((id) => (
-        <label key={id} title={t.themes[id]} className={cx('relative rounded-md p-0.5 outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent', theme === id ? 'ring-2 ring-accent' : 'ring-1 ring-line hover:ring-line-strong')}>
-          <input type="radio" name="theme-swatch" className="absolute inset-0 opacity-0" checked={theme === id} onChange={() => set({ theme: id })} aria-label={t.themes[id]} />
-          <span className="block rounded-sm" style={{ width: size, height: size, background: `conic-gradient(${THEMES[id].dark} 25%, ${THEMES[id].light} 0 50%, ${THEMES[id].dark} 0 75%, ${THEMES[id].light} 0)` }} />
+    <div role="radiogroup" aria-label={t.tones} className={cx('grid grid-cols-3 gap-x-3 gap-y-4', className)}>
+      {(['board', ...PIECE_COLOR_IDS] as const).map((id) => (
+        <label key={id} className="group relative grid gap-2 rounded-md text-center text-small has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-ink" style={(id === 'board' ? themeVars(board) : { ...themeVars(board), ...pieceVars(id) }) as CSSProperties}>
+          <input type="radio" name="piece-colour" className="absolute inset-0 z-10 cursor-pointer opacity-0" checked={tones === id} onChange={() => set({ tones: id })} aria-label={t.toneNames[id]} />
+          <span className={cx('grid grid-cols-2 overflow-hidden rounded-md outline-2 outline-offset-2 transition-[outline-color] duration-150', tones === id ? 'outline-ink' : 'outline-transparent group-hover:outline-line-strong')}>
+            {(['n', 'q'] as const).map((type, i) => <span key={type} className="aspect-square p-[5%]" style={{ background: i ? 'var(--sq-dark)' : 'var(--sq-light)' }}><PieceGlyph color="b" type={type} look={pieces} /></span>)}
+          </span>
+          <span className={cx('truncate', tones === id ? 'font-semibold' : 'text-ink-2')}>{t.toneNames[id]}</span>
         </label>
       ))}
+    </div>
+  );
+}
+
+export function ThemeSwatches({ size = 44 }: { size?: number }) {
+  const t = useT();
+  const { theme, palette, set } = useSettings();
+  return (
+    <div role="radiogroup" aria-label={t.settings.theme} className="flex flex-wrap gap-2">
+      {THEME_IDS.map((id) => { const { light, dark } = id === 'original' ? PALETTE_BOARDS[palette] : THEMES[id]; return (
+        <label key={id} title={t.themes[id]} className={cx('relative rounded-md p-0.5 outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-ink', theme === id ? 'ring-2 ring-ink' : 'ring-1 ring-line hover:ring-line-strong')}>
+          <input type="radio" name="theme-swatch" className="absolute inset-0 opacity-0" checked={theme === id} onChange={() => set({ theme: id })} aria-label={t.themes[id]} />
+          <span className="block rounded-sm" style={{ width: size, height: size, background: `conic-gradient(${dark} 25%, ${light} 0 50%, ${dark} 0 75%, ${light} 0)` }} />
+        </label>
+      ); })}
     </div>
   );
 }
@@ -27,9 +49,10 @@ export function QuickSettings({ open, onClose }: { open: boolean; onClose: () =>
   const t = useT();
   const s = useSettings();
   return (
-    <Dialog open={open} onClose={onClose} title={t.game.settings}>
+    <Dialog open={open} onClose={onClose} title={t.game.settings} width={520}>
       <div className="grid gap-5">
-        <ThemeSwatches />
+        <section className="grid gap-3"><h3 className="text-small text-ink-2">{t.settings.tones}</h3><PieceColors className="sm:grid-cols-6 sm:[&_span]:text-meta" /></section>
+        <section className="grid gap-3"><h3 className="text-small text-ink-2">{t.settings.squares}</h3><ThemeSwatches /></section>
         <Segmented label={t.settings.animation} value={s.animation} onChange={(animation) => s.set({ animation })} options={(['none', 'fast', 'normal'] as const).map((value) => ({ value, label: t.settings.animations[value] }))} />
         <div>
           <Switch label={t.settings.sounds} checked={s.sound} onChange={(sound) => s.set({ sound })} />

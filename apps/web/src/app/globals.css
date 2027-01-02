@@ -3,6 +3,12 @@
 @import './palettes.css';
 @source '../../../../packages/ui/src';
 
+/* Two layouts: on a desk, and in the hand. A phone on its side is still in the hand. */
+@custom-variant desk (@media (min-width: 900px) and (min-height: 501px));
+@custom-variant hand { @media (max-width: 899px), (max-height: 500px) { @slot; } }
+/* In the hand, but wide enough for two columns: a tablet, or a phone on its side. */
+@custom-variant side { @media (min-width: 600px) and (max-width: 899px), (min-width: 600px) and (max-height: 500px) { @slot; } }
+
 @theme {
   --color-*: initial;
   --color-base: #09090b;
@@ -139,9 +145,13 @@
 /* Marks of the review. In black and white the worse the move, the harder the contrast; the sign says the rest. */
 :root { --q-brilliant: #ff9580; --q-best: #d2d2d8; --q-excellent: #b9b9c1; --q-good: #96969f; --q-inaccuracy: #ecd9a0; --q-mistake: #e3b341; --q-blunder: #f2544f; --q-blunder-ink: #0b0b0b; --q-miss: #8e8e98; }
 :root[data-palette='mono'] { --q-brilliant: #ffffff; --q-best: #d4d4d4; --q-excellent: #bbbbbb; --q-good: #989898; --q-inaccuracy: #c8c8c8; --q-mistake: #9a9a9a; --q-blunder: var(--color-ink); --q-blunder-ink: var(--color-base); --q-miss: #909090; --arrow: #0a0a0a; --arrow-bad: #ffffff; --arrow-edge: #ffffff; --arrow-bad-edge: #0a0a0a; --cursor: #ffffff; }
+/* One column for every screen, boards included: the same edges from one page to the next. */
+:root { --col: min(calc(100vw - var(--sidebar) - 64px), max(1160px, min(1360px, 72vw))); --rail: 0px; }
 :root:has(#nl-badge-frame) { --badge: 60px; }
 :root[data-sidebar='collapsed'] { --sidebar: 68px; }
-@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom) + var(--badge)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+@media (max-width: 899px), (max-height: 500px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom) + var(--badge)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+/* A phone on its side: the height goes to the board, so the bars become one rail on the left. */
+@media (max-height: 500px) { :root, :root[data-sidebar='collapsed'] { --tabbar: var(--badge); --rail: calc(68px + env(safe-area-inset-left)); } }
 
 @layer base {
   html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
@@ -219,22 +229,25 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 :root[data-sidebar='collapsed'] .side-label { display: none; }
 :root[data-sidebar='collapsed'] .side-item { justify-content: center; padding-inline: 0; }
 :root[data-sidebar='collapsed'] .side-head { padding-inline: 0; justify-content: center; }
-:root[data-focus='on'] { --sidebar: 0px; --tabbar: 0px; }
+:root[data-focus='on'] { --sidebar: 0px; --tabbar: 0px; --rail: 0px; }
 :root[data-focus='on'] :is(.sidebar, .tabbar, .topbar) { display: none; }
 
 /* A panel with little to say is as tall as what it says. */
-@media (min-width: 900px) { .game-side-fit.game-side { height: auto; max-height: calc(var(--board) + 112px); align-self: start; margin-top: 56px; } .rb { --rb-radius: 4px; } }
+@media (min-width: 900px) and (min-height: 501px) { .game-side-fit.game-side { height: auto; max-height: calc(var(--board) + 112px); align-self: start; margin-top: 56px; } .rb { --rb-radius: 4px; } }
 
 /* Game layout. --board is the largest square that leaves both player strips in view. */
 .game-grid { display: grid; }
 .game-board { min-width: 0; }
 .game-square { width: 100%; max-width: calc(100dvh - 230px); margin-inline: auto; }
+@media (min-width: 600px) and (max-width: 899px) and (min-height: 700px) { .game-square { max-width: calc(100dvh - 400px); } .game-full .game-square { max-width: calc(100dvh - 300px); } }
 .game-side { display: none; }
-:root:has(.welcome) { --tabbar: 0px; }
-@media (max-width: 899px) {
-  :root:has(.game-full) { --tabbar: 0px; }
-  /* The bars leave with the previous page, not a moment after. */
-  :root:has(.game-full) :is(.topbar, .tabbar) { display: none; }
+:root:has(.welcome) { --tabbar: 0px; --rail: 0px; --sidebar: 0px; }
+:root:has(.welcome) :is(.sidebar, .topbar, .tabbar) { display: none; }
+@media (max-width: 899px), (max-height: 500px) {
+  /* A game or an exercise takes the whole screen, its own header leads back. The bars leave with the previous page, not a moment after. */
+  :root:has(.game-full) { --tabbar: 0px; --rail: 0px; }
+  :root:has(.game-solo) { --tabbar: var(--badge); --rail: 0px; }
+  :root:has(.game-full, .game-solo) :is(.topbar, .tabbar), :root:has(.game-head) .topbar { display: none; }
   .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom) + var(--badge)); }
   .game-air { flex: 1; }
   .game-top { display: flex; flex-direction: column; flex: 1 0 auto; }
@@ -257,18 +270,26 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
   }
   :root[data-theme='light'] .game-top:has(.game-foe) { color-scheme: dark; background: var(--stage, #1a1a1d); --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-accent: #ff9580; --text-color-accent: #ff9580; --color-danger: #ff5c5c; }
 }
-@media (min-width: 900px) { .game-air, .game-foe-art { display: none; } .game-top { display: contents; } }
-@media (max-width: 899px) { .rb { --rb-radius: var(--board-radius, 0px); } }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-height: 501px) { .game-air, .game-foe-art { display: none; } .game-top { display: contents; } }
+@media (max-width: 899px), (max-height: 500px) { .rb { --rb-radius: var(--board-radius, 0px); } }
+@media (min-width: 900px) and (min-height: 501px) {
   :root:has(.game-grid) { --tabbar: 0px; }
-  .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px - var(--badge)), calc(100vw - var(--sidebar) - var(--panel) - 88px)); min-height: 100dvh; grid-template-columns: var(--board) var(--panel); justify-content: center; align-content: center; gap: 32px; padding: 16px 28px calc(16px + var(--badge)); }
-  .game-grid-left { grid-template-columns: var(--panel) var(--board); }
+  .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px - var(--badge)), calc(var(--col) - var(--panel) - 36px)); width: var(--col); margin-inline: auto; min-height: 100dvh; grid-template-columns: var(--board) minmax(0, 1fr); align-content: center; gap: 36px; padding: 16px 0 calc(16px + var(--badge)); }
+  .game-grid-left { grid-template-columns: minmax(0, 1fr) var(--board); }
   .game-grid-left .game-side { order: -1; }
   .game-board { display: grid; gap: 8px; }
   .game-square { max-width: none; }
   .game-side { padding: 16px 18px; border-radius: 24px; background: var(--sheet); box-shadow: var(--sheet-shadow); min-height: 0; height: calc(var(--board) + 112px); display: flex; flex-direction: column; }
 }
-@media (min-width: 1440px) { .game-grid { --panel: 384px; gap: 36px; } }
+/* On its side, a phone shows the board at full height and everything else next to it. */
+@media (max-height: 500px) {
+  .game-board { --board: calc(100dvh - 16px); --edge: max(8px, env(safe-area-inset-left)); display: block !important; position: relative; min-height: 0 !important; height: auto !important; padding: 0 max(8px, env(safe-area-inset-right)) 12px calc(var(--board) + 20px + var(--edge)); }
+  .game-square { position: fixed; top: 8px; left: calc(var(--rail) + var(--edge)); width: var(--board); max-width: none; }
+  .game-full .game-square { max-width: none; }
+  .game-top:has(.game-foe) { max-height: none; }
+  .game-foe { container-type: normal; }
+  .game-foe-art { display: none; }
+}
 
 @keyframes seek { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 .seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
@@ -279,10 +300,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 /* One rule for every large object: whole, standing on the line where the text ends, one margin from the edge. */
 .stage { --pad: 20px; --tall: 0.84; }
 .stand { position: absolute; max-width: calc(100% - 2 * var(--pad)); object-position: right bottom; right: var(--pad); bottom: var(--pad); width: auto !important; height: calc((100% - 2 * var(--pad)) * var(--tall)) !important; }
-@media (min-width: 900px) { .stage { --pad: 32px; } }
+@media (min-width: 900px) and (min-height: 501px) { .stage { --pad: 32px; } }
 @media (max-width: 379px) { .stage { --tall: 0.74; } }
 /* Dark pieces away from the squares, on a ground as dark as they are: one step lighter. */
-.off-board { --bp-body: var(--c-foot-hi); --bp-body-hi: var(--c-lo); --bp-foot: var(--c-foot-lo); --bp-foot-hi: var(--c-foot-hi); --bp-edge: var(--c-foot-under); --bp-fill: var(--c-foot-hi); --bp-line: var(--c-foot-under); --bp-mark: var(--c-foot-under); }
+:root:is(:not([data-tones]), [data-tones='board'], [data-tones='ink']) .off-board { --bp-body: var(--c-foot-hi); --bp-body-hi: var(--c-lo); --bp-foot: var(--c-foot-lo); --bp-foot-hi: var(--c-foot-hi); --bp-edge: var(--c-foot-under); --bp-fill: var(--c-foot-hi); --bp-line: var(--c-foot-under); --bp-mark: var(--c-foot-under); }
 /* The brand diagonal, kept for competition, duels and the profile. */
 .stage-cut { background: linear-gradient(151deg, var(--cut-a, #19191c) 56%, var(--cut-b, #232327) 56.15%); }
 .on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
@@ -293,10 +314,22 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .sheet > li > a, .sheet > a { border-radius: 16px; padding-inline: 12px; }
 .sheet > :is(div, label, p) { padding-inline: 12px; }
 /* Edge to edge on a phone: its light starts behind the header. By day it is a black card. */
-.hero { --hero-top: 12px; border-radius: 28px; }
-@media (max-width: 899px) {
-  :root:not([data-theme='light']) .hero { --hero-top: 68px; margin-top: -56px; border-radius: 0; background: none; }
-  :root[data-theme='light'] .hero { margin: 4px 12px 0; }
+.hero { border-radius: 28px; }
+.hero-in { min-height: 440px; height: min(600px, calc(100svh - var(--tabbar) - 84px)); padding: 12px 16px 16px; }
+@media (min-width: 600px) { .hero-in { min-height: 0; height: clamp(300px, calc(100svh - 24px), 400px); padding: 32px 24px; } }
+@media (min-width: 900px) and (min-height: 501px) { .hero-in { height: clamp(400px, 52dvh, 600px); padding: 56px; } }
+@media (max-width: 899px), (max-height: 500px) {
+  :root:not([data-theme='light']) .hero { border-radius: 0; background: none; }
+  :root[data-theme='light'] .hero { margin: 4px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+  :root[data-theme='light'] .hero-in { padding: 20px; }
+}
+/* The current tab, which slides to the next one: across, or down the rail. */
+.tab-mark { width: 20%; height: 100%; transform: translateX(calc(var(--at) * 100%)); transition: transform 260ms var(--ease-out); }
+@media (max-height: 500px) {
+  .tabbar { inset: 0 auto 0 0 !important; width: var(--rail); padding: 8px 6px 8px calc(6px + env(safe-area-inset-left)) !important; }
+  .tabs { height: 100%; grid-template: repeat(5, minmax(0, 1fr)) / 1fr; }
+  .tabs a { font-size: 10px; letter-spacing: -0.02em; }
+  .tab-mark { width: 100%; height: 20%; transform: translateY(calc(var(--at) * 100%)); }
 }
 /* Something to press. */
 .tile { background: var(--tile); box-shadow: var(--tile-shadow); transition: transform 120ms var(--ease-out), filter 120ms; }
@@ -313,14 +346,45 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 /* Light falls on the top of every page. */
 main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), transparent 72%) no-repeat; }
 /* On phones it starts behind the header, which only blurs what slides under it. */
-@media (max-width: 899px) { main:not(:has(.game-full, .welcome)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, var(--color-base) 82%, transparent); } }
+@media (max-width: 899px), (max-height: 500px) { main:not(:has(.game-full, .game-solo, .game-head, .welcome)) { margin-top: calc(-56px - env(safe-area-inset-top)); padding-top: calc(56px + env(safe-area-inset-top)); } .topbar { background: linear-gradient(180deg, var(--color-base) 82%, transparent); } }
+@media (max-height: 500px) { main { padding-left: var(--rail); } main:not(:has(.game-full, .game-solo, .game-head, .welcome)) { margin-top: 0; padding-top: 0; } .topbar { display: none; } }
 
-/* Page column: one on phones, the full useful width on a desk. In a layer, so that utilities can set its top. */
+/* In a layer, so that utilities can set the rest. */
 @layer components {
-  .page { width: 100%; max-width: 1320px; margin-inline: auto; padding: 0 16px 40px; }
-  @media (min-width: 700px) { .page { padding-inline: 28px; } }
-  @media (min-width: 1200px) { .page { padding: 0 40px 72px; } }
-  @media (min-width: 1800px) { .page { max-width: 1520px; } }
+  .col { width: 100%; margin-inline: auto; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
+  @media (min-width: 600px) { .col { padding-inline: 24px; } }
+  @media (min-width: 900px) and (min-height: 501px) { .col { width: var(--col); padding-inline: 0; } }
+  /* The object and its commands. */
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  @media (min-width: 600px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 900px) and (min-height: 501px) { .duo { gap: 40px; } }
+  .poster { height: 264px; border-radius: var(--radius-xl); }
+  /* A short phone: the object gives way, so that the main action stays in sight. */
+  @media (max-width: 599px) and (max-height: 700px) { .poster { height: 140px; --tall: 0.95 !important; } .duo { gap: 14px; } }
+  @media (min-width: 600px) { .poster { height: 340px; } }
+  @media (max-height: 500px) { .poster { height: max(220px, calc(100dvh - 92px)); } }
+  @media (min-width: 900px) and (min-height: 501px) { .poster { height: clamp(380px, 52dvh, 560px); } }
+}
+
+/* The public page: one poster per screen, on the same column as the app. */
+:root:has(.landing) { --sidebar: 0px; --tabbar: 0px; --rail: 0px; scroll-behavior: smooth; }
+.landing main { margin: 0 !important; padding: 0 !important; }
+.landing-bar { background: var(--color-base); }
+.landing-hero { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: min(calc(100svh - 64px - var(--badge)), 800px); padding-top: 24px; }
+.landing-words { container-type: inline-size; }
+.landing-words h1 { font-size: clamp(3rem, 16.2cqi, 6.5rem); line-height: 0.95; }
+/* The whole set, standing on one line; a phone shows it as two ranks. */
+.landing-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 10px; align-items: end; border-bottom: 1px solid var(--color-line); }
+:root[data-theme='light'] .landing-set { --c-hi: #3a3a40; --c-lo: #141416; --c-foot-hi: #a4a4ab; --c-foot-lo: #7c7c84; --c-edge: #6a6a72; --c-under: #000; --c-foot-under: #55555c; }
+.landing-set svg { display: block; width: 100%; height: auto; }
+@media (min-width: 600px) { .landing-set { grid-template-columns: repeat(6, minmax(0, 1fr)); } .landing-hero { min-height: 0; } }
+.landing-last { min-height: 560px; padding-block: 48px; }
+.landing-knight { position: absolute; right: 16px; bottom: 32px; width: auto; height: 250px; }
+@media (min-width: 600px) { .landing-last { display: flex; align-items: center; min-height: 420px; } .landing-knight { right: 24px; bottom: 48px; height: calc(100% - 96px); } }
+@media (min-width: 900px) and (min-height: 501px) {
+  .landing-hero { min-height: min(calc(100svh - 80px), calc(var(--col) * 0.66)); gap: 48px; padding-top: 32px; }
+  .landing-words h1 { font-size: 12cqi; line-height: 0.92; }
+  .landing-last { min-height: 640px; } .landing-knight { right: 0; bottom: 64px; height: calc(100% - 128px); }
 }
 
 /* The brand cut. The gap rises at the angle of the knight's base. */
@@ -387,7 +451,7 @@ main { background: radial-gradient(900px 460px at 62% -140px, var(--ambient), tr
 .eval-text[data-side='w'] { left: 0; color: #18181b; }
 .eval-text[data-side='b'] { right: 0; color: #e9e9ea; }
 .with-eval { display: flex; flex-direction: column; }
-@media (min-width: 900px) {
+@media (min-width: 900px), (max-height: 500px) {
   .with-eval { flex-direction: row; gap: 8px; }
   .with-eval > :last-child { flex: 1; min-width: 0; }
   .eval-bar { width: 22px; height: auto; border-radius: 4px; flex-shrink: 0; }

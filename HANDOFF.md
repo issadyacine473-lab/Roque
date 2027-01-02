@@ -2,7 +2,7 @@
 
 Mis à jour le 2 janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone. Couleurs tranchées : le noir et blanc domine, avec des touches de couleur ; les autres palettes restent dans les réglages. Tout ce qui suit est commité.
+Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone, et son accord (demandé deux fois) pour un projet Supabase gratuit. Couleurs tranchées : le noir et blanc domine, avec des touches de couleur ; les autres palettes restent dans les réglages. Tout ce qui suit est commité.
 
 ## Lancer
 
@@ -22,8 +22,11 @@ pnpm build:e2e && pnpm test:e2e
 - Jeu en ligne entre invités : recherche, invitation par lien, pendules serveur, nulle, coupure et reprise, revanche, historique. Visible seulement si `NEXT_PUBLIC_REALTIME_URL` est défini.
 - Premier lancement (`/start`) : niveau, adversaire, nom et pièce, puis la partie. `Jouer` y mène tant que rien n'a été joué sur l'appareil (`lib/known.ts`).
 - Scènes de victoire (`lib/feat.ts`, `features/game/FeatScene.tsx`) : premier succès contre un adversaire, nouveau palier. Montrées une fois, avant le résultat.
+- Page publique (`app/[locale]/page.tsx`, `features/landing`) et couleur des pièces au choix (émeraude comprise).
+- Recherche (Ctrl K) : pages, actions, adversaires, leçons, finales, parties célèbres et ouvertures (`components/shell/palette-more.ts`).
+- Un indice ne coûte plus de points : l'exercice ne compte simplement pas (`helped` dans `useSolver`).
 - Hors ligne après une première visite (`public/sw.js`).
-- ROQUE DNA (`/profile/dna`), page de méthode, réglages, quatorze collections d'échiquier, français et anglais.
+- ROQUE DNA (`/profile/dna`), page de méthode, réglages, quinze collections d'échiquier, français et anglais.
 
 ## Interface
 
@@ -33,7 +36,7 @@ Tous les écrans suivent la direction validée par l'utilisateur. Repères dans 
 - Écran de partie sur téléphone : l'adversaire se tient au bord de l'échiquier (`game-foe` dans `globals.css`, prop `facing` de `PlayerStrip`), actions dans `ThumbBar`.
 - Logo, icônes et favicon : `pnpm brand` les régénère (`packages/ui/brand` : `wordmark.mjs` dessine le mot, `slice.mjs` le découpe) ; icône de l'app en noir et blanc.
 - `packages/ui/src/portraits.tsx` : `Portrait`, les huit adversaires (`tone`, `relief` pour les grands formats).
-- `globals.css` : `figure` (grands chiffres), `headline` (titres), `sheet` (surface unie), `page` (colonne).
+- `globals.css` : `figure` (grands chiffres), `headline` (titres), `sheet` (surface unie), `col`, `duo`, `poster` (gabarit).
 - `lib/standing.ts` : classement local, estimé contre les adversaires mesurés. Parties à la pendule et position normale seulement ; paliers après cinq parties. Toujours présenté comme une estimation.
 - `lib/challenges.ts` : défis de la semaine, objectifs du jour, premiers pas, calculés sur l'historique réel.
 
@@ -61,7 +64,7 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 ## Vérifié
 
 - 162 tests unitaires, dont 19 sur le serveur de jeu. Types sans erreur.
-- 19 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, hors ligne, et 22 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé, sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
+- 24 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, hors ligne, et 22 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé (aussi en 360×640, 844×390 et 768×1024), sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
 - Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
 - À l'œil : 360×800 à 1920×1080, sombre, clair, français et anglais sur les écrans principaux.
 - Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).

@@ -10,7 +10,7 @@ export const core = {
     main: 'Navigation principale', home: 'Accueil', play: 'Jouer', training: 'Apprendre', analysis: 'Analyse', openings: 'Ouvertures', tournaments: 'Tournois', community: 'Communauté', compete: 'Compétition', rankings: 'Classements', notifications: 'Notifications', settings: 'Réglages', profile: 'Profil', feed: 'Fil', messages: 'Messages', signIn: 'Se connecter', guest: 'Invité', collapse: 'Réduire le menu', expand: 'Développer le menu', local: 'Sur cet appareil',
   },
   palette: {
-    placeholder: 'Rechercher une page ou une action', empty: 'Aucun résultat', pages: 'Pages', actions: 'Actions', hint: 'Rechercher',
+    placeholder: 'Page, ouverture, leçon, adversaire', empty: 'Aucun résultat', pages: 'Pages', actions: 'Actions', hint: 'Rechercher',
     newGame: 'Nouvelle partie', computer: 'Jouer contre l’ordinateur', local: 'Partie à deux sur cet appareil', daily: 'Problème du jour', tactics: 'Exercices tactiques', editor: 'Éditeur de positions', importPgn: 'Importer un PGN', theme: (name: string) => `Échiquier ${name}`, language: 'Switch to English',
   },
   board: {

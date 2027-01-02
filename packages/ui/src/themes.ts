@@ -133,6 +133,23 @@ export const PALETTE_IDS = Object.keys(PALETTE_BOARDS) as PaletteId[];
 export type ThemeId = keyof typeof THEMES;
 /** The main collections first, then the older ones. */
 export const THEME_IDS: ThemeId[] = ['original', 'competition', 'obsidian', 'sage', 'apricot', 'titanium', 'walnut', 'emerald', 'carbon', 'kyoto', 'imperial', 'nordic', 'royal', 'classic', 'first'];
+/** One colour for your pieces, whatever the squares. The other side stays plain, so the two are never mistaken. */
+interface PieceColor { fill: string; line: string; mark: string; split: Split }
+export const PIECE_COLORS = {
+  ink: { fill: '#1B1B1B', line: '#000000', mark: '#A1A1A1', split: split('#3E3E3E', '#1E1E1E', '#121212', '#070707', '#000000', '#868686', '#353535') },
+  emerald: { fill: '#17A467', line: '#032014', mark: '#C2FBDC', split: split('#5FE3A1', '#27BE78', '#0B7A4D', '#04573A', '#032014', '#C2FBDC', '#48AE82') },
+  salmon: { fill: '#F0745C', line: '#2A0F08', mark: '#FFE4DD', split: split('#FFB3A2', '#FF8B74', '#C9624C', '#9E4330', '#2A0F08', '#FFDCD3', '#E08A76') },
+  sapphire: { fill: '#2F62D0', line: '#050D24', mark: '#CFDEFF', split: split('#7FA6FF', '#3F74EA', '#2349A6', '#14307A', '#050D24', '#CFDEFF', '#5D83D6') },
+  gold: { fill: '#CF9A2C', line: '#241803', mark: '#FFF1C9', split: split('#FFDF8C', '#E8B443', '#A87820', '#7C5510', '#241803', '#FFF1C9', '#CFA04A') },
+} as const satisfies Record<string, PieceColor>;
+export type PieceColorId = keyof typeof PIECE_COLORS;
+export const PIECE_COLOR_IDS = Object.keys(PIECE_COLORS) as PieceColorId[];
+
+const WHITES = { fill: '#FFFFFF', line: '#131313', mark: '#131313', split: split('#FFFFFF', '#E7E7E7', '#B3B3B3', '#808080', '#0B0B0B', '#FFFFFF', '#D8D8D8') } satisfies PieceColor;
+const side = (v: '--wp' | '--bp', c: PieceColor): Record<string, string> => ({ [`${v}-fill`]: c.fill, [`${v}-line`]: c.line, [`${v}-mark`]: c.mark, ...splitVars(v, c.split) });
+/** Colours the pieces of `mine`. In your games that is your side; everywhere else, Black. */
+export const pieceVars = (id: PieceColorId, mine: 'w' | 'b' = 'b'): Record<string, string> => (mine === 'b' ? { ...side('--wp', WHITES), ...side('--bp', PIECE_COLORS[id]) } : { ...side('--wp', PIECE_COLORS[id]), ...side('--bp', PIECE_COLORS.ink) });
+
 /** Black, white and grey, for pieces used as pictures rather than on a board. */
 export const INK_SPLIT: { white: Split; black: Split } = {
   white: split('#FFFFFF', '#CFCFD5', '#8C8C94', '#55555C', '#09090B', '#FFFFFF', '#B6B6BE'),

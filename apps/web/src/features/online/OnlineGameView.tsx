@@ -183,8 +183,9 @@ export function OnlineGameView() {
   return (
     <>
       <GameLayout
+        mine={you}
         head={
-          <div className="flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
+          <div className="box-content flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
             <Link href="/play" aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={24} /></Link>
             <h1 className="min-w-0 flex-1 truncate text-center text-section">{title}</h1>
             <span className="grid size-11 place-items-center">{menu}</span>
@@ -201,7 +202,7 @@ export function OnlineGameView() {
         strip={<MoveList layout="strip" moves={moves} current={ply} onSelect={go} startPly={0} className="h-10" />}
         bar={<div className="grid gap-1">{result && <div className="px-1 pt-1">{result}</div>}{notice}{thumb}</div>}
         side={
-          <div className="flex min-h-0 flex-1 flex-col max-[899px]:hidden">
+          <div className="flex min-h-0 flex-1 flex-col hand:hidden">
             {result && <div className="pb-4">{result}</div>}
             <div className="flex items-center justify-between pb-1"><h2 className="min-w-0 truncate text-section">{title}</h2><HistoryNav ply={ply} last={last} go={go} className="-mr-2" /></div>
             <MoveList moves={moves} current={ply} onSelect={go} startPly={0} className="min-h-0 flex-1 py-2" />

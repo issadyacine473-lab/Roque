@@ -16,12 +16,12 @@ export interface Task {
   judge?: (position: Position, move: Move) => Promise<boolean>;
 }
 export type Phase = 'lead' | 'think' | 'judge' | 'reply' | 'wrong' | 'solved' | 'shown';
-interface State { task: Task; position: Position; last: Move | null; step: number; phase: Phase; failed: boolean; hint: 0 | 1 | 2; history: Position[] }
+interface State { task: Task; position: Position; last: Move | null; step: number; phase: Phase; failed: boolean; /** A hint was asked for: the exercise no longer counts, either way. */ helped: boolean; hint: 0 | 1 | 2; history: Position[] }
 
-const start = (task: Task): State => { const position = Position.fromFen(task.fen); return { task, position, last: null, step: 0, phase: task.lead ? 'lead' : 'think', failed: false, hint: 0, history: [position] }; };
+const start = (task: Task): State => { const position = Position.fromFen(task.fen); return { task, position, last: null, step: 0, phase: task.lead ? 'lead' : 'think', failed: false, helped: false, hint: 0, history: [position] }; };
 
 /** Runs one exercise: the opponent's moves, mistakes taken back, hints, and the solution on demand. `onDone` is called once, on the first verdict. */
-export function useSolver(task: Task | null, onDone: (solved: boolean) => void) {
+export function useSolver(task: Task | null, onDone: (solved: boolean, helped: boolean) => void) {
   const [state, setState] = useState<State | null>(task ? start(task) : null);
   const reported = useRef<string | null>(null);
   const done = useRef(onDone);
@@ -29,7 +29,7 @@ export function useSolver(task: Task | null, onDone: (solved: boolean) => void) 
   const current = useRef(state);
   current.current = state;
   if (task && state?.task !== task) setState(start(task));
-  const report = useCallback((id: string, solved: boolean) => { if (reported.current !== id) { reported.current = id; done.current(solved); } }, []);
+  const report = useCallback((id: string, solved: boolean, helped = false) => { if (reported.current !== id) { reported.current = id; done.current(solved && !helped, helped); } }, []);
   useEffect(() => { reported.current = null; }, [task]);
 
   const you: Color = useMemo(() => { if (!task) return 'w'; const p = Position.fromFen(task.fen); return task.lead ? (p.turn === 'w' ? 'b' : 'w') : p.turn; }, [task]);
@@ -51,7 +51,7 @@ export function useSolver(task: Task | null, onDone: (solved: boolean) => void) 
   const accept = useCallback((s: State, move: Move, after: Position): State => {
     const finished = after.isCheckmate() || s.step + 1 >= s.task.line.length;
     const next = advance(s, move, finished ? 'solved' : 'reply', s.step + 1);
-    if (finished) { report(s.task.id, !s.failed); playSound('success'); }
+    if (finished) { report(s.task.id, !s.failed, s.helped); playSound('success'); }
     return next;
   }, [advance, report]);
 
@@ -60,14 +60,14 @@ export function useSolver(task: Task | null, onDone: (solved: boolean) => void) 
     if (!s || s.phase !== 'think') return;
     const uci = toUci(move);
     const after = s.position.play(move);
-    const reject = (from: State) => { playSound('error'); report(from.task.id, false); setState({ ...from, position: after, last: move, history: [...from.history, after], phase: 'wrong', failed: true }); };
+    const reject = (from: State) => { playSound('error'); report(from.task.id, false, from.helped); setState({ ...from, position: after, last: move, history: [...from.history, after], phase: 'wrong', failed: true }); };
     if (uci === s.task.line[s.step] || after.isCheckmate() || (s.step === 0 && s.task.also?.includes(uci))) { setState(accept(s, move, after)); return; }
     if (s.task.judge) {
       const judging: State = { ...s, position: after, last: move, phase: 'judge' };
       setState(judging);
       void s.task.judge(s.position, move).catch(() => false).then((good) => {
         if (current.current !== judging) return;
-        report(s.task.id, good && !s.failed);
+        report(s.task.id, good && !s.failed, s.helped);
         setState(good ? { ...judging, phase: 'solved' } : { ...judging, history: [...s.history, after], phase: 'wrong', failed: true });
       });
       return;
@@ -75,8 +75,8 @@ export function useSolver(task: Task | null, onDone: (solved: boolean) => void) 
     reject(s);
   }, [state, accept, report]);
 
-  const hint = useCallback(() => { setState((s) => (s && s.phase === 'think' ? { ...s, hint: Math.min(2, s.hint + 1) as 1 | 2, failed: true } : s)); if (state?.phase === 'think') report(state.task.id, false); }, [report, state]);
-  const reveal = useCallback(() => { setState((s) => (s && s.phase === 'think' ? { ...s, phase: 'shown', failed: true } : s)); if (state) report(state.task.id, false); }, [report, state]);
+  const hint = useCallback(() => { setState((s) => (s && s.phase === 'think' ? { ...s, hint: Math.min(2, s.hint + 1) as 1 | 2, helped: true } : s)); }, []);
+  const reveal = useCallback(() => { setState((s) => (s && s.phase === 'think' ? { ...s, phase: 'shown', failed: true } : s)); if (state) report(state.task.id, false, state.helped); }, [report, state]);
   const again = useCallback(() => setState((s) => s && { ...start(s.task), failed: true }), []);
 
   const shapes: Shape[] = useMemo(() => {
@@ -87,5 +87,5 @@ export function useSolver(task: Task | null, onDone: (solved: boolean) => void) 
   }, [state]);
 
   const finished = state?.phase === 'solved' || (state?.phase === 'shown' && state.step >= state.task.line.length);
-  return { you, position: state?.position ?? null, last: state?.last ?? null, phase: state?.phase ?? 'lead', failed: state?.failed ?? false, step: state?.step ?? 0, hintLevel: state?.hint ?? 0, finished, shapes, play, hint, reveal, again };
+  return { you, position: state?.position ?? null, last: state?.last ?? null, phase: state?.phase ?? 'lead', failed: state?.failed ?? false, helped: state?.helped ?? false, step: state?.step ?? 0, hintLevel: state?.hint ?? 0, finished, shapes, play, hint, reveal, again };
 }

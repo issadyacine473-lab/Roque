@@ -1,11 +1,11 @@
 'use client';
 
-import { Game, parseSan, toUci, type Move, type PieceType } from '@roque/chess-core';
+import { Game, parseSan, toUci, type Move } from '@roque/chess-core';
+import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { BigPiece, Stage } from '@/components/ui/Stage';
 import { Page } from '@/components/ui/Page';
 import { HistoryNav } from '@/features/game/HistoryNav';
 import { PlayBoard } from '@/features/game/PlayBoard';
@@ -25,19 +25,17 @@ export function HistoryGames() {
   return classic ? <Reenact key={classic.id} classic={classic} /> : <List />;
 }
 
-/** The piece that plays the last moment of the game. */
-const hero = (c: Classic) => (/^[KQRBN]/.test(c.moments.at(-1)!.san) ? c.moments.at(-1)!.san[0]!.toLowerCase() : 'p') as PieceType;
-
 function List() {
   const t = useT();
   const text = useText();
   const stats = useStored(progress);
   return (
-    <Page width="lg" title={t.training.history} lead={t.training.historyNote}>
-      <ul className="grid gap-4 sm:grid-cols-2 min-[1100px]:grid-cols-3">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
-        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className="group block">
-          <Stage className="h-52 rounded-xl"><BigPiece color={c.side} type={hero(c)} /><span className="figure absolute left-5 top-5 text-[3.25rem]">{c.year}</span><span className="absolute bottom-5 left-5">{stats?.solved.has(`history:${c.id}`) && <Done done />}</span></Stage>
-          <span className="block pt-3"><span className="block truncate text-section font-semibold group-hover:underline">{text(c.title)}</span><span className="block truncate text-body text-ink-2">{c.white}, {c.black}</span></span>
+    <Page title={t.training.history} back="/training" lead={t.training.historyNote}>
+      <ul className="sheet side:grid side:grid-cols-2 desk:grid desk:grid-cols-2 desk:gap-x-4">{[...CLASSICS].sort((a, b) => a.year - b.year).map((c) => (
+        <li key={c.id}><Link href={`/training/history?id=${c.id}`} className="flex min-h-[72px] items-center gap-4 py-3 transition-colors duration-100 hover:bg-raised">
+          <span className="figure w-[3.75rem] shrink-0 text-[1.5rem] text-ink-2">{c.year}</span>
+          <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{text(c.title)}</span><span className="block truncate text-small text-ink-2">{c.white}, {c.black}</span></span>
+          {stats?.solved.has(`history:${c.id}`) ? <Done done /> : <ChevronRight size={18} className="shrink-0 text-ink-3" />}
         </Link></li>
       ))}</ul>
     </Page>

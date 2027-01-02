@@ -29,8 +29,8 @@ function List() {
   const text = useText();
   const stats = useStored(progress);
   return (
-    <Page title={t.training.endgames} lead={t.training.endgamesNote} width="lg">
-      <div className="grid items-start gap-9 min-[900px]:grid-cols-2 min-[900px]:gap-10">
+    <Page title={t.training.endgames} back="/training" lead={t.training.endgamesNote}>
+      <div className="grid items-start gap-9 desk:grid-cols-2 desk:gap-10">
         {(Object.keys(ENDGAME_GROUPS) as Endgame['group'][]).map((group) => (
           <Section key={group} title={text(ENDGAME_GROUPS[group])}>
             <ul>{ENDGAMES.filter((e) => e.group === group).map((e) => (
