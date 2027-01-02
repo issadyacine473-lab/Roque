@@ -72,12 +72,13 @@ async function push(ledger: Ledger): Promise<void> {
   }
 }
 
-let running = false, again = false, quiet = false;
+let running = false, again = false, quiet = false, retry: ReturnType<typeof setTimeout> | undefined;
 /** One exchange with the account. Safe to call at any time; does nothing for people without one. */
 export async function sync(): Promise<void> {
   if (!hasAccount() || !navigator.onLine) return;
   if (running) { again = true; return; }
   running = true;
+  clearTimeout(retry);
   try {
     const user = (await (await supabase()).auth.getSession()).data.session?.user.id;
     if (!user) return;
@@ -86,7 +87,7 @@ export async function sync(): Promise<void> {
     await push(ledger);
     await (await database()).put('kv', ledger, KEY);
     if (changed) { localStorage.setItem(KNOWN_KEY, '1'); quiet = true; notifyStorage(); quiet = false; }
-  } catch { /* The next write, or the next visit, tries again. */ } finally {
+  } catch { retry = setTimeout(() => void sync(), 30_000); } finally {
     running = false;
     if (again) { again = false; void sync(); }
   }
@@ -97,8 +98,9 @@ export function keepInSync(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined, last = Date.now();
   const soon = () => { if (quiet) return; clearTimeout(timer); timer = setTimeout(() => void sync(), 5000); };
   const back = () => { if (document.visibilityState === 'hidden') { if (timer) { clearTimeout(timer); void sync(); } } else if (Date.now() - last > 60_000) { last = Date.now(); void sync(); } };
-  const stop = onStorageChange(soon);
+  const stop = onStorageChange(soon), online = () => void sync();
+  window.addEventListener('online', online);
   document.addEventListener('visibilitychange', back);
   void sync();
-  return () => { clearTimeout(timer); stop(); document.removeEventListener('visibilitychange', back); };
+  return () => { clearTimeout(timer); clearTimeout(retry); stop(); window.removeEventListener('online', online); document.removeEventListener('visibilitychange', back); };
 }

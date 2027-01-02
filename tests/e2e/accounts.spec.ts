@@ -72,11 +72,22 @@ test('an account brings its games to another device, can be recovered and erased
   const name = unique('Chloe');
   const code = await signUp(a, name, '/play/local');
   await a.goto('/analysis?import=1');
+  // Listening starts first: the exchange of this very page may already carry the game.
+  const pushed = a.waitForResponse((r) => r.url().includes('/rpc/vault_push') && r.ok() && !!r.request().postData()?.includes('"kept"'));
   await a.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((ok, no) => { const open = indexedDB.open('roque'); open.onsuccess = () => ok(open.result); open.onerror = () => no(open.error); });
     await new Promise((ok) => { const tx = db.transaction('games', 'readwrite'); tx.objectStore('games').put({ id: 'kept', source: 'computer', playedAt: Date.now(), startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', chess960: false, moves: ['e2e4', 'e7e5'], clocks: [], timeControl: '5+0', category: 'blitz', rated: false, white: { name: 'Toi' }, black: { name: 'Elena' }, you: 'w', result: '1-0', reason: 'resignation' }); tx.oncomplete = ok; });
   });
-  await Promise.all([a.waitForResponse((r) => r.url().includes('/rpc/vault_push') && r.ok()), a.goto('/home')]);
+  await Promise.all([pushed, a.goto('/home')]);
+
+  // A game saved without a connection leaves as soon as it returns, with the page still open.
+  await a.waitForLoadState('networkidle');
+  await a.context().setOffline(true);
+  await a.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((ok, no) => { const open = indexedDB.open('roque'); open.onsuccess = () => ok(open.result); open.onerror = () => no(open.error); });
+    await new Promise((ok) => { const store = db.transaction('games', 'readwrite').objectStore('games'), held = store.get('kept'); held.onsuccess = () => { store.put({ ...held.result, id: 'offline' }).onsuccess = ok; }; });
+  });
+  await Promise.all([a.waitForResponse((r) => r.url().includes('/rpc/vault_push') && r.ok() && !!r.request().postData()?.includes('"offline"'), { timeout: 4000 }), a.context().setOffline(false)]);
 
   // Password forgotten on the other device: the code opens the account, and replaces the password.
   await b.goto('/account?mode=in');
@@ -91,7 +102,7 @@ test('an account brings its games to another device, can be recovered and erased
   await expect(b.getByRole('heading', { name: 'Garde ce code' })).toBeVisible();
   await b.getByRole('button', { name: 'Je l’ai noté' }).click();
   await b.goto('/profile/games');
-  await expect(b.getByText('Elena')).toBeVisible();
+  await expect(b.getByText('Elena')).toHaveCount(2);
 
   await b.goto('/settings');
   await b.getByRole('link', { name: 'Données' }).or(b.getByRole('radio', { name: 'Données' })).or(b.getByRole('tab', { name: 'Données' })).or(b.getByRole('button', { name: 'Données' })).first().click({ force: true });
