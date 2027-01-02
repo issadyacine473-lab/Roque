@@ -8,10 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "pnpm --parallel --filter @roque/web --filter @roque/realtime dev",
+    "dev": "pnpm --parallel --filter @roque/web --filter @roque/local dev",
     "dev:web": "pnpm --filter @roque/web dev",
-    "dev:realtime": "pnpm --filter @roque/realtime dev",
-    "build": "pnpm --filter @roque/realtime build && pnpm --filter @roque/web build",
+    "build": "pnpm --filter @roque/web build",
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @roque/web typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -19,7 +18,8 @@
     "brand": "node packages/ui/brand/build.mjs",
     "assets": "node scripts/copy-engine.mjs",
     "build:e2e": "NEXT_PUBLIC_REALTIME_URL=ws://localhost:8790 pnpm --filter @roque/web build",
-    "check": "pnpm typecheck && pnpm test"
+    "check": "pnpm typecheck && pnpm test",
+    "dev:server": "pnpm --filter @roque/local dev"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -17,9 +17,10 @@ export const gameSetup = z.object({
 });
 export type GameSetup = z.infer<typeof gameSetup>;
 
+/** One question, one answer. Whatever happens in between arrives on the channels. */
 export const clientMessage = z.discriminatedUnion('t', [
-  z.object({ t: z.literal('hello'), v: z.number(), token: z.string().max(4096).optional() }),
-  z.object({ t: z.literal('ping'), at: z.number() }),
+  z.object({ t: z.literal('hello') }),
+  /** Repeated every few seconds while searching: a silent search is forgotten. */
   z.object({ t: z.literal('seek'), setup: gameSetup }),
   z.object({ t: z.literal('unseek') }),
   z.object({ t: z.literal('challenge'), setup: gameSetup, to: z.string().max(40).optional() }),
@@ -28,8 +29,7 @@ export const clientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('cancelChallenge'), id }),
   z.object({ t: z.literal('watchChallenge'), id }),
   z.object({ t: z.literal('join'), game: id }),
-  z.object({ t: z.literal('leave'), game: id }),
-  /** `ply` makes a retransmitted move idempotent; `lag` is the client's own round-trip estimate. */
+  /** `ply` makes a repeated move harmless; `lag` is the client's own round-trip estimate. */
   z.object({ t: z.literal('move'), game: id, uci, ply: z.number().int().min(0).max(1200), lag: z.number().min(0).max(5000).optional() }),
   z.object({ t: z.literal('resign'), game: id }),
   z.object({ t: z.literal('abort'), game: id }),
@@ -37,8 +37,15 @@ export const clientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('answerDraw'), game: id, accept: z.boolean() }),
   z.object({ t: z.literal('claimDraw'), game: id, uci: uci.optional() }),
   z.object({ t: z.literal('claimAbandon'), game: id }),
+  /** "Time seems to be up": the server checks. */
+  z.object({ t: z.literal('flag'), game: id }),
   z.object({ t: z.literal('rematch'), game: id, accept: z.boolean() }),
-  z.object({ t: z.literal('chat'), game: id, text: z.string().trim().min(1).max(200) }),
+  z.object({ t: z.literal('signup'), name: z.string().max(40), password: z.string().min(8).max(72), avatar: z.string().max(40).optional() }),
+  z.object({ t: z.literal('recover'), name: z.string().max(40), code: z.string().max(60), password: z.string().min(8).max(72) }),
+  /** A new recovery code; the former stops working. */
+  z.object({ t: z.literal('recoveryCode') }),
+  z.object({ t: z.literal('deleteAccount'), name: z.string().max(40) }),
+  z.object({ t: z.literal('sweep'), secret: z.string().max(100) }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 /** As written by clients: defaults may be left out. */
@@ -46,11 +53,12 @@ export type ClientMessageInput = z.input<typeof clientMessage>;
 
 export interface PlayerView {
   id: string;
+  /** Empty once the account is deleted. */
   name: string;
   guest: boolean;
+  avatar?: string;
   rating?: number;
   provisional?: boolean;
-  country?: string;
 }
 
 export interface ClockView {
@@ -70,9 +78,10 @@ export interface RatingChange {
 
 export interface GameView {
   id: string;
+  /** Grows with every change: an older view never replaces a newer one. */
+  version: number;
   white: PlayerView;
   black: PlayerView;
-  you: 'w' | 'b' | null;
   variant: 'standard' | 'chess960';
   category: (typeof RATING_CATEGORIES)[number];
   timeControl: string;
@@ -87,11 +96,8 @@ export interface GameView {
   drawOffer: 'w' | 'b' | null;
   rematchOffer: 'w' | 'b' | null;
   rematchId: string | null;
-  presence: { w: boolean; b: boolean };
   ratingChange: { w: RatingChange; b: RatingChange } | null;
   createdAt: number;
-  /** Plies hidden from spectators by the broadcast delay. */
-  delayed: boolean;
 }
 
 export interface ChallengeView {
@@ -102,25 +108,23 @@ export interface ChallengeView {
   createdAt: number;
 }
 
+/** A game in progress, as listed for its players. */
+export interface ActiveGame { id: string; live: boolean; yours: boolean; foe: PlayerView; timeControl: string; due: number }
+
 export type ErrorCode =
-  | 'badMessage' | 'upgrade' | 'auth' | 'rateLimited' | 'notFound' | 'notYourTurn' | 'illegalMove' | 'notPlayer'
-  | 'gameOver' | 'ratedNeedsAccount' | 'alreadyPlaying' | 'ownChallenge' | 'blocked' | 'badSetup' | 'notAllowed' | 'internal';
+  | 'badMessage' | 'auth' | 'rateLimited' | 'notFound' | 'notYourTurn' | 'illegalMove' | 'notPlayer' | 'gameOver' | 'ratedNeedsAccount'
+  | 'alreadyPlaying' | 'ownChallenge' | 'blocked' | 'badSetup' | 'notAllowed' | 'nameTaken' | 'badName' | 'weakPassword' | 'badCode' | 'internal';
 
 export type ServerMessage =
-  | { t: 'welcome'; v: number; you: PlayerView; now: number; activeGames: string[]; token?: string }
-  | { t: 'pong'; at: number; now: number }
-  | { t: 'seeking'; since: number; setup: GameSetup }
-  | { t: 'seekEnded'; reason: 'matched' | 'cancelled' | 'expired' }
+  | { t: 'welcome'; you: PlayerView; now: number; games: ActiveGame[]; challenges: ChallengeView[]; inbox: string; unread: number; token?: string }
+  | { t: 'seeking' }
   | { t: 'matched'; game: string }
-  | { t: 'challengeCreated'; challenge: ChallengeView }
   | { t: 'challenge'; challenge: ChallengeView }
-  | { t: 'challengeEnded'; id: string; reason: 'accepted' | 'declined' | 'cancelled' | 'expired'; game?: string }
+  | { t: 'challengeEnded'; id: string; reason: 'accepted' | 'declined' | 'cancelled' }
   | { t: 'game'; game: GameView }
-  | { t: 'move'; game: string; ply: number; uci: string; clock: ClockView; drawOffer: 'w' | 'b' | null }
-  | { t: 'moveRejected'; game: string; ply: number; code: ErrorCode }
-  | { t: 'ended'; game: GameView }
-  | { t: 'offers'; game: string; drawOffer: 'w' | 'b' | null; rematchOffer: 'w' | 'b' | null; rematchId: string | null }
-  | { t: 'presence'; game: string; w: boolean; b: boolean; /** ms until an absent opponent's game can be claimed */ claimIn: number | null }
-  | { t: 'chat'; game: string; from: string; text: string; at: number }
+  /** The opponent moved in a game played over several days. */
+  | { t: 'turn'; game: string }
   | { t: 'notify'; kind: string }
-  | { t: 'error'; code: ErrorCode; re?: string };
+  | { t: 'account'; recovery: string }
+  | { t: 'done' }
+  | { t: 'error'; code: ErrorCode; game?: GameView };

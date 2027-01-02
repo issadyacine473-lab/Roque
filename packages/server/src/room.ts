@@ -1,6 +1,5 @@
 import { chess960Fen, Game, opposite, parseUci, type Color } from '@roque/chess-core';
-import { categoryOf, parseTimeControl, type ClockView, type ErrorCode, type GameView, type PlayerView, type TimeControl } from '@roque/shared';
-import type { SavedGame } from './store.ts';
+import { categoryOf, parseTimeControl, speedOf, type ClockView, type ErrorCode, type GameView, type PlayerView, type RatingChange, type TimeControl } from '@roque/shared';
 
 const DAY = 86_400_000;
 /** Lag given back per move never exceeds this, whatever the client reports. */
@@ -8,17 +7,35 @@ const MAX_LAG = 300;
 /** Plies to wait before offering a draw again. */
 const OFFER_GAP = 6;
 
+/** All that is needed to rebuild a game; the position is always replayed from the moves. */
+export interface SavedGame {
+  v: 2;
+  id: string;
+  white: PlayerView;
+  black: PlayerView;
+  variant: 'standard' | 'chess960';
+  timeControl: string;
+  rated: boolean;
+  startFen: string;
+  moves: string[];
+  clocks: number[];
+  clock: ClockView;
+  outcome: GameView['outcome'];
+  drawOffer: Color | null;
+  /** Ply of each side's last draw offer. */
+  offered: Record<Color, number>;
+  rematchOffer: Color | null;
+  rematchId: string | null;
+  ratingChange: { w: RatingChange; b: RatingChange } | null;
+  createdAt: number;
+}
+
 export interface RoomSetup { id: string; white: PlayerView; black: PlayerView; variant: 'standard' | 'chess960'; timeControl: string; rated: boolean; fen?: string; now: number }
 
-/** One game: rules, clocks and offers. It knows nothing of sockets or timers. */
+/** One game: rules, clocks and offers. It knows nothing of the network or the database. */
 export class Room {
   readonly control: TimeControl;
   readonly game: Game;
-  drawOffer: Color | null = null;
-  rematchOffer: Color | null = null;
-  /** When each side lost its last connection. */
-  readonly away: Record<Color, number | null> = { w: null, b: null };
-  private readonly offeredAt: Record<Color, number> = { w: -OFFER_GAP, b: -OFFER_GAP };
 
   private constructor(readonly saved: SavedGame, game: Game) {
     this.game = game;
@@ -29,15 +46,11 @@ export class Room {
     const start = setup.variant === 'chess960' ? chess960Fen(Math.floor(Math.random() * 960)) : fen;
     const game = new Game({ fen: start, chess960: setup.variant === 'chess960' });
     const control = parseTimeControl(setup.timeControl)!, each = control.days ? control.days * DAY : control.initial! * 1000;
-    return new Room({ v: 1, ...setup, startFen: game.startFen, moves: [], clocks: [], clock: { w: each, b: each, running: control.days ? game.turn : null, at: now }, outcome: null, rematchId: null, createdAt: now }, game);
+    return new Room({ v: 2, ...setup, startFen: game.startFen, moves: [], clocks: [], clock: { w: each, b: each, running: control.days ? game.turn : null, at: now }, outcome: null, drawOffer: null, offered: { w: -OFFER_GAP, b: -OFFER_GAP }, rematchOffer: null, rematchId: null, ratingChange: null, createdAt: now }, game);
   }
 
-  static restore(saved: SavedGame, now: number): Room {
-    const game = Game.fromUci(saved.moves, { fen: saved.startFen, chess960: saved.variant === 'chess960' });
-    const room = new Room(saved, game);
-    // The server was away, not the players: a live clock resumes where it stood.
-    if (!saved.outcome && !room.control.days) saved.clock.at = now;
-    return room;
+  static restore(saved: SavedGame): Room {
+    return new Room(saved, Game.fromUci(saved.moves, { fen: saved.startFen, chess960: saved.variant === 'chess960' }));
   }
 
   get id(): string { return this.saved.id; }
@@ -74,7 +87,7 @@ export class Room {
     saved.clocks.push(Math.round((this.control.days ? left : clock[color]) / 100) / 10);
     clock.at = now;
     clock.running = this.control.days || saved.moves.length >= 2 ? game.turn : null;
-    if (this.drawOffer === opposite(color)) this.drawOffer = null;
+    if (saved.drawOffer === opposite(color)) saved.drawOffer = null;
     if (game.outcome) this.end(game.outcome, now);
     return null;
   }
@@ -85,11 +98,11 @@ export class Room {
   abort(now: number): void { this.end({ result: '*', winner: null, reason: 'aborted' }, now); }
 
   offerDraw(color: Color, now: number): boolean {
-    if (this.drawOffer === opposite(color)) { this.end(this.game.agreeDraw(), now); return true; }
+    if (this.saved.drawOffer === opposite(color)) { this.end(this.game.agreeDraw(), now); return true; }
     const ply = this.saved.moves.length;
-    if (this.drawOffer === color || ply < 2 || ply - this.offeredAt[color] < OFFER_GAP) return false;
-    this.drawOffer = color;
-    this.offeredAt[color] = ply;
+    if (this.saved.drawOffer === color || ply < 2 || ply - this.saved.offered[color] < OFFER_GAP) return false;
+    this.saved.drawOffer = color;
+    this.saved.offered[color] = ply;
     return true;
   }
   claimDraw(color: Color, uci: string | undefined, now: number): boolean {
@@ -104,15 +117,17 @@ export class Room {
     if (this.over) return;
     this.saved.clock = { ...this.clockAt(now), running: null };
     this.saved.outcome = outcome;
-    this.drawOffer = null;
+    this.saved.drawOffer = null;
   }
 
-  view(userId: string | null, now: number, present: (color: Color) => boolean): GameView {
-    const { saved } = this;
-    return {
-      id: saved.id, white: saved.white, black: saved.black, you: userId ? this.colorOf(userId) : null, variant: saved.variant, category: categoryOf(this.control, saved.variant),
-      timeControl: saved.timeControl, rated: saved.rated, startFen: saved.startFen, moves: saved.moves, clocks: saved.clocks, clock: this.clockAt(now), status: this.over ? 'ended' : 'playing', outcome: saved.outcome,
-      drawOffer: this.drawOffer, rematchOffer: this.rematchOffer, rematchId: saved.rematchId, presence: { w: present('w'), b: present('b') }, ratingChange: null, createdAt: saved.createdAt, delayed: false,
-    };
+  /** When the game ends by itself if nobody does anything: the clock, or the patience for a first move. */
+  due(): number {
+    const { running, at } = this.saved.clock;
+    return running ? at + this.saved.clock[running] : at + (speedOf(this.control) === 'bullet' ? 20_000 : 40_000);
+  }
+
+  view(version: number, now: number): GameView {
+    const { v, offered, ...saved } = this.saved;
+    return { ...saved, version, category: categoryOf(this.control, saved.variant), clock: this.clockAt(now), status: this.over ? 'ended' : 'playing' };
   }
 }
