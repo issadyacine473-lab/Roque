@@ -1,5 +1,6 @@
 'use client';
 
+import { PageHead } from '@/components/ui/Page';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -31,7 +32,7 @@ export function Invitation() {
   const title = gone ? f.expired : received ? f.incoming(nameOf(t, received.from)) : own ? f.waiting : f.title;
   return (
     <div className="col pb-12 pt-5 desk:pt-10">
-      <h1 className="headline mb-5 max-w-[18ch] text-[2.25rem] desk:mb-8 desk:max-w-none desk:text-display">{title}</h1>
+      <PageHead title={title} back="/play" />
       <div className="grid gap-5 desk:grid-cols-2 desk:gap-10">
         <Stage className="h-[264px] rounded-xl desk:h-[440px]">
           <Pair type="n" low={Boolean(setup)} />
