@@ -16,7 +16,8 @@ interface State {
   game: GameRecord | null;
   study: { id: string; title: string } | null;
   review: Review | null;
-  running: { done: number; total: number } | null;
+  /** The review under way, and what it has found so far. */
+  running: { done: number; total: number; found: readonly Evaluated[] } | null;
   failed: boolean;
 }
 
@@ -47,10 +48,10 @@ export async function storedReview(id: string): Promise<Review | null> {
 const begun = new Map<string, readonly Evaluated[]>();
 
 /** Runs and stores the review of one game. Resolves to null when stopped. */
-export function reviewGame(record: GameRecord, depth: number, onProgress?: (done: number, total: number) => void): { result: Promise<Review | null>; stop: () => void } {
+export function reviewGame(record: GameRecord, depth: number, onProgress?: (done: number, total: number, found: readonly Evaluated[]) => void): { result: Promise<Review | null>; stop: () => void } {
   const input = { startFen: record.startFen, chess960: record.chess960, moves: record.moves, clocks: record.clocks };
   const key = `${record.id} ${depth}`;
-  const run = evaluateGame(engine(), input, { depth, known: begun.get(key), onProgress(done, total, evaluations) { begun.set(key, evaluations); onProgress?.(done, total); } });
+  const run = evaluateGame(engine(), input, { depth, known: begun.get(key), onProgress(done, total, evaluations) { begun.set(key, evaluations); onProgress?.(done, total, evaluations); } });
   const result = run.result.then(async (evaluations) => {
     if (!evaluations) return null;
     const standard = record.startFen === Position.initial().toFen();
@@ -133,8 +134,8 @@ export const analysis = {
   async run(depth: number, tries = 2) {
     const { game } = get();
     if (!game || get().running) return;
-    set({ running: { done: 0, total: game.moves.length + 1 }, failed: false });
-    const mine = reviewGame(game, depth, (done, total) => job === mine && set({ running: { done, total } }));
+    set({ running: { done: 0, total: game.moves.length + 1, found: [] }, failed: false });
+    const mine = reviewGame(game, depth, (done, total, found) => job === mine && set({ running: { done, total, found } }));
     job = mine;
     try {
       const review = await mine.result;

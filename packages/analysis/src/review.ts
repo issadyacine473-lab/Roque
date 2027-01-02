@@ -51,7 +51,10 @@ export interface Review {
 const other = (color: Color) => (color === 'w' ? 'b' : 'w') as Color;
 const side = (score: Score, color: Color) => (color === 'w' ? score : flip(score));
 
-/** One search per position, so that every number in a review comes from the same depth. */
+/** The longest a single position may hold up a review, in milliseconds. Ordinary positions reach their depth well before. */
+const longest = (depth: number) => (depth <= 12 ? 2000 : depth <= 16 ? 4000 : 15000);
+
+/** One search per position, to the same depth, so that the numbers of a review can be compared. */
 export function evaluateGame(engine: Engine, input: GameInput, options: { depth: number; /** Positions already evaluated at this depth, from a review that was stopped. */ known?: readonly Evaluated[]; onProgress?: (done: number, total: number, evaluations: readonly Evaluated[]) => void }): { result: Promise<Evaluated[] | null>; stop: () => void } {
   let stopped = false;
   let current: Search | null = null;
@@ -66,9 +69,16 @@ export function evaluateGame(engine: Engine, input: GameInput, options: { depth:
       if (position.isCheckmate()) out.push({ score: side({ type: 'mate', value: -1 }, turn), best: null, line: [], second: null, depth: 0 });
       else if (!position.hasLegalMove() || position.isDead()) out.push({ score: { type: 'cp', value: 0 }, best: null, line: [], second: null, depth: 0 });
       else {
-        current = engine.search({ fen: position.toFen(), depth: options.depth, multiPv: 2, chess960: input.chess960 });
-        const { lines, complete } = await current.result;
-        if (stopped || !complete || !lines[0]) return null;
+        // Once a mate is found, the runner-up could keep the engine busy for half a minute and would change nothing.
+        let settled = false;
+        const search: Search = engine.search({ fen: position.toFen(), depth: options.depth, movetime: longest(options.depth), multiPv: 2, chess960: input.chess960 }, (found, depth) => {
+          if (settled || depth < 8 || found.length < 2 || found[0]!.score.type !== 'mate') return;
+          settled = true;
+          search.stop();
+        });
+        current = search;
+        const { lines, complete } = await search.result;
+        if (stopped || !(complete || settled) || !lines[0]) return null;
         out.push({ score: side(lines[0].score, turn), best: lines[0].pv[0] ?? null, line: lines[0].pv, second: lines[1] ? side(lines[1].score, turn) : null, depth: lines[0].depth });
       }
       options.onProgress?.(ply + 1, total, out);
@@ -138,5 +148,19 @@ export function turningPoints(r: Review, limit = 5): ReviewedMove[] {
     .sort((a, b) => (b.before - b.after) - (a.before - a.after) || Number(b.quality === 'brilliant') - Number(a.quality === 'brilliant'))
     .slice(0, limit)
     .sort((a, b) => a.ply - b.ply);
+}
+
+/** One stop of a guided review: a question when a better move was there to be found, a comment otherwise. */
+export interface Lesson { move: ReviewedMove; ask: boolean }
+/** Your costliest moves first, as questions; then what else decided the game. In the order they were played. */
+export function lessonsOf(r: Review, you: Color | null, limit = 6): Lesson[] {
+  const drop = (m: ReviewedMove) => m.before - m.after;
+  const ask = r.moves
+    .filter((m) => { const best = r.evaluations[m.ply - 1]?.best; return !m.book && !m.forced && drop(m) >= 8 && m.before > 15 && (you === null || m.color === you) && Boolean(best) && best !== m.uci; })
+    .sort((a, b) => drop(b) - drop(a)).slice(0, 4);
+  const tell = r.moves
+    .filter((m) => !ask.includes(m) && !m.book && (m.quality === 'brilliant' || (you !== null && m.color !== you && drop(m) >= 10)))
+    .sort((a, b) => Number(b.quality === 'brilliant') - Number(a.quality === 'brilliant') || drop(b) - drop(a)).slice(0, Math.max(0, limit - ask.length));
+  return [...ask.map((move) => ({ move, ask: true })), ...tell.map((move) => ({ move, ask: false }))].sort((a, b) => a.move.ply - b.move.ply);
 }
 export { other };

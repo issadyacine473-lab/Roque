@@ -1,13 +1,12 @@
 'use client';
 
 import { Position, toSan, parseUci } from '@roque/chess-core';
-import { winPercent } from '@roque/chess-engine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Blank, Page } from '@/components/ui/Page';
 import { useLocale, useT } from '@/i18n';
-import { engine } from '@/lib/engine';
 import type { MistakeData } from '@/lib/insights';
+import { judge } from '@/lib/judge';
 import { openingName } from '@/lib/openings';
 import type { Puzzle } from '@/lib/puzzles';
 import { localSan } from '@/lib/san';
@@ -17,12 +16,6 @@ import { useStored } from '@/lib/useStored';
 import { LineTrainer, type LineData } from './LineTrainer';
 import { ExerciseLayout, Marks, SolverBoard, SolverStatus } from './parts';
 import { useSolver, type Task } from './useSolver';
-
-/** Another move is accepted when the engine finds it within five points of the best one. */
-const judge = (score: MistakeData['score']): Task['judge'] => async (position, move) => {
-  const { lines } = await engine().search({ fen: position.toFen(), depth: 15, searchMoves: [`${'abcdefgh'[move.from & 7]}${(move.from >> 3) + 1}${'abcdefgh'[move.to & 7]}${(move.to >> 3) + 1}${move.promotion ?? ''}`] }).result;
-  return lines.length > 0 && winPercent(score) - winPercent(lines[0]!.score) < 5;
-};
 
 export function ReviewView() {
   const t = useT();

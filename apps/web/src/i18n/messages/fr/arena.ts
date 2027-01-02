@@ -50,7 +50,7 @@ export const arena = {
     foe: 'Ton premier adversaire', easier: 'Plus facile', harder: 'Plus fort', pick: (name: string) => `Affronter ${name}`, you: 'Et toi ?', name: 'Ton nom', nameHint: 'Il reste sur cet appareil.', piece: 'Ta pièce', go: 'Jouer', learn: 'Apprendre les règles d’abord',
   },
   after: {
-    accuracy: 'Précision', moves: 'Coups', time: 'Durée', rating: 'Classement', share: 'Partager', saved: 'Partie enregistrée dans ton historique', analysing: 'Lecture de la partie', moments: 'Moments clés', best: 'Meilleur coup', worst: 'Tournant', again: 'Revanche', fresh: 'Nouvelle partie', analyse: 'Analyser', shareText: (a: string, b: string, r: string) => `${a} contre ${b} (${r}) sur ROQUE`, copied: 'Partie copiée, prête à partager', close: 'Revoir l’échiquier', open: 'Voir le résultat', wonBy: (n: number) => `en ${n} coups`,
+    accuracy: 'Précision', moves: 'Coups', time: 'Durée', rating: 'Classement', share: 'Partager', saved: 'Partie enregistrée dans ton historique', analysing: 'Lecture de la partie', moments: 'Moments clés', best: 'Meilleur coup', worst: 'Tournant', again: 'Revanche', fresh: 'Nouvelle partie', analyse: 'Analyser', shareText: (a: string, b: string, r: string) => `${a} contre ${b} (${r}) sur ROQUE`, copied: 'Partie copiée', cardLine: (foe: string, n: number) => `contre ${foe}, ${n} coups`, cardAlt: (text: string) => `Image à partager : ${text}`, cardFailed: 'L’image n’a pas pu être créée.', send: 'Envoyer', saveImage: 'Enregistrer', close: 'Revoir l’échiquier', open: 'Voir le résultat', wonBy: (n: number) => `en ${n} coups`,
   },
   me: {
     tabs: { summary: 'Résumé', games: 'Parties', stats: 'Chiffres', medals: 'Distinctions' } as Record<string, string>, played: (n: number) => `partie${s(n)} terminée${s(n)}`,

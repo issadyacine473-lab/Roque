@@ -23,7 +23,7 @@ test('a friend joins by link, drops out, comes back, resigns and takes a rematch
   await expect(a.getByText(/réclamable/)).toBeVisible({ timeout: 40_000 });
   // The engine stays off while the game runs.
   const other = await a.context().newPage();
-  await other.goto('/analysis');
+  await other.goto('/analysis?board=1');
   await expect(other.getByRole('switch').first()).toBeDisabled();
   await other.close();
 

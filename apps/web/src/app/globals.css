@@ -250,6 +250,11 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
   :root:has(.game-full, .game-solo) :is(.topbar, .tabbar), :root:has(.game-head) .topbar { display: none; }
   .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom) + var(--badge)); }
   .game-air { flex: 1; }
+  /* The review: what the board leaves goes to the panel, which scrolls inside itself. */
+  .game-fill .game-board { height: 100dvh; min-height: 540px; }
+  .game-full.game-fill .game-square { max-width: calc(100dvh - 330px - var(--badge)); }
+  .game-fill .game-top { flex: none; }
+  @media (min-width: 600px) and (min-height: 700px) { .game-full.game-fill .game-square { max-width: calc(100dvh - 430px - var(--badge)); } }
   .game-top { display: flex; flex-direction: column; flex: 1 0 auto; }
   /* The opponent stands on the far edge of the board, as tall as the screen allows. */
   .game-full:has(.game-foe) .game-board { height: 100dvh; min-height: calc(600px + var(--badge)); }
@@ -285,7 +290,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 @media (max-height: 500px) {
   .game-board { --board: calc(100dvh - 16px); --edge: max(8px, env(safe-area-inset-left)); display: block !important; position: relative; min-height: 0 !important; height: auto !important; padding: 0 max(8px, env(safe-area-inset-right)) 12px calc(var(--board) + 20px + var(--edge)); }
   .game-square { position: fixed; top: 8px; left: calc(var(--rail) + var(--edge)); width: var(--board); max-width: none; }
-  .game-full .game-square { max-width: none; }
+  .game-full .game-square, .game-full.game-fill .game-square { max-width: none; }
+  .game-full.game-fill .game-board { display: flex !important; height: 100dvh !important; }
   .game-top:has(.game-foe) { max-height: none; }
   .game-foe { container-type: normal; }
   .game-foe-art { display: none; }

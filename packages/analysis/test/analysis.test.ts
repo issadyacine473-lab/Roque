@@ -1,7 +1,7 @@
 import { Game, parseUci, Position } from '@roque/chess-core';
 import { createNodeEngine } from '@roque/chess-engine/node';
 import { afterAll, describe, expect, it } from 'vitest';
-import { classify, dnaOf, evaluateGame, exchange, explain, factsOf, isSacrifice, loosePieces, phasesOf, playLine, review, turningPoints } from '../src/index.ts';
+import { classify, dnaOf, evaluateGame, exchange, explain, factsOf, isSacrifice, lessonsOf, loosePieces, phasesOf, playLine, review, turningPoints } from '../src/index.ts';
 
 const at = (fen: string, uci: string) => { const p = Position.fromFen(fen); return [p, parseUci(p, uci)!] as const; };
 
@@ -53,6 +53,14 @@ it('splits a game into phases that only move forward', () => {
 describe('review with a real engine', () => {
   const engine = createNodeEngine();
   afterAll(() => engine.close());
+  it('does not dwell on a mate that is already found', async () => {
+    const opera = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' ');
+    const last: number[] = [];
+    const done = (await evaluateGame(engine, { startFen: Position.initial().toFen(), chess960: false, moves: opera }, { depth: 12, onProgress: () => last.push(Date.now()) }).result)!;
+    expect(done).toHaveLength(34);
+    expect(done[32]!.score).toEqual({ type: 'mate', value: 1 });
+    expect(last[32]! - last[31]!).toBeLessThan(1500);
+  }, 30_000);
   // Legal's trap: 5...Bxd1?? loses to a mate in two.
   const moves = ['e2e4', 'e7e5', 'g1f3', 'd7d6', 'f1c4', 'c8g4', 'b1c3', 'g7g6', 'f3e5', 'g4d1', 'c4f7', 'e8e7', 'c3d5'];
   const input = { startFen: Position.initial().toFen(), chess960: false, moves };
@@ -65,6 +73,15 @@ describe('review with a real engine', () => {
     expect(r.moves[12]!.quality).toBe('best');
     expect(r.white.accuracy!).toBeGreaterThan(r.black.accuracy!);
     expect(turningPoints(r).map((m) => m.ply)).toContain(10);
+    // Your mistakes are questions, the other side's are told; without a side, all of them are questions.
+    for (const you of ['w', 'b', null] as const) {
+      const stops = lessonsOf(r, you);
+      expect(stops.length).toBeLessThanOrEqual(6);
+      expect(stops.map((l) => l.move.ply)).toEqual(stops.map((l) => l.move.ply).sort((a, b) => a - b));
+      for (const { move, ask } of stops.filter((l) => l.ask)) { expect(ask && (you === null || move.color === you)).toBe(true); expect(r.evaluations[move.ply - 1]!.best).not.toBe(move.uci); }
+    }
+    expect(lessonsOf(r, 'b').find((l) => l.move.ply === 10)?.ask).toBe(true);
+    expect(lessonsOf(r, 'w').find((l) => l.move.ply === 10)?.ask).toBe(false);
     for (const m of r.moves) if (m.explanation) {
       const start = m.explanation.from === 'after' ? Game.fromUci(moves.slice(0, m.ply)) : Game.fromUci(moves.slice(0, m.ply - 1));
       expect(playLine(start.position, m.explanation.line).moves.length).toBe(m.explanation.line.length);

@@ -1,7 +1,6 @@
 'use client';
 
 import type { Review, ReviewedMove } from '@roque/analysis';
-import { writePgn } from '@roque/chess-core';
 import type { PersonaId } from '@roque/chess-engine';
 import { Portrait } from '@roque/ui/portraits';
 import { ChevronRight } from 'lucide-react';
@@ -12,9 +11,8 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Emblem } from '@/components/ui/Emblem';
 import { Bar } from '@/components/ui/Spark';
 import { BigPiece, Stage } from '@/components/ui/Stage';
-import { toast } from '@/components/ui/Toast';
 import { QualityMark } from '@/features/analysis/quality';
-import { reviewGame, storedReview, treeOf } from '@/features/analysis/store';
+import { reviewGame, storedReview } from '@/features/analysis/store';
 import { Delta } from '@/features/home/games';
 import { useLocale, useT } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -22,6 +20,7 @@ import { localSan } from '@/lib/san';
 import { PLACEMENT, standing, tierOf, type Change, type Ladder } from '@/lib/standing';
 import { database, getGame, type GameRecord } from '@/lib/storage';
 import { formatClock } from '@/lib/time';
+import { ShareDialog } from './ShareDialog';
 import { useSettings } from '@/stores/settings';
 
 /** The one move that cost the most, and the best one found under pressure. */
@@ -63,18 +62,8 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
 const quiet = 'min-h-10 rounded-full px-2 text-small font-medium text-ink-2 transition-colors duration-100 hover:text-ink';
 
 function ShareButton({ id }: { id: string }) {
-  const t = useT();
-  const share = async () => {
-    const game = await getGame(id);
-    if (!game) return;
-    const line = t.after.shareText(game.white.name, game.black.name, game.result), pgn = writePgn(treeOf(game));
-    try {
-      if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: 'ROQUE', text: `${line}\n\n${pgn}` }); return; }
-      await navigator.clipboard.writeText(`${line}\n\n${pgn}`);
-      toast(t.after.copied);
-    } catch { /* closed without sharing */ }
-  };
-  return <button type="button" onClick={() => void share()} className={quiet}>{t.after.share}</button>;
+  const t = useT(), [open, setOpen] = useState(false);
+  return <><button type="button" onClick={() => setOpen(true)} className={quiet}>{t.after.share}</button><ShareDialog id={id} open={open} onClose={() => setOpen(false)} /></>;
 }
 
 function Facts({ id }: { id: string }) {
@@ -127,7 +116,7 @@ function Facts({ id }: { id: string }) {
       </dl>
       {reviewing && !review && <div className="grid gap-2" role="status"><span className="text-small text-ink-2">{a.analysing}</span><Bar value={progress} /></div>}
       {keys.length > 0 && (
-        <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="sheet">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&ply=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
+        <div><h3 className="mb-1 text-small text-ink-2">{a.moments}</h3><ul className="sheet">{keys.map((m) => <li key={m.ply}><Link href={`/analysis/game?id=${id}&moment=${m.ply}`} className="flex min-h-12 items-center gap-3 hover:bg-raised"><QualityMark quality={m.quality} size={20} /><span className="tabular font-mono font-medium">{Math.ceil(m.ply / 2)}{m.color === 'w' ? '.' : '…'} {localSan(m.san, locale)}</span><span className="flex-1 text-right text-small text-ink-2">{t.analysis.quality[m.quality]}</span><ChevronRight size={16} className="text-ink-3" /></Link></li>)}</ul></div>
       )}
     </>
   );

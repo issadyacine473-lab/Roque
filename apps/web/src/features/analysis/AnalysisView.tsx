@@ -1,19 +1,18 @@
 'use client';
 
-import { playLine, turningPoints, type Review, type ReviewedMove } from '@roque/analysis';
+import { lessonsOf, playLine, type Review, type ReviewedMove } from '@roque/analysis';
 import { mainline, Game, nodeAt, parseSan, parseUci, pathTo, toSan, type Color, type Move, type Position } from '@roque/chess-core';
 import { formatScore, winPercent, type Score } from '@roque/chess-engine';
 import type { PersonaId } from '@roque/chess-engine';
-import { Cpu, Download, MoreHorizontal, Pencil, Play, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Copy, Cpu, Download, MoreHorizontal, MoreVertical, Pencil, Play, RotateCcw, Save, Share, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Shape } from '@roque/ui/board';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
-import { cardClass } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input, Textarea } from '@/components/ui/Field';
-import { Menu } from '@/components/ui/Menu';
+import { Menu, type MenuItem } from '@/components/ui/Menu';
 import { Segmented } from '@/components/ui/Segmented';
 import { toast } from '@/components/ui/Toast';
 import { GameLayout } from '@/features/game/GameLayout';
@@ -22,9 +21,12 @@ import { PlayBoard } from '@/features/game/PlayBoard';
 import { PlayerStrip } from '@/features/game/PlayerStrip';
 import { useHistoryKeys } from '@/features/game/useHistoryKeys';
 import { CLASSICS } from '@/features/training/content/history';
+import { ShareDialog } from '@/features/game/ShareDialog';
 import { useText } from '@/features/training/parts';
+import { useSolver, type Task } from '@/features/training/useSolver';
 import { useLocale, useT } from '@/i18n';
 import { cx } from '@/lib/cx';
+import { judge } from '@/lib/judge';
 import { identify, openingBook, openingName } from '@/lib/openings';
 import { localSan } from '@/lib/san';
 import { playMove } from '@/lib/sound';
@@ -34,6 +36,7 @@ import { AdvantageChart } from './AdvantageChart';
 import { EvalBar } from './EvalBar';
 import { ImportDialog } from './ImportDialog';
 import { NOTABLE, QualityMark } from './quality';
+import { GuideEnd, GuideStep, Overview, Panel, type Guide } from './ReviewPanel';
 import { analysis, useAnalysis } from './store';
 import { NAGS, TreeView } from './TreeView';
 import { useEngineLines } from './useEngineLines';
@@ -55,25 +58,34 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const [title, setTitle] = useState('');
   const [noting, setNoting] = useState(false);
   const [opening, setOpening] = useState('');
+  const [tab, setTab] = useState<'review' | 'moves'>(mode === 'game' ? 'review' : 'moves');
+  const [sharing, setSharing] = useState(false);
+  const [stop, setStop] = useState<number | null>(null);
+  const [results, setResults] = useState<Record<number, boolean>>({});
   const [demo, setDemo] = useState<{ base: string; line: string[]; step: number } | null>(null);
 
   const id = params.get('id');
   const fen = params.get('fen');
   const studyId = params.get('study');
-  const wantsImport = params.get('import');
   const startPly = params.get('ply');
+  const moment = params.get('moment');
   const classic = CLASSICS.find((c) => c.id === params.get('classic')) ?? null;
   useEffect(() => {
     let live = true;
     void (async () => {
-      if (mode === 'game') { const ok = id !== null && await analysis.openGame(id); if (live) setMissing(!ok); if (ok && startPly) { const s = useAnalysis.getState(); let n = s.tree.root; for (let i = 0; i < Number(startPly) && n.children[0]; i++) n = n.children[0]; analysis.go(n.id); } }
+      if (mode === 'game') { const ok = id !== null && await analysis.openGame(id); if (live) setMissing(!ok); if (ok && live) {
+        // A finished game opens on how it ended, or on the move that was asked for.
+        const s = useAnalysis.getState(), asked = Number(startPly ?? moment ?? 0), nodes = mainline(s.tree.root), at = Math.min(asked || nodes.length, nodes.length);
+        const lesson = moment && s.review ? lessonsOf(s.review, s.game!.you).findIndex((l) => l.move.ply === asked) : -1;
+        analysis.go(nodes[at - 1]?.id ?? '');
+        setDemo(null); setResults({}); setStop(lesson < 0 ? null : lesson); setTab(asked && lesson < 0 ? 'moves' : 'review');
+      } }
       else if (studyId) { const ok = await analysis.openStudy(studyId); if (live) setMissing(!ok); }
       else if (classic) { analysis.reset(); const g = new Game(); for (const san of classic.moves.split(' ')) g.play(parseSan(g.position, san)!); analysis.insert('', g.history.map((h) => h.uci)); }
       else if (fen || useAnalysis.getState().game || useAnalysis.getState().study) { try { analysis.reset(fen ?? undefined); } catch { analysis.reset(); } }
-      if (live && wantsImport) setImporting(true);
     })();
     return () => { live = false; };
-  }, [mode, id, fen, studyId, wantsImport, startPly, classic]);
+  }, [mode, id, fen, studyId, startPly, moment, classic]);
   useEffect(() => () => analysis.stop(), []);
 
   const node = nodeAt(tree.root, at) ?? tree.root;
@@ -86,7 +98,23 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   useEffect(() => { if (!waiting || starting.current === id) return; starting.current = id; void analysis.run(useSettings.getState().reviewDepth); }, [waiting, id]);
   const onMain = path.every((n, i) => (i ? path[i - 1]! : tree.root).children[0] === n);
   const line = useMemo(() => { const out = [...path]; for (let n = node.children[0]; n; n = n.children[0]) out.push(n); return out; }, [path, node, revision]); // eslint-disable-line react-hooks/exhaustive-deps
-  const go = useCallback((next: number) => { setDemo(null); analysis.go(next <= 0 ? '' : (line[Math.min(next, line.length) - 1]?.id ?? '')); }, [line]);
+  // The guided review: one moment at a time, and the board asks.
+  const lessons = useMemo(() => (review && game ? lessonsOf(review, game.you) : []), [review, game]);
+  const nodes = useMemo(() => [tree.root, ...mainline(tree.root)], [tree, revision]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lesson = stop === null || busy ? null : (lessons[stop] ?? null);
+  const task = useMemo<Task | null>(() => {
+    if (!lesson?.ask || !review) return null;
+    const { best, score } = review.evaluations[lesson.move.ply - 1]!;
+    return { id: `${id}:${lesson.move.ply}`, fen: nodes[lesson.move.ply - 1]!.position.toFen(), line: [best!], judge: judge(score) };
+  }, [lesson]); // eslint-disable-line react-hooks/exhaustive-deps
+  const solver = useSolver(task, (solved) => { if (lesson) setResults((r) => ({ ...r, [lesson.move.ply]: solved })); });
+  const visit = useCallback((index: number) => { setDemo(null); setStop(index); const l = lessons[index]; if (l) analysis.go(nodes[l.move.ply]?.id ?? ''); }, [lessons, nodes]);
+  const guide: Guide | null = stop === null || busy || !review ? null : { lessons, index: stop, results, go: visit, leave: () => { setDemo(null); setStop(null); } };
+  const questioned = lesson?.ask && !demo ? solver : null;
+  // While the engine reads, the board follows it.
+  const reading = tab === 'review' && running ? Math.max(0, Math.min(running.done, nodes.length) - 1) : null;
+
+  const go = useCallback((next: number) => { if (stop !== null) return; setDemo(null); analysis.go(next <= 0 ? '' : (line[Math.min(next, line.length) - 1]?.id ?? '')); }, [line, stop]);
   const flip = useCallback(() => setFlipped((v) => !v), []);
   useHistoryKeys({ ply, last: line.length, go, flip });
 
@@ -97,7 +125,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   }, [uciPath, tree, locale]);
 
   const judged = review && onMain && ply > 0 ? review.moves[ply - 1]! : null;
-  const evaluated = review && onMain ? review.evaluations[ply] : null;
+  const evaluated = reading !== null ? running!.found[reading] : lesson ? review!.evaluations[lesson.move.ply - (lesson.ask ? 1 : 0)] : review && onMain ? review.evaluations[ply] : null;
 
   // A demonstration plays the coach's line on the board without touching the tree.
   const demoBase = demo ? nodeAt(tree.root, demo.base) : null;
@@ -113,20 +141,26 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
     return () => clearTimeout(timer);
   }, [demo, demoLine, demoBase]);
 
-  const position: Position = demo && demoLine && demo.step ? demoLine.positions[demo.step - 1]! : demo && demoBase ? demoBase.position : node.position;
-  const shownMove: Move | null = demo ? (demo.step ? demoLine!.moves[demo.step - 1]! : null) : node.move;
-  const { live, failed: engineFailed, retry } = useEngineLines(position, { enabled: engineOn && !busy && !running, depth: engineDepth, count: engineLines, chess960: tree.chess960 });
+  const position: Position = demo && demoLine && demo.step ? demoLine.positions[demo.step - 1]! : demo && demoBase ? demoBase.position : questioned?.position ?? (reading !== null ? nodes[reading]!.position : node.position);
+  const shownMove: Move | null = demo ? (demo.step ? demoLine!.moves[demo.step - 1]! : null) : questioned ? (questioned.last ?? nodes[lesson!.move.ply - 1]!.move) : reading !== null ? nodes[reading]!.move : node.move;
+  const { live, failed: engineFailed, retry } = useEngineLines(position, { enabled: tab === 'moves' && engineOn && !busy && !running, depth: engineDepth, count: engineLines, chess960: tree.chess960 });
   const score: Score | null = live?.lines[0]?.score ?? (demo ? null : (evaluated?.score ?? null));
   const mated = position.isCheckmate() ? position.turn : null;
   const orientation: Color = (game?.you === 'b') !== flipped ? 'b' : 'w';
 
-  const values = useMemo(() => review?.evaluations.map((e, i) => { const p = i ? pathPosition(tree.root, i) : tree.root.position; return p.isCheckmate() ? (p.turn === 'w' ? 0 : 100) : winPercent(e.score); }) ?? [], [review, tree]);
+  const values = useMemo(() => (running?.found ?? review?.evaluations ?? []).map((e, i) => { const p = nodes[i]!.position; return p.isCheckmate() ? (p.turn === 'w' ? 0 : 100) : winPercent(e.score); }), [review, running?.done, nodes]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const best = !demo && engineOn && live?.lines[0]?.pv[0] ? parseUci(position, live.lines[0].pv[0]) : null;
+  const best = !demo && tab === 'moves' && engineOn && live?.lines[0]?.pv[0] ? parseUci(position, live.lines[0].pv[0]) : null;
   const betterMove = !demo && judged?.explanation && evaluatedBest(review!, ply);
-  const shapes: Shape[] = best ? [{ from: best.from, to: best.to }] : [];
+  const shapes: Shape[] = questioned ? [...(questioned.phase === 'think' && !questioned.last ? [{ from: nodes[lesson!.move.ply]!.move!.from, to: nodes[lesson!.move.ply]!.move!.to, brush: 'neutral' as const }] : []), ...questioned.shapes] : best ? [{ from: best.from, to: best.to }] : [];
+
+  const quality = questioned ? (questioned.finished ? 'best' as const : null) : demo || reading !== null ? null : lesson ? lesson.move.quality : judged && (NOTABLE.has(judged.quality) || judged.quality === 'best') ? judged.quality : null;
+  const mark = quality && shownMove ? { square: shownMove.to, node: <QualityMark quality={quality} size={22} /> } : null;
 
   const onMove = (move: Move) => {
+    if (questioned) { questioned.play(move); return; }
+    if (stop !== null) return;
+    if (tab === 'review') setTab('moves');
     const before = position;
     setDemo(null);
     if (demo) { const end = analysis.insert(demo.base, demo.line.slice(0, demo.step)); analysis.go(end); }
@@ -151,6 +185,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const bottom = strip(orientation);
 
   const startDemo = (move: ReviewedMove) => { const e = move.explanation!; const base = line[ply - (e.from === 'after' ? 1 : 2)]?.id ?? ''; setDemo({ base, line: e.line, step: 0 }); };
+  const demoText = demo && <p className="flex flex-wrap gap-x-1.5 text-[1.0625rem] leading-6" aria-hidden="true">{demoLine?.moves.slice(0, 10).map((m, i) => <span key={i} className={i < demo.step ? 'text-ink' : 'text-ink-3'}>{localSan(toSan(i ? demoLine.positions[i - 1]! : demoBase!.position, m), locale)}</span>)}</p>;
   const note = demo ? (
     <div className="flex items-center justify-between gap-3">
       <p className="flex min-w-0 flex-wrap gap-x-1.5 text-small text-ink-2">{demoLine?.moves.map((m, i) => <span key={i} className={i < demo.step ? 'text-ink' : 'text-ink-3'}>{localSan(toSan(i ? demoLine.positions[i - 1]! : demoBase!.position, m), locale)}</span>)}</p>
@@ -159,60 +194,70 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   ) : judged ? <MoveNote move={judged} best={betterMove || null} sanBest={betterMove ? localSan(toSan(path.at(-2)?.position ?? tree.root.position, betterMove), locale) : null} onShow={judged.explanation?.line.length ? () => startDemo(judged) : undefined} /> : null;
 
   const enginePanel = (
-    <section aria-label={t.analysis.engine} className="pb-2">
+    <section aria-label={t.analysis.engine} className="hand:pb-1 desk:pb-2">
       <div className="flex h-9 items-center gap-2">
         <button type="button" role="switch" aria-checked={engineOn && !busy} disabled={busy} onClick={() => set({ engineOn: !engineOn })} className={cx('-ml-1.5 flex h-7 items-center gap-2 rounded-sm px-1.5 text-small transition-colors duration-100 hover:bg-raised disabled:opacity-60', engineOn && !busy ? 'text-ink' : 'text-ink-3')}><Cpu size={15} className={engineOn && !busy ? 'text-accent' : ''} />{engineOn ? t.analysis.engine : t.analysis.engineOn}</button>
         {engineOn && !busy && <span className="tabular font-mono text-meta text-ink-3">{live ? t.analysis.depthOf(live.depth) : position.hasLegalMove() ? t.analysis.waiting : t.analysis.terminal}</span>}
         {engineOn && !busy && (
-          <span className="ml-auto flex gap-1">
+          <span className="ml-auto flex gap-1 hand:hidden">
             <Menu label={t.analysis.depth} trigger={(p) => <button type="button" {...p} className="h-7 rounded-sm px-2 text-small text-ink-3 hover:bg-raised hover:text-ink">{t.analysis.lineCount(engineLines)}</button>}
               items={[...[1, 2, 3, 5].map((count) => ({ label: t.analysis.lineCount(count), icon: null, checked: engineLines === count, onSelect: () => set({ engineLines: count }) })), ...[16, 20, 24, 30].map((d, i) => ({ label: t.analysis.depthOf(d), icon: null, checked: engineDepth === d, separated: i === 0, onSelect: () => set({ engineDepth: d }) }))]} />
           </span>
         )}
       </div>
       {busy ? <p className="text-small text-ink-3">{t.analysis.locked} {t.analysis.lockedHint}</p> : engineFailed ? <div className="flex items-center justify-between gap-3"><p role="alert" className="text-small text-danger">{t.computer.engineFailed}. {t.computer.engineFailedHint}</p><Button size="sm" onClick={retry}>{t.common.retry}</Button></div> : engineOn && (
-        <ol style={{ minHeight: position.hasLegalMove() ? engineLines * 28 : 0 }}>
+        <ol style={{ '--lines': position.hasLegalMove() ? engineLines : 0 } as React.CSSProperties} className="min-h-[calc(var(--lines)*28px)] hand:min-h-7 hand:[&>li:nth-child(n+2)]:hidden">
           {live?.lines.map((l, i) => <EngineLine key={i} position={position} score={l.score} pv={l.pv} onPick={(index) => { if (demo) return; const end = analysis.insert(at, l.pv.slice(0, index + 1)); analysis.go(end); }} />)}
         </ol>
       )}
     </section>
   );
 
-  const reviewPanel = game && (running ? (
-    <div className="grid gap-2 py-3" role="status">
-      <div className="flex items-center justify-between text-small"><span>{t.analysis.running} <span className="tabular ml-1 font-mono text-ink-3">{t.analysis.progress(running.done, running.total)}</span></span><Button size="sm" variant="quiet" onClick={analysis.stop}>{t.analysis.stop}</Button></div>
-      <div className="h-1 overflow-hidden rounded-[2px] bg-hover"><div className="h-full bg-accent transition-[width] duration-200" style={{ width: `${(running.done / running.total) * 100}%` }} /></div>
-    </div>
+  const chart = running ? <AdvantageChart moves={[]} values={values} total={running.total} ply={Math.max(0, values.length - 1)} go={go} className="h-24 desk:h-28" /> : review && <AdvantageChart moves={review.moves} values={values} total={values.length} ply={onMain ? ply : 0} go={go} className="h-24 desk:h-28" />;
+  const bestSan = lesson?.ask ? (() => { const p = nodes[lesson.move.ply - 1]!.position, m = parseUci(p, review!.evaluations[lesson.move.ply - 1]!.best!); return m ? localSan(toSan(p, m), locale) : null; })() : null;
+  const showLesson = () => {
+    const { move, ask } = lesson!, e = move.explanation, after = !ask && e?.from === 'after';
+    setDemo({ base: nodes[move.ply - (after ? 0 : 1)]!.id, line: after ? e.line : review!.evaluations[move.ply - 1]!.line, step: 0 });
+  };
+  const reviewPanel = game && (guide ? (
+    lesson ? <GuideStep key={lesson.move.ply} guide={guide} solver={solver} game={game} best={bestSan} onShow={showLesson} demo={demo ? demoText : null} /> : <GuideEnd guide={guide} game={game} onMoves={() => { guide.leave(); setTab('moves'); }} />
+  ) : running ? (
+    <Panel actions={<Button size="bar" className="flex-1" onClick={analysis.stop}>{t.analysis.stop}</Button>}>
+      <div className="grid gap-5" role="status">
+        <div className="grid gap-1"><h2 className="headline text-[1.75rem]">{t.review.reading}</h2><p className="tabular text-ink-2">{t.review.readingAt(Math.min(running.done, running.total), running.total)}</p></div>
+        {chart}
+      </div>
+    </Panel>
   ) : review ? (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 py-3">
-      <AdvantageChart review={review} values={values} ply={onMain ? ply : 0} go={go} />
-      <Summary review={review} white={game.white.name} black={game.black.name} />
-    </div>
+    <Panel actions={lessons.length ? <Button variant="primary" size="bar" className="flex-1" disabled={busy} onClick={() => visit(0)}>{t.review.start(lessons.length)}</Button> : <Button variant="primary" size="bar" className="flex-1" onClick={() => setTab('moves')}>{t.review.all}</Button>}>
+      <Overview game={game} review={review} chart={chart} />
+      {busy && <p className="pb-2 text-small text-ink-2">{t.analysis.locked} {t.analysis.lockedHint}</p>}
+    </Panel>
   ) : (
-    <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <Segmented label={t.analysis.depth} value={String(reviewDepth)} onChange={(v) => set({ reviewDepth: Number(v) })} options={[12, 16, 20].map((d) => ({ value: String(d), label: t.analysis.depths[d]! }))} />
-      <Button variant="primary" disabled={busy} onClick={() => void analysis.run(reviewDepth)}>{t.analysis.run}</Button>
-      {failed && <p role="alert" className="w-full text-small text-danger">{t.computer.engineFailed}. {t.computer.engineFailedHint}</p>}
-    </div>
+    <Panel actions={<Button variant="primary" size="bar" className="flex-1" disabled={busy || game.moves.length < 2} onClick={() => void analysis.run(reviewDepth)}>{failed ? t.common.retry : t.analysis.run}</Button>}>
+      <div className="grid gap-4">
+        {busy ? <p className="text-ink-2">{t.analysis.locked} {t.analysis.lockedHint}</p> : failed ? <p role="alert" className="text-danger">{t.computer.engineFailed}. {t.computer.engineFailedHint}</p> : <p className="text-ink-2">{t.review.offer}</p>}
+        <Segmented label={t.analysis.depth} value={String(reviewDepth)} onChange={(v) => set({ reviewDepth: Number(v) })} options={[12, 16, 20].map((d) => ({ value: String(d), label: t.analysis.depths[d]! }))} />
+      </div>
+    </Panel>
   ));
 
-  const menu = (
-    <Menu label={t.common.more} side="top" trigger={(p) => <IconButton label={t.common.more} side="end" {...p}><MoreHorizontal {...icon} /></IconButton>} items={[
-      { label: t.analysis.importTitle, icon: <Upload {...icon} />, onSelect: () => setImporting(true) },
-      { label: t.analysis.editor, icon: <Pencil {...icon} />, onSelect: () => router.push(`/analysis/editor?fen=${encodeURIComponent(position.toFen())}`) },
-      { label: t.analysis.copyPgn, icon: <Save {...icon} />, separated: true, onSelect: () => void copy(analysis.pgn()) },
-      { label: t.analysis.downloadPgn, icon: <Download {...icon} />, onSelect: download },
-      { label: t.analysis.copyFen, icon: <Save {...icon} />, onSelect: () => void copy(position.toFen()) },
-      ...(review && !running ? [{ label: t.analysis.again, icon: <RotateCcw {...icon} />, separated: true, onSelect: () => void analysis.run(20) }] : []),
-      ...(at ? [...(onMain ? [] : [{ label: t.analysis.promote, icon: null, separated: true, onSelect: () => analysis.promote(at) }]), { label: t.analysis.deleteLine, icon: <Trash2 {...icon} />, separated: onMain, onSelect: () => analysis.remove(at) }] : []),
-    ]} />
-  );
+  const items: MenuItem[] = [
+    ...(game && !busy && game.moves.length > 0 ? [{ label: t.after.share, icon: <Share {...icon} />, onSelect: () => setSharing(true) }] : []),
+    ...(tab === 'moves' && at ? [{ label: t.analysis.note, icon: <Pencil {...icon} />, checked: noting, onSelect: () => setNoting((v) => !v) }] : []),
+    { label: t.common.save, icon: <Save {...icon} />, onSelect: () => { setTitle(study?.title ?? (game ? `${game.white.name}, ${game.black.name}` : opening || '')); setSaving(true); } },
+    { label: t.analysis.importTitle, icon: <Upload {...icon} />, onSelect: () => setImporting(true) },
+    { label: t.analysis.editor, icon: <Pencil {...icon} />, onSelect: () => router.push(`/analysis/editor?fen=${encodeURIComponent(position.toFen())}`) },
+    { label: t.analysis.copyPgn, icon: <Copy {...icon} />, separated: true, onSelect: () => void copy(analysis.pgn()) },
+    { label: t.analysis.downloadPgn, icon: <Download {...icon} />, onSelect: download },
+    { label: t.analysis.copyFen, icon: <Copy {...icon} />, onSelect: () => void copy(position.toFen()) },
+    ...(review && !running && !busy ? [{ label: t.analysis.again, icon: <RotateCcw {...icon} />, separated: true, onSelect: () => { setStop(null); setResults({}); setTab('review'); void analysis.run(20); } }] : []),
+    ...(at && tab === 'moves' ? [...(onMain ? [] : [{ label: t.analysis.promote, icon: null, separated: true, onSelect: () => analysis.promote(at) }]), { label: t.analysis.deleteLine, icon: <Trash2 {...icon} />, separated: onMain, onSelect: () => analysis.remove(at) }] : []),
+  ];
   const footer = (
     <div className="flex items-center gap-0.5">
       <IconButton label={t.board.flip} onClick={flip}><RotateCcw {...icon} /></IconButton>
-      <IconButton label={t.analysis.note} disabled={!at} active={noting && Boolean(at)} onClick={() => setNoting((v) => !v)}><Pencil {...icon} /></IconButton>
-      <Button size="sm" variant="quiet" onClick={() => { setTitle(study?.title ?? (game ? `${game.white.name}, ${game.black.name}` : opening || '')); setSaving(true); }}>{t.common.save}</Button>
-      <span className="ml-auto">{menu}</span>
+      <span className="ml-auto"><Menu label={t.common.more} side="top" trigger={(p) => <IconButton label={t.common.more} side="end" {...p}><MoreHorizontal {...icon} /></IconButton>} items={items} /></span>
     </div>
   );
   const annotations = noting && at !== '' && (
@@ -228,40 +273,61 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
       <div className="flex flex-wrap gap-2"><Button icon={<Upload size={15} />} onClick={() => setImporting(true)}>{t.analysis.importTitle}</Button><ButtonLink href="/analysis/editor" icon={<Pencil size={15} />}>{t.analysis.editor}</ButtonLink></div>
     </div>
   );
-  const heading = (
-    <div className="min-w-0 flex-1"><h1 className="truncate text-section">{study?.title ?? (game ? (game.title && game.source === 'import' ? game.title : t.analysis.title) : classic ? text(classic.title) : t.analysis.free)}</h1>{opening && <p className="truncate text-small text-ink-3">{opening}</p>}</div>
-  );
+  const title0 = study?.title ?? (game ? (game.title && game.source === 'import' ? game.title : game.you ? (game.you === 'w' ? game.black : game.white).name : `${game.white.name}, ${game.black.name}`) : classic ? text(classic.title) : t.analysis.free);
+  const tabs = game && !guide && <Segmented label={t.analysis.title} value={tab} onChange={(v) => { setTab(v); setDemo(null); }} options={[{ value: 'review', label: t.review.tab }, { value: 'moves', label: t.analysis.moves }]} />;
+  const review0 = game !== null && (tab === 'review' || guide !== null);
+  const steps = [[t.game.first, ChevronFirst, 0, ply === 0], [t.common.previous, ChevronLeft, ply - 1, ply === 0], [t.common.next, ChevronRight, ply + 1, ply === line.length], [t.game.last, ChevronLast, line.length, ply === line.length]] as const;
 
   return (
     <>
       <GameLayout
-        mine={game?.you ?? null}
-        top={top ?? <div className="desk:h-12" />}
-        bottom={bottom ?? <div className="desk:h-12" />}
-        board={<div className="with-eval"><EvalBar score={score} orientation={orientation} mated={mated} /><PlayBoard position={position} orientation={orientation} movable={position.hasLegalMove() ? 'both' : null} onMove={onMove} lastMove={shownMove} shapes={shapes} drawable badge={!demo && judged && shownMove && (NOTABLE.has(judged.quality) || judged.quality === 'best') ? { square: shownMove.to, node: <QualityMark quality={judged.quality} size={22} /> } : null} /></div>}
-        bar={
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-1 p-3">
-            <div className="flex items-center gap-2">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
-            {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
-            {reviewPanel}{enginePanel}{empty}
-            {moves && <TreeView root={tree.root} at={at} review={review} revision={revision} className="max-h-72 py-2" />}
-            {annotations}{footer}
+        fill
+        head={
+          <div className="box-content flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
+            <Link href="/analysis" aria-label={t.common.back} className="grid size-11 place-items-center rounded-full active:bg-hover"><ChevronLeft size={24} /></Link>
+            <div className="min-w-0 flex-1 text-center"><p className="truncate text-section">{title0}</p>{opening && <p className="truncate text-meta text-ink-2">{opening}</p>}</div>
+            <Menu label={t.common.more} trigger={(p) => <button type="button" aria-label={t.common.more} {...p} className="grid size-11 place-items-center rounded-full active:bg-hover"><MoreVertical size={22} /></button>} items={[{ label: t.board.flip, icon: <RotateCcw {...icon} />, onSelect: flip }, ...items]} />
           </div>
+        }
+        mine={game?.you ?? null}
+        top={<div className="hand:hidden">{top ?? <div className="desk:h-12" />}</div>}
+        bottom={<div className="hand:hidden">{bottom ?? <div className="desk:h-12" />}</div>}
+        board={<div className="with-eval"><EvalBar score={score} orientation={orientation} mated={mated} /><PlayBoard position={position} orientation={orientation} movable={questioned ? (questioned.phase === 'think' ? questioned.you : null) : guide || reading !== null || !position.hasLegalMove() ? null : 'both'} onMove={onMove} lastMove={shownMove} shapes={shapes} drawable={!questioned} badge={mark} /></div>}
+        bar={
+          <>
+            {tabs && <div className="pb-4">{tabs}</div>}
+            {review0 ? reviewPanel : (
+              <div className="flex min-h-0 flex-1 flex-col">
+                <div className="scroll-slim flex min-h-0 flex-1 flex-col overflow-y-auto">
+                  {note && <div className="mb-2 shrink-0 rounded-lg bg-raised p-3">{note}</div>}
+                  <div className="shrink-0">{enginePanel}{empty}</div>
+                  {moves && <TreeView root={tree.root} at={at} review={review} revision={revision} className="min-h-28 flex-1 py-1" />}
+                  {annotations}
+                </div>
+                <div className="mt-auto grid grid-cols-4 pt-1">{steps.map(([label, Glyph, to, off]) => <button key={label} type="button" aria-label={label} disabled={off} onClick={() => go(to)} className="press grid h-13 place-items-center rounded-md active:bg-raised disabled:opacity-35"><Glyph size={26} aria-hidden="true" /></button>)}</div>
+              </div>
+            )}
+          </>
         }
         side={
           <div className="flex min-h-0 flex-1 flex-col hand:hidden">
-            <div className="flex items-center gap-2 pb-1">{heading}<HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" /></div>
-            {enginePanel}{reviewPanel}
-            {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
-            {empty}
-            {moves ? <TreeView root={tree.root} at={at} review={review} revision={revision} className="min-h-24 flex-1 py-2" /> : <div className="flex-1" />}
-            {annotations}
-            <div className="pt-2">{footer}</div>
+            <div className="flex min-h-10 items-center gap-2 pb-3"><div className="min-w-0 flex-1"><h1 className="truncate text-section">{title0}</h1>{opening && <p className="truncate text-small text-ink-3">{opening}</p>}</div>{!guide && !running && <HistoryNav ply={ply} last={line.length} go={go} className="-mr-2" />}</div>
+            {tabs && <div className="pb-4">{tabs}</div>}
+            {review0 ? <>{reviewPanel}{!guide && <div className="pt-2">{footer}</div>}</> : (
+              <>
+                {enginePanel}
+                {note && <div className="my-2 rounded-lg bg-raised p-3">{note}</div>}
+                {empty}
+                {moves ? <TreeView root={tree.root} at={at} review={review} revision={revision} className="min-h-24 flex-1 py-2" /> : <div className="flex-1" />}
+                {annotations}
+                <div className="pt-2">{footer}</div>
+              </>
+            )}
           </div>
         }
       />
-      {review && game && <Turning review={review} go={(p) => { go(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }} />}
-      <ImportDialog open={importing} onClose={() => setImporting(false)} onTree={(made) => void analysis.importTree(made).then((gameId) => router.replace(gameId ? `/analysis/game?id=${gameId}` : '/analysis', { scroll: false }))} />
+      {game && <ShareDialog id={game.id} open={sharing} onClose={() => setSharing(false)} />}
+      <ImportDialog open={importing} onClose={() => setImporting(false)} onTree={(made) => void analysis.importTree(made).then((gameId) => router.replace(gameId ? `/analysis/game?id=${gameId}` : '/analysis?board=1', { scroll: false }))} />
       <Dialog open={saving} onClose={() => setSaving(false)} title={t.analysis.save}>
         <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); void analysis.save(title.trim() || t.analysis.untitled).then(() => { toast(t.analysis.saved); setSaving(false); }); }}>
           <Field label={t.analysis.name}>{({ id: field }) => <Input id={field} value={title} maxLength={80} placeholder={t.analysis.untitled} onChange={(e) => setTitle(e.target.value)} />}</Field>
@@ -313,53 +379,6 @@ function MoveNote({ move, best, sanBest, onShow }: { move: ReviewedMove; best: M
       {!motif && move.quality === 'brilliant' && <p className="text-small text-ink-2">{t.analysis.sacrificeNote}</p>}
       {!motif && move.critical && move.quality === 'best' && <p className="text-small text-ink-2">{t.analysis.critical}</p>}
       {onShow && <Button size="sm" icon={<Play size={13} />} onClick={onShow} className="justify-self-start">{move.explanation!.from === 'after' ? t.analysis.show : t.analysis.showBest}</Button>}
-    </div>
-  );
-}
-
-function Summary({ review, white, black }: { review: Review; white: string; black: string }) {
-  const t = useT();
-  const pct = (v: number | null) => (v === null ? '–' : `${v.toFixed(1).replace('.', ',')}`);
-  return (
-    <table className="w-full text-small">
-      <thead className="sr-only"><tr><th>{t.analysis.summary}</th><th>{white}</th><th>{black}</th></tr></thead>
-      <tbody className="[&_td]:py-0.5 [&_td]:text-right [&_td]:font-semibold [&_td]:tabular-nums [&_th]:py-0.5 [&_th]:text-left [&_th]:font-normal [&_th]:text-ink-3">
-        <tr><th scope="row">{t.analysis.accuracy}</th><td className="w-20 text-body text-ink">{pct(review.white.accuracy)}</td><td className="w-20 text-body text-ink">{pct(review.black.accuracy)}</td></tr>
-        <tr title={t.analysis.acplUnit}><th scope="row">{t.analysis.acpl}</th><td className="text-ink-2">{review.white.acpl === null ? '–' : Math.round(review.white.acpl)}</td><td className="text-ink-2">{review.black.acpl === null ? '–' : Math.round(review.black.acpl)}</td></tr>
-      </tbody>
-    </table>
-  );
-}
-
-/** Under the board: the full tally, and the moments that decided the game. */
-function Turning({ review, go }: { review: Review; go: (ply: number) => void }) {
-  const t = useT();
-  const locale = useLocale();
-  const moments = turningPoints(review);
-  const rows = (['brilliant', 'best', 'excellent', 'good', 'inaccuracy', 'miss', 'mistake', 'blunder'] as const).filter((q) => review.white.counts[q] + review.black.counts[q] > 0);
-  const phase = (v: { accuracy: number | null }) => (v.accuracy === null ? '–' : Math.round(v.accuracy));
-  return (
-    <div className="mx-auto grid max-w-6xl gap-x-6 gap-y-8 px-4 pb-16 pt-6 desk:grid-cols-2 desk:px-8">
-      <section aria-labelledby="turning"><h2 id="turning" className="headline mb-3 text-[1.375rem] leading-7 desk:text-[1.5rem]">{t.analysis.turning}</h2><div className={cx(cardClass, 'p-2')}>
-        {moments.length === 0 && <p className="p-3 text-ink-2">{t.analysis.turningNone}</p>}
-        <ol>{moments.map((m) => (
-          <li key={m.ply}><button type="button" onClick={() => go(m.ply)} className="grid w-full grid-cols-[24px_6rem_1fr] items-start gap-3 rounded-md px-3 py-3 text-left transition-colors duration-100 hover:bg-raised">
-            <QualityMark quality={m.quality} size={22} label={t.analysis.quality[m.quality]} />
-            <span className="font-semibold"><span className="tabular mr-1 text-small font-normal text-ink-3">{Math.ceil(m.ply / 2)}{m.ply % 2 ? '.' : '…'}</span>{localSan(m.san, locale)}</span>
-            <span className="text-small text-ink-2">{m.explanation ? t.motif(m.explanation.motif) : m.quality === 'brilliant' ? t.analysis.sacrificeNote : ''}</span>
-          </button></li>
-        ))}</ol></div>
-      </section>
-      <section aria-labelledby="tally"><h2 id="tally" className="headline mb-3 text-[1.375rem] leading-7 desk:text-[1.5rem]">{t.analysis.moves}</h2><div className={cx(cardClass, 'px-5 py-3')}>
-        <table className="w-full text-body">
-          <thead className="text-small text-ink-3"><tr><th className="py-2 text-left font-normal" /><th className="w-20 py-2 text-right font-normal">{t.common.white}</th><th className="w-20 py-2 text-right font-normal">{t.common.black}</th></tr></thead>
-          <tbody className="[&_td]:text-right [&_td]:font-semibold [&_td]:tabular-nums [&_th]:text-left [&_th]:font-normal">
-            {rows.map((q) => <tr key={q}><th scope="row" className="flex items-center gap-3 py-2"><QualityMark quality={q} size={20} />{t.analysis.quality[q]}</th><td>{review.white.counts[q]}</td><td>{review.black.counts[q]}</td></tr>)}
-            {(['opening', 'middlegame', 'endgame'] as const).filter((p) => review.white.phases[p].moves + review.black.phases[p].moves > 0).map((p) => <tr key={p} className="border-t border-line text-ink-2"><th scope="row" className="py-2">{t.analysis.accuracy}, {t.analysis.phase[p].toLowerCase()}</th><td>{phase(review.white.phases[p])}</td><td>{phase(review.black.phases[p])}</td></tr>)}
-          </tbody>
-        </table>
-        <p className="mt-4 text-small"><Link href="/method" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{t.analysis.method}</Link></p></div>
-      </section>
     </div>
   );
 }

@@ -18,7 +18,11 @@ pnpm build:e2e && pnpm test:e2e
 
 - Règles complètes, Chess960 compris (`chess-core`), vérifiées par perft.
 - Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker) et à deux sur le même appareil.
-- Analyse (ouvrir une partie terminée lance sa revue toute seule ; une revue arrêtée reprend où elle en était, `begun` dans `features/analysis/store.ts`) : import PGN, revue de partie, notes, variantes, éditeur de position.
+- Analyse. `/analysis` propose ta dernière partie (`AnalysisHub.tsx`) ; l'échiquier libre est à `/analysis?board=1`. Ouvrir une partie terminée lance sa lecture, l'échiquier la suit, et une lecture arrêtée reprend où elle en était (`begun` dans `features/analysis/store.ts`). Ensuite deux onglets : **Bilan** (précision, courbe, décompte) et **Coups** (moteur, variantes, notes).
+- Revue guidée (`ReviewPanel.tsx`, `lessonsOf` dans `packages/analysis`) : six moments au plus. Tes erreurs sont des questions à résoudre sur l'échiquier (`useSolver`), les coups brillants et les erreurs adverses sont montrés. `?moment=<demi-coup>` ouvre un moment, `?ply=` un coup.
+- Sur téléphone, l'écran d'analyse tient sans défiler (`fill` de `GameLayout`, `.game-fill` dans `globals.css`) : le panneau défile en lui-même, l'action reste en bas.
+- Image à partager d'une partie (`lib/share-card.ts`, `ShareDialog.tsx`), dessinée sur l'appareil avec les pièces du joueur.
+- Import PGN, éditeur de position, analyses enregistrées.
 - En ligne : recherche, invitation par lien, pendules serveur, nulle, coupure et reprise, revanche, parties en plusieurs jours, spectateurs. Invités en amical, comptes en classé (Glicko-2).
 - Comptes : pseudo, mot de passe, code de secours, sans e-mail. Synchronisation entre appareils, export, suppression. `/account`, `/community` (amis, fil, en direct), `/rankings`, `/notifications`, `/player/[name]` (suivre, défier, bloquer, signaler), `/privacy`.
 - Tout cela est visible si `NEXT_PUBLIC_SUPABASE_URL` et sa clé publique sont définis. Code : `stores/online.ts`, `lib/supabase.ts`, `lib/sync.ts`, `features/people`, `features/account`. Serveur : voir `docs/ARCHITECTURE.md`.
@@ -65,12 +69,13 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 ## Problèmes connus
 
 - `packages/chess-engine/src/calibration.json` donne à l'adversaire `architect` un classement sans valeur (huit victoires sur huit, marge énorme). L'interface ne l'affiche pas ; ne l'utilise pas ailleurs. Le script de calibration devrait l'ignorer.
+- Dans une analyse, `evaluations[].score` est toujours du côté des Blancs, pas du joueur au trait : passe par `lib/judge.ts` pour juger un coup.
 - Les problèmes tactiques viennent d'un extrait de la base Lichess, pas de la base complète.
 
 ## Vérifié
 
-- 167 tests unitaires, dont 23 sur le serveur de jeu. Types sans erreur.
-- 31 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, comptes, partie classée entre amis, spectateur, correspondance, synchronisation, code de secours, suppression, hors ligne, et 27 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé (aussi en 360×640, 844×390 et 768×1024), sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
+- 176 tests unitaires, dont 23 sur le serveur de jeu. Types sans erreur.
+- 32 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, comptes, partie classée entre amis, spectateur, correspondance, synchronisation, code de secours, suppression, hors ligne, et 28 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé (aussi en 360×640, 844×390 et 768×1024), sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
 - Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
 - À l'œil : 360×800 à 1920×1080, sombre, clair, français et anglais sur les écrans principaux.
 - Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).

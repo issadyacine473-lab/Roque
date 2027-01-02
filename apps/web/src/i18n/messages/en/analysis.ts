@@ -43,6 +43,14 @@ export const analysis: typeof reference = {
     save: 'Save analysis', saved: 'Analysis saved', saves: 'Saved analyses', savesEmpty: 'No saved analysis', savesEmptyHint: 'A saved analysis keeps its variations and notes.', untitled: 'Untitled analysis', name: 'Name', copyPgn: 'Copy PGN', downloadPgn: 'Download PGN', copyFen: 'Copy position (FEN)', note: 'Note', notePlaceholder: 'Your comment on this move', deleteLine: 'Delete from here', promote: 'Promote variation', marks: { 1: 'Good move', 2: 'Poor move', 3: 'Excellent move', 4: 'Blunder', 5: 'Interesting move', 6: 'Dubious move' },
     method: 'How these numbers are worked out', fromGames: 'Your games', evaluation: (text) => `Evaluation ${text}`, mateFor: (side, m) => `Mate in ${m} for ${side}`, opening: 'Opening', variation: 'Variation',
   },
+  review: {
+    tab: 'Report', yours: 'Your accuracy', reading: 'The engine is reading your game', readingAt: (done, total) => `Position ${done} of ${total}`, offer: 'The engine reads every move, then shows you where the game turned.',
+    start: (v) => (v > 1 ? `Review ${v} moments` : 'Review the key moment'), all: 'See all the moves', step: (i, of) => `Moment ${i} of ${of}`, leave: 'Leave the review', next: 'Next', finish: 'Finish',
+    ask: 'There was something better. Find it.', askOther: (name) => `${name} had something better. Find it.`, wrong: 'Not that one.', again: 'Try again, or look at the answer.', judging: 'The engine is checking your move.', hint: 'Hint', reveal: 'See the answer',
+    right: 'Well spotted', why: (san) => `Why not ${san}?`, noReason: 'The engine prefers the other move, with no simple reason to give.', chance: (name, from, to) => `${name} slips. Your chances go from ${from} to ${to}%.`,
+    found: (v, of) => `${v} of ${of} found`, over: 'That is all for this game', later: 'Your mistakes will come back at the right time in', replay: 'Play again',
+    last: 'Your last game', open: 'Review', board: 'Free board', import: 'Import a game', famous: 'Famous games', emptyTitle: 'Understand your games', emptyText: 'Finish a game: the engine reads it and shows you the moments that mattered.',
+  },
   editor: { help: 'Pick a piece, then tap a square. With none picked, tap a piece to move it.', title: 'Position editor', turn: 'To move', castling: 'Castling rights', whiteShort: 'White, king side', whiteLong: 'White, queen side', blackShort: 'Black, king side', blackLong: 'Black, queen side', clear: 'Clear', start: 'Starting position', analyse: 'Analyse', play: 'Play from this position', erase: 'Eraser', fen: 'Position (FEN)', invalid: 'Impossible position: each side needs one king, no pawn may stand on the first or last rank, and the side that just moved cannot be in check.', tray: 'Pieces' },
   method: {
     title: 'Method', lead: 'What ROQUE’s indicators measure, and what they do not.',

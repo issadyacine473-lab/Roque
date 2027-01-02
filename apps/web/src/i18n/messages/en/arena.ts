@@ -45,7 +45,7 @@ export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' 
     foe: 'Your first opponent', easier: 'Easier', harder: 'Stronger', pick: (name: string) => `Play ${name}`, you: 'And you?', name: 'Your name', nameHint: 'It stays on this device.', piece: 'Your piece', go: 'Play', learn: 'Learn the rules first',
   },
   after: {
-    accuracy: 'Accuracy', moves: 'Moves', time: 'Length', rating: 'Rating', share: 'Share', saved: 'Game saved to your history', analysing: 'Reading the game', moments: 'Key moments', best: 'Best move', worst: 'Turning point', again: 'Rematch', fresh: 'New game', analyse: 'Review', shareText: (a, b, r) => `${a} against ${b} (${r}) on ROQUE`, copied: 'Game copied, ready to share', close: 'Back to the board', open: 'See the result', wonBy: (n) => `in ${n} moves`,
+    accuracy: 'Accuracy', moves: 'Moves', time: 'Length', rating: 'Rating', share: 'Share', saved: 'Game saved to your history', analysing: 'Reading the game', moments: 'Key moments', best: 'Best move', worst: 'Turning point', again: 'Rematch', fresh: 'New game', analyse: 'Review', shareText: (a, b, r) => `${a} against ${b} (${r}) on ROQUE`, copied: 'Game copied', cardLine: (foe, n) => `against ${foe}, ${n} moves`, cardAlt: (text) => `Picture to share: ${text}`, cardFailed: 'The picture could not be made.', send: 'Send', saveImage: 'Save', close: 'Back to the board', open: 'See the result', wonBy: (n) => `in ${n} moves`,
   },
   me: {
     tabs: { summary: 'Overview', games: 'Games', stats: 'Numbers', medals: 'Medals' }, played: (n) => `game${s(n)} finished`,
