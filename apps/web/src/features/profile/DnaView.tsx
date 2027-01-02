@@ -70,7 +70,7 @@ export function DnaView() {
       <Segmented label={t.dna.title} value={tab} onChange={setTab} options={(['shape', 'mistakes', 'advice'] as const).map((value) => ({ value, label: t.dnaLock.tabs[value] }))} className="mb-5 min-[900px]:mb-8 min-[900px]:max-w-md" />
       {tab === 'shape' && (
         <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
-          <Stage cut={false} as="section" className="self-start rounded-xl p-5 min-[900px]:p-8">
+          <Stage as="section" className="self-start rounded-xl p-5 min-[900px]:p-8">
             {dna.profile && <div className="mb-4"><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{t.dna.profiles[dna.profile]}</p><p className="mt-2 max-w-[40ch] text-ink-2">{t.dna.profileText[dna.profile]}</p></div>}
             <Radar dna={dna} other={other} active={active} onActive={setActive} />
           </Stage>

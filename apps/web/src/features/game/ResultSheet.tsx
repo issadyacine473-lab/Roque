@@ -36,7 +36,7 @@ export function ResultSheet({ open, onClose, id, title, detail, won, persona, on
   const t = useT(), a = t.after;
   return (
     <Dialog open={open} onClose={onClose} title={title} width={520} bleed>
-      <Stage cut={false}>
+      <Stage>
         <span aria-hidden="true" className={`cut-in absolute inset-0 ${won ? 'bg-emerald-deep' : 'bg-stage-3'}`} style={{ clipPath: 'polygon(0 100%, 100% 44%, 100% 100%)' }} />
         <div className="relative h-56">
           {persona && !won ? <Portrait id={persona} size="100%" bare relief className="absolute -bottom-[6%] right-[-1%] !h-[94%] !w-auto" /> : <BigPiece type="k" color={won ? 'w' : 'b'} className="-bottom-10 -right-6 h-[118%]" />}

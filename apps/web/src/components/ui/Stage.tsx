@@ -5,11 +5,10 @@ import { Relief } from './Relief';
 
 const GROUND = { '--portrait-ground': '#1b1b1e' } as CSSProperties;
 
-/** A black field, in every theme, where one large piece or portrait stands. `cut` lays the brand diagonal across it. */
-export function Stage({ children, className, cut = true, as: Tag = 'div', style }: { children?: ReactNode; className?: string; cut?: boolean; as?: 'div' | 'section' | 'span' | 'header'; style?: CSSProperties }) {
+/** A black field, in every theme, where one large piece or portrait stands. `cut` parts its ground with the brand diagonal. */
+export function Stage({ children, className, cut, as: Tag = 'div', style }: { children?: ReactNode; className?: string; cut?: boolean; as?: 'div' | 'section' | 'span' | 'header'; style?: CSSProperties }) {
   return (
-    <Tag className={cx('stage relative isolate overflow-hidden', className)} style={{ ...GROUND, ...style }}>
-      {cut && <span aria-hidden="true" className="absolute inset-0 -z-10" style={{ clipPath: 'polygon(0 100%, 100% 38%, 100% 100%)', background: 'linear-gradient(200deg, rgb(255 255 255 / 0.07), transparent 62%)' }} />}
+    <Tag className={cx('stage relative isolate overflow-hidden', cut && 'stage-cut', className)} style={{ ...GROUND, ...style }}>
       {children}
     </Tag>
   );

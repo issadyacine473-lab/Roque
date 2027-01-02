@@ -52,7 +52,6 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: 'Space Grotesk Variable', var(--font-geist-sans), ui-sans-serif, sans-serif;
   --font-weight-normal: 430;
   --font-weight-medium: 550;
   --font-weight-semibold: 650;
@@ -185,7 +184,7 @@
   input, textarea, select { font-size: 0.875rem; }
   @media (pointer: coarse) { input, textarea, select { font-size: 1rem; } }
   h1, h2, h3 { font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
-  h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; }
+  h1 { font-weight: 700; letter-spacing: -0.035em; }
   p { text-wrap: pretty; }
   dialog { margin: auto; color: inherit; }
 }
@@ -196,8 +195,8 @@
 :root[data-known] .first-visit { visibility: hidden; }
 
 /* Figures and headlines at poster size. */
-@utility figure { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.045em; line-height: 0.92; font-variant-numeric: proportional-nums; }
-@utility headline { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.04em; line-height: 0.96; text-wrap: balance; }
+@utility figure { font-weight: 700; letter-spacing: -0.035em; line-height: 0.92; font-variant-numeric: proportional-nums; }
+@utility headline { font-weight: 700; letter-spacing: -0.035em; line-height: 1; text-wrap: balance; }
 /* Categories and events only. */
 @utility caps { font-size: 0.6875rem; line-height: 1rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
 @utility hairline { border-color: var(--color-line); }
@@ -277,8 +276,10 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .seek-bar { animation: seek 1.8s cubic-bezier(.5, 0, .5, 1) infinite; }
 
 /* On a stage the roles are those of the dark theme, whatever the page wears. */
-.stage { color-scheme: dark; background: radial-gradient(70% 95% at 78% 22%, #3d3d45, transparent 72%), #0f0f11; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-apricot-text: #f2b98b; }
+.stage { color-scheme: dark; background: #1a1a1d; --tile: rgb(255 255 255 / 0.13); --tile-hover: rgb(255 255 255 / 0.2); color: var(--color-stage-ink); --color-ink: #f7f7f8; --color-ink-2: #a1a1a8; --color-ink-3: #8d8d95; --color-line: #2a2a2d; --color-line-strong: #4a4a50; --color-base: #09090b; --color-deep: #101012; --color-surface: #171719; --color-raised: #202023; --color-hover: #2a2a2d; --color-control: #202023; --color-track: #171719; --color-thumb: #2f2f33; --color-brand: #f7f7f8; --color-brand-hover: #d9d9de; --color-brand-ink: #09090b; --color-apricot-text: #f2b98b; }
 :root:not([data-theme='mono']) .stage { --color-emerald: #3dce98; --color-emerald-soft: #10281f; --color-emerald-ink: #06160f; --color-danger: #f08a84; }
+/* The brand diagonal, kept for competition, duels and the profile. */
+.stage-cut { background: linear-gradient(151deg, #19191c 56%, #232327 56.15%); }
 .on-card { --color-control: var(--color-raised); --color-track: var(--color-raised); }
 
 /* A group of rows on one lit surface. Rows are told apart by space; the one under the finger lights up. */
@@ -288,17 +289,15 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .sheet > :is(div, label, p) { padding-inline: 12px; }
 /* Edge to edge on a phone: its light starts behind the header. By day it is a black card. */
 .hero { --hero-top: 12px; border-radius: 28px; }
-.hero-fade { background: linear-gradient(0deg, #0f0f11 34%, rgb(15 15 17 / 0.7) 46%, transparent 62%); }
 @media (max-width: 899px) {
-  :root:not([data-theme='light']) .hero { --hero-top: 68px; margin-top: -56px; border-radius: 0; background: radial-gradient(90% 56% at 62% 30%, #46464e, transparent 76%), var(--color-base); }
-  :root:not([data-theme='light']) .hero-fade { background: linear-gradient(0deg, var(--color-base) 34%, color-mix(in srgb, var(--color-base) 70%, transparent) 46%, transparent 62%); }
+  :root:not([data-theme='light']) .hero { --hero-top: 68px; margin-top: -56px; border-radius: 0; background: none; }
   :root[data-theme='light'] .hero { margin: 4px 12px 0; }
 }
-@media (min-width: 900px) { .hero-fade { background: linear-gradient(90deg, rgb(15 15 17 / 0.7) 20%, transparent 62%); } }
 /* Something to press. */
 .tile { background: var(--tile); box-shadow: var(--tile-shadow); transition: transform 120ms var(--ease-out), filter 120ms; }
 .tile:is(a, button):hover, a:hover > .tile, button:hover > .tile { background: var(--tile-hover); }
-.tile[data-on='true'] { background: var(--color-brand); color: var(--color-brand-ink); }
+/* Chosen is emerald; white is kept for the one thing to do. */
+.tile[data-on='true'] { background: var(--color-emerald); color: var(--color-emerald-ink); }
 .face { background-image: var(--brand-face); box-shadow: var(--brand-shadow); }
 .face:hover { filter: brightness(0.94); }
 .bar { background: var(--bar); }

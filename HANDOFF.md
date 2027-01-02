@@ -27,7 +27,7 @@ pnpm build:e2e && pnpm test:e2e
 
 Tous les écrans suivent la direction validée par l'utilisateur. Repères dans le code :
 
-- `components/ui/Stage.tsx` : la scène noire et `BigPiece`. `Relief`, `Knight`, `Emblem`, `Spark`, `Banner` à côté.
+- `components/ui/Stage.tsx` : la scène noire et `BigPiece`. `Relief`, `Knight`, `Emblem`, `Spark`, `Banner` à côté. Tous les grands objets passent par `Cast` (`packages/ui/src/cast.tsx`) : ne leur redonne pas un rendu propre à un écran.
 - `packages/ui/src/portraits.tsx` : `Portrait`, les huit adversaires (`tone`, `relief` pour les grands formats).
 - `globals.css` : `figure` (grands chiffres), `headline` (titres), `sheet` (surface unie), `page` (colonne).
 - `lib/standing.ts` : classement local, estimé contre les adversaires mesurés. Parties à la pendule et position normale seulement ; paliers après cinq parties. Toujours présenté comme une estimation.

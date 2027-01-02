@@ -38,13 +38,13 @@ export function PlayHub() {
       <header className="mb-5 flex items-center justify-between gap-4 min-[900px]:mb-8"><h1 className="headline text-[2.25rem] min-[900px]:text-display">{p.title}</h1>{saved && <ButtonLink href="/play/board" variant="secondary">{t.front.resume}</ButtonLink>}</header>
       <div className="grid gap-5 min-[900px]:grid-cols-2 min-[900px]:gap-10">
         {foe === 'online' ? (
-          <Stage cut={false} className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+          <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
             <BigPiece type="n" className="-bottom-[5%] right-[-2%] h-[88%] min-[900px]:right-[-5%]" />
             <div className="relative p-5 min-[900px]:p-8" role="status"><p className="headline max-w-[9ch] text-[2.25rem] min-[900px]:text-[3.25rem]">{seeking ? <Elapsed since={seeking.since} /> : p.online}</p><p className="mt-1 max-w-[18ch] text-ink-2">{seeking ? t.quick.searching : t.online.note}</p></div>
           </Stage>
         ) : (
           <Link href="/play/computer" className="block rounded-xl">
-            <Stage cut={false} className="h-[264px] rounded-xl min-[900px]:h-[440px]">
+            <Stage className="h-[264px] rounded-xl min-[900px]:h-[440px]">
               <Portrait id={opponent} size="100%" bare relief className="absolute -bottom-[6%] right-[-2%] !h-[92%] !w-auto min-[900px]:right-[-5%] min-[900px]:!h-[88%]" />
               <div className="relative flex h-full flex-col justify-between p-5 min-[900px]:p-8">
                 <div><p className="headline text-[2.25rem] min-[900px]:text-[3.25rem]">{PERSONAS[opponent].name}</p><p className="mt-1 text-ink-2">{strength(t, opponent).replace('≈ ', '')}</p></div>

@@ -57,9 +57,6 @@ importers:
 
   apps/web:
     dependencies:
-      '@fontsource-variable/space-grotesk':
-        specifier: ^6.0.2
-        version: 6.0.2
       '@roque/analysis':
         specifier: workspace:*
         version: link:../../packages/analysis
@@ -392,9 +389,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource-variable/space-grotesk@6.0.2':
-    resolution: {integrity: sha512-B/2qx6F1pzgXU4BMWgTbX/dM9Na5NVTta/TjmTIKgRxkKZ883tGG2FhjIWxUQzii2hbRK8pWeqRAhk0RDEif6w==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1723,8 +1717,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource-variable/space-grotesk@6.0.2': {}
 
   '@img/colour@1.1.0': {}
 

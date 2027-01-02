@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Segmented } from '@/components/ui/Segmented';
 import { useT } from '@/i18n';
+import { Cast } from '@roque/ui/cast';
 import { Stage } from '@/components/ui/Stage';
 import { cx } from '@/lib/cx';
 import { pickPuzzle, type Puzzle } from '@/lib/puzzles';
@@ -22,21 +23,7 @@ const targetFor = (n: number) => 650 + n * 42;
 
 /** Before the clock starts there is nothing to solve yet, only the promise of speed. */
 const BOLT = 'M58 8 20 55h23l-7 34 41-50H53Z';
-/** A bolt as an object, lit like the knight of the home page. */
-const Poster = () => (
-  <Stage className="aspect-square min-[900px]:rounded-lg">
-    <svg viewBox="0 0 96 96" aria-hidden="true" className="absolute -right-[12%] top-[4%] h-[104%]">
-      <defs>
-        <linearGradient id="bolt-body" x1="72" y1="10" x2="30" y2="84" gradientUnits="userSpaceOnUse"><stop stopColor="#ffffff" /><stop offset="0.45" stopColor="#ececf0" /><stop offset="0.78" stopColor="#a6a6af" /><stop offset="1" stopColor="#62626b" /></linearGradient>
-        <linearGradient id="bolt-fold" x1="56" y1="12" x2="24" y2="58" gradientUnits="userSpaceOnUse"><stop stopColor="#000" stopOpacity="0.1" /><stop offset="1" stopColor="#000" stopOpacity="0.5" /></linearGradient>
-        <linearGradient id="bolt-edge" x1="74" y1="10" x2="30" y2="86" gradientUnits="userSpaceOnUse"><stop stopColor="#fff" /><stop offset="1" stopColor="#fff" stopOpacity="0.4" /></linearGradient>
-        <clipPath id="bolt"><path d={BOLT} /></clipPath>
-      </defs>
-      <path d={BOLT} fill="url(#bolt-body)" />
-      <g clipPath="url(#bolt)"><path d="M58 8 53 39 20 55Z" fill="url(#bolt-fold)" /><path d="m43 55-7 34 15-25Z" fill="#000" fillOpacity="0.38" /><path d={BOLT} fill="none" stroke="url(#bolt-edge)" strokeWidth="1" /></g>
-    </svg>
-  </Stage>
-);
+const Poster = () => <Stage className="aspect-square min-[900px]:rounded-lg"><Cast viewBox="14 4 68 88" unit={0.8} head={BOLT} className="absolute left-[16%] top-[10%] h-[80%]" /></Stage>;
 
 export function RushView() {
   const t = useT();

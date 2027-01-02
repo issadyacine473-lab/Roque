@@ -12,7 +12,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^6.0.2",
     "@roque/analysis": "workspace:*",
     "@roque/chess-core": "workspace:*",
     "@roque/chess-engine": "workspace:*",

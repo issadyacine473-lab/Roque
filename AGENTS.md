@@ -19,13 +19,13 @@ Plusieurs agents travaillent sur ce dépôt à tour de rôle (Claude Code, Codex
 
 - **Une seule chose par écran** : un bel objet, une action principale, deux ou trois blocs au plus. Calme et hiérarchie de Revolut, puissance d'une marque de sport. Ne montre pas deux fois la même information ; pas de mini-échiquiers dans les listes. Modèles : `/home`, `/play`, `/compete`.
 - **Gabarit** : colonne de 1180 px, titre en `headline`, puis deux moitiés, l'objet sur une scène noire (`components/ui/Stage.tsx`) et les commandes. Sur téléphone, l'objet passe au-dessus. Le reste vient dessous ou dans des onglets.
-- **Couleur** : environ 85 % de noir, blanc et gris, 10 % d'émeraude, 5 % d'orange pâle. Bouton principal blanc sur noir (noir sur blanc en clair). Émeraude : sélection, victoire, progression. Orange pâle (`apricot`) : défis, séries, événements. Uniquement les rôles de `globals.css`, sauf dans les illustrations.
+- **Couleur** : environ 85 % de noir, blanc et gris, 10 % d'émeraude, 5 % d'orange pâle. Bouton principal blanc sur noir (noir sur blanc en clair). Émeraude : sélection, victoire, progression. Le blanc plein est réservé au bouton principal : un choix sélectionné (`tile`) est émeraude. Orange pâle (`apricot`) : défis, séries, événements. Uniquement les rôles de `globals.css`, sauf dans les illustrations.
 - **Thèmes** : sombre par défaut, clair, monochrome intégral (classe `hue` sur ce qui doit y passer en gris), ou celui de l'appareil.
-- **Formes** : surfaces unies, sans bordure ni ombre appuyée, rayons de 18 à 28 px, boutons en pilule. Le relief est réservé à l'objet principal.
+- **Formes** : surfaces unies, sans bordure ni ombre appuyée, rayons de 18 à 28 px, boutons en pilule. Le relief est réservé à l'objet principal. La diagonale du logo en fond (`cut`) : compétition, duels, victoire et profil seulement.
 - **Logo** : le cavalier coupé en diagonale, silhouette et proportions intactes, monochrome dans la navigation.
-- **Illustrations** : pièces de l'utilisateur en très grand (`components/ui/Relief.tsx`, `Knight.tsx`), vectorielles et monochromes, avec pli, reflets et arêtes lumineuses dessinés.
+- **Illustrations** : un seul rendu pour tous les grands objets, `packages/ui/src/cast.tsx` : tête claire, coupe, socle ardoise, arête éclairée et légère épaisseur dessous, comme sur les images de l'utilisateur. Ni pli, ni fondu, ni ombre portée, ni halo derrière. Les Noirs sont émeraude. Objet entier ou franchement recadré, jamais sous un texte.
 - **Adversaires** : huit animaux fournis par l'utilisateur, **définitifs** : Arthur l'ours, Noa le renard, Viktor le loup, Elena le cygne, Elias le rhinocéros, Akira l'aigle, Sofia la chouette, The Architect le cavalier ROQUE. Vectorisés dans `packages/ui/src/portraits-art.ts` ; ne change pas les silhouettes. Version émeraude quand l'adversaire a été battu.
-- **Typographie** : Geist pour l'interface, Space Grotesk pour les titres et les chiffres (`figure`), Geist Mono pour les pendules et la notation. Capitales rares.
+- **Typographie** : Geist pour tout, en gras serré pour les titres (`headline`) et les chiffres (`figure`), Geist Mono pour les pendules et la notation. Capitales rares.
 - **Navigation** : mobile, barre basse (Accueil, Apprendre, Jouer, Analyse, Profil), le cavalier sert d'icône à Jouer ; ordinateur, barre latérale rétractable.
 - **Mouvement** : 150 à 300 ms, jamais bloquant, mouvement réduit respecté.
 - **Ton** : tutoiement en français, phrases courtes et concrètes, aucun slogan artificiel.

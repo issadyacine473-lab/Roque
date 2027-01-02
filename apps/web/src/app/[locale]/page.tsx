@@ -19,7 +19,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
   ] as const;
   return (
     <>
-      <Stage as="section">
+      <Stage as="section" className="!bg-base">
         <div className="mx-auto w-full max-w-[1320px] px-4 min-[900px]:px-10">
           <header className="flex h-[72px] items-center justify-between min-[900px]:h-24"><span role="img" aria-label="ROQUE" className="flex items-center gap-2.5"><Symbol size={32} tone="mono" /><Wordmark height={17} /></span><ButtonLink href="/home" variant="secondary">{l.enter}</ButtonLink></header>
           <div className="relative grid gap-10 pb-12 pt-6 min-[900px]:min-h-[calc(100dvh-96px)] min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,460px)] min-[900px]:items-center min-[900px]:gap-16 min-[900px]:pb-20">

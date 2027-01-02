@@ -1,4 +1,3 @@
-import '@fontsource-variable/space-grotesk';
 import { mono, sans } from '@/lib/fonts';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';

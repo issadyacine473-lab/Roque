@@ -26,8 +26,7 @@ function Hero({ own, resume }: { own: Personal | undefined; resume: boolean }) {
   const main = own?.standing.main ?? null, last = main?.points.at(-1);
   return (
     <section className="hero stage relative isolate overflow-hidden">
-      <Knight className="absolute -z-10 max-[899px]:right-[3%] max-[899px]:top-[var(--hero-top)] max-[899px]:h-[58%] min-[900px]:bottom-[-16%] min-[900px]:right-[5%] min-[900px]:h-[116%]" />
-      <span aria-hidden="true" className="hero-fade absolute inset-0 -z-10" />
+      <Knight className="absolute -z-10 max-[899px]:right-[3%] max-[899px]:top-[var(--hero-top)] max-[899px]:h-[47%] min-[900px]:bottom-[9%] min-[900px]:right-[7%] min-[900px]:h-[82%]" />
       <div className="flex h-[calc(min(600px,100svh-150px)+var(--hero-top)-12px)] min-h-[480px] flex-col justify-end gap-7 p-5 min-[900px]:h-[460px] min-[900px]:justify-center min-[900px]:gap-9 min-[900px]:p-14">
         {main && own ? (
           <Link href="/compete" className="justify-self-start rounded-md">

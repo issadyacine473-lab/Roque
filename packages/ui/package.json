@@ -9,6 +9,7 @@
     "./pieces": "./src/pieces/index.tsx",
     "./themes": "./src/themes.ts",
     "./board": "./src/board/index.ts",
+    "./cast": "./src/cast.tsx",
     "./portraits": "./src/portraits.tsx",
     "./icons": "./src/icons/index.tsx"
   },
