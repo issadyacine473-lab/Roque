@@ -8,6 +8,7 @@ import { Button, ButtonLink } from '@/components/ui/Button';
 import { Heading } from '@/components/ui/Card';
 import { Knight } from '@/components/ui/Knight';
 import { Goals } from '@/features/compete/Challenges';
+import { ActiveGames } from '@/features/people/ActiveGames';
 import { useStart } from '@/features/play/useStart';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -57,6 +58,7 @@ export function Home() {
       <h1 className="sr-only">{t.nav.home}</h1>
       <div className="col !px-0"><Hero own={own} saved={saved} /></div>
       <div className={cx('col grid gap-9 pb-12 pt-6 desk:gap-10 desk:pt-10', Boolean(own?.games.length) && 'side:grid-cols-2 side:gap-6 desk:grid-cols-2')}>
+        <ActiveGames className="side:col-span-full desk:col-span-full" />
         {own ? <><Goals own={own} wide={!own.games.length} />{own.games.length > 0 && <section><Heading href="/profile/games" more={t.hub.all}>{t.front.recent}</Heading><GameRows games={own.games.slice(0, 3)} changes={own.standing.changes} accuracy={own.accuracy} /></section>}</> : <div className="h-64" aria-busy="true" />}
       </div>
     </div>

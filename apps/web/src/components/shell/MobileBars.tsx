@@ -3,7 +3,7 @@
 import { Symbol } from '@roque/ui/brand';
 import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@roque/ui/icons';
-import { Bell, MessageCircle, Search } from 'lucide-react';
+import { Bell, Search, Users } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { usePath } from '@/lib/usePath';
@@ -30,9 +30,9 @@ export function TopBar() {
         <Link href="/home" aria-label="ROQUE" className="rounded-sm text-ink"><Logo size={26} height={14} className="gap-2.5" /></Link>
         <span className="ml-auto flex items-center">
           <button type="button" onClick={openPalette} aria-label={t.palette.hint} className={button}><Search size={20} /></button>
-          {features.community ? (
+          {features.online ? (
             <>
-              <Link href="/messages" aria-label={t.nav.messages} className={button}><MessageCircle size={20} /></Link>
+              <Link href="/community" aria-label={t.nav.community} className={button}><Users size={20} /></Link>
               <Link href="/notifications" aria-label={t.nav.notifications} className={button}><Bell size={20} />{unread > 0 && <span className="absolute right-2.5 top-2.5 size-2 rounded-full border border-base bg-accent" />}</Link>
             </>
           ) : null}

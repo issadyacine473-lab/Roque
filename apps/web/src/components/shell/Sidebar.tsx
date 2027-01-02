@@ -3,7 +3,7 @@
 import { Symbol } from '@roque/ui/brand';
 import { Logo } from '@/components/ui/Logo';
 import { Icon } from '@roque/ui/icons';
-import { Bell, MessageCircle, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react';
+import { Bell, PanelLeftClose, PanelLeftOpen, Search, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePath } from '@/lib/usePath';
 import { useSyncExternalStore, type ReactNode } from 'react';
@@ -50,8 +50,7 @@ export function Sidebar() {
         {SOCIAL.length > 0 && <div className="mt-4 grid gap-0.5">{SOCIAL.map(item)}</div>}
         <div className="mt-auto grid gap-0.5 pt-6">
           <button type="button" onClick={openPalette} aria-label={`${t.common.search} ${shortcut}`.trim()} data-tip={t.palette.hint} className={cx(row, idle)}><Search {...line} className="shrink-0" /><span className="side-label flex flex-1 items-center justify-between"><span>{t.common.search}</span>{' '}<kbd className="font-sans text-meta text-ink-3">{shortcut}</kbd></span></button>
-          {features.community && <Item href="/messages" label={t.nav.messages} current={isCurrent(path, '/messages')}><MessageCircle {...line} /></Item>}
-          {features.community && <Item href="/notifications" label={t.nav.notifications} current={isCurrent(path, '/notifications')} badge={unread}><Bell {...line} /></Item>}
+          {features.online && <Item href="/notifications" label={t.nav.notifications} current={isCurrent(path, '/notifications')} badge={unread}><Bell {...line} /></Item>}
           <Item href="/settings" label={t.nav.settings} current={isCurrent(path, '/settings')}><Settings {...line} /></Item>
           <button type="button" aria-label={collapsed ? t.nav.expand : t.nav.collapse} data-tip={collapsed ? t.nav.expand : t.nav.collapse} onClick={() => set({ sidebar: collapsed ? 'expanded' : 'collapsed' })} className={cx(row, idle, 'max-[1199px]:hidden')}>
             {collapsed ? <PanelLeftOpen {...line} className="shrink-0" /> : <PanelLeftClose {...line} className="shrink-0" />}<span className="side-label truncate">{t.nav.collapse}</span>

@@ -1,8 +1,8 @@
-import { parseTimeControl, type GameView, type PlayerView } from '@roque/shared';
+import { parseTimeControl, type GameView } from '@roque/shared';
+import { nameOf } from '@/features/people/parts';
 import type { Messages } from '@/i18n/messages/index';
 import { getGame, saveGame, type GameRecord } from '@/lib/storage';
-
-export const nameOf = (t: Messages, player: PlayerView): string => (player.guest ? t.online.guest(player.name) : player.name);
+import type { OnlineGame } from '@/stores/online';
 
 /** Time both sides spent, read back from the clocks. */
 function seconds(view: GameView): number | undefined {
@@ -12,12 +12,16 @@ function seconds(view: GameView): number | undefined {
   return Math.max(0, Math.round(control.initial * 2 + view.moves.length * (control.increment ?? 0) - last(0) - last(1)));
 }
 
-/** Online games join the same history as the others, once, on this device. */
-export async function keepOnline(t: Messages, me: string, view: GameView): Promise<void> {
-  if (view.status !== 'ended' || !view.you || !view.outcome || view.moves.length < 2 || (await getGame(view.id))) return;
-  const side = (color: 'w' | 'b') => { const p = color === 'w' ? view.white : view.black; return color === view.you ? { name: me, id: p.id } : { name: nameOf(t, p), id: p.id, rating: p.rating }; };
+/** Online games join the same history as the others, once. Someone else's game can be kept too, to analyse it. */
+export async function keepOnline(t: Messages, me: string, { view, you }: Pick<OnlineGame, 'view' | 'you'>): Promise<boolean> {
+  if (view.status !== 'ended' || !view.outcome || view.moves.length < 2) return false;
+  if (await getGame(view.id)) return true;
+  const side = (color: 'w' | 'b') => { const p = color === 'w' ? view.white : view.black; return color === you ? { name: me, id: p.id, rating: p.rating } : { name: nameOf(t, p), id: p.id, rating: p.rating }; };
+  const change = you && view.ratingChange?.[you];
   await saveGame({
-    id: view.id, source: 'online', playedAt: Date.now(), startFen: view.startFen, chess960: view.variant === 'chess960', moves: [...view.moves], clocks: [...view.clocks],
-    timeControl: view.timeControl, category: view.category, rated: view.rated, white: side('w'), black: side('b'), you: view.you, result: view.outcome.result, reason: view.outcome.reason as GameRecord['reason'], seconds: seconds(view),
+    id: view.id, source: you ? 'online' : 'import', playedAt: you ? Date.now() : view.createdAt, startFen: view.startFen, chess960: view.variant === 'chess960', moves: [...view.moves], clocks: [...view.clocks],
+    timeControl: view.timeControl, category: view.category, rated: view.rated, white: side('w'), black: side('b'), you, result: view.outcome.result, reason: view.outcome.reason as GameRecord['reason'], seconds: seconds(view),
+    ...(change && { points: { change: change.after - change.before, after: change.after } }),
   });
+  return true;
 }

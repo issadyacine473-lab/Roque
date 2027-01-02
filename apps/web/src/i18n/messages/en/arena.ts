@@ -57,7 +57,7 @@ export const arena: Pick<Messages, 'compete' | 'challenges' | 'goals' | 'front' 
     title: 'Your chess DNA is yet to be written', text: 'Eight dimensions, worked out move by move. It takes a few games reviewed by the engine for the result to mean something.', progress: (n, of) => `${n} of ${of} games reviewed`, review: (n) => `Review ${n} game${s(n)}`, play: 'Play a game', what: 'What you will find', map: 'Mistake map', mapHint: 'Share of your moves that cost a lot, by phase and piece moved.', phases: ['Opening', 'Middlegame', 'Endgame'], compare: 'Against your earlier games', compareHint: 'Dashed: older games.', strong: 'Strength', weak: 'To work on', clean: 'No mistakes', few: 'Too few moves',
   },
   online: {
-    computer: 'Computer', note: 'Casual game, no sign-up', find: 'Find an opponent', otherNow: (control) => `${control}, change`, guest: (number) => `Guest ${number}`, running: 'Game in progress', back: 'Resume', share: 'Send the link', copy: 'Copy the link', copied: 'Link copied', color: 'Your colour', join: 'Play', chess960: 'Chess960',
+    computer: 'Computer', note: 'Casual game, no sign-up', ratedNote: 'Rated, at your level', find: 'Find an opponent', otherNow: (control) => `${control}, change`, guest: (number) => `Guest ${number}`, running: 'Game in progress', back: 'Resume', share: 'Send the link', copy: 'Copy the link', copied: 'Link copied', color: 'Your colour', join: 'Play', chess960: 'Chess960',
   },
   learn: {
     less: 'Show less', allSteps: (n) => `See all ${n} steps`,

@@ -1,5 +1,6 @@
 'use client';
 
+import { RATING_CATEGORIES } from '@roque/shared';
 import { DNA_MINIMUM } from '@roque/analysis';
 import { PERSONAS } from '@roque/chess-engine';
 import { START_FEN } from '@roque/chess-core';
@@ -13,8 +14,13 @@ import { Emblem } from '@/components/ui/Emblem';
 import { PlayerAvatar } from '@/components/ui/PlayerAvatar';
 import { Segmented } from '@/components/ui/Segmented';
 import { Bar } from '@/components/ui/Spark';
+import { playerHref, ratingText } from '@/features/people/parts';
+import type { PublicPlayer } from '@/features/people/types';
 import { GameRows } from '@/features/home/games';
 import { useLocale, useT } from '@/i18n';
+import { features } from '@/lib/env';
+import { useRemote } from '@/lib/useRemote';
+import { useIdentity } from '@/stores/identity';
 import { dnaFrom, insights } from '@/lib/insights';
 import { identify, openingBook, openingName } from '@/lib/openings';
 import { personal, type Personal } from '@/lib/personal';
@@ -46,10 +52,26 @@ export function ProfileView() {
           </div>
         </div>
       </Banner>
+      <Online />
       {own ? <Body own={own} /> : <div className="h-[900px]" aria-busy="true" />}
       <p className="mt-9 text-small text-ink-3">{t.me.privacy}</p>
       <EditProfile open={editing} onClose={() => setEditing(false)} feats={{ wins: medal('wins'), streak: medal('streak') }} />
     </div>
+  );
+}
+
+/** The account: how to get one, or where others see it, with its official ratings. */
+function Online() {
+  const t = useT(), { me, signedIn } = useIdentity(), name = useSettings((s) => s.name);
+  const { data } = useRemote<PublicPlayer | null>(signedIn && name ? 'player' : null, { n: name });
+  if (!features.online || signedIn === null) return null;
+  if (!signedIn) return <div className="sheet mt-5 flex flex-wrap items-center justify-between gap-4 !py-4 desk:mt-8"><p className="grid"><span className="font-semibold">{t.account.offer}</span><span className="text-small text-ink-2">{t.account.offerText}</span></p><div className="flex gap-2"><ButtonLink href="/account?mode=in">{t.account.signIn}</ButtonLink><ButtonLink href="/account" variant="primary">{t.account.create}</ButtonLink></div></div>;
+  const rated = RATING_CATEGORIES.filter((c) => data?.ratings[c]);
+  return (
+    <section className="sheet mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 !py-4 desk:mt-8">
+      {rated.length ? <dl className="flex flex-wrap gap-x-8 gap-y-3">{rated.map((c) => <div key={c}><dt className="text-small text-ink-2">{t.time[c]}</dt><dd className="figure text-[1.75rem]">{ratingText(data!.ratings[c]!)}</dd></div>)}</dl> : <p className="text-ink-2">{t.people.ratingsNone}</p>}
+      <div className="flex gap-2">{!rated.length && <ButtonLink href="/play?foe=online" variant="primary">{t.front.play}</ButtonLink>}<ButtonLink href={playerHref(me?.name || name)}>{t.account.public}</ButtonLink></div>
+    </section>
   );
 }
 

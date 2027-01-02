@@ -1,4 +1,4 @@
-import { opposite, Position, type Color } from '@roque/chess-core';
+import { Game, opposite, Position, type Color } from '@roque/chess-core';
 import { assignColors, pair, type Seek } from '@roque/matchmaking';
 import { decay, DEFAULT_RATING, isProvisional, settle, type Rating } from '@roque/ratings';
 import { categoryOf, isUsernameAllowed, parseTimeControl, type ActiveGame, type ChallengeView, type ClientMessage, type ErrorCode, type GameSetup, type PlayerView, type RatingCategory, type ServerMessage } from '@roque/shared';
@@ -16,7 +16,7 @@ export interface Accounts {
 export interface Caller { user: PlayerView; account: string | null; address: string; /** When the request arrived: time spent here is nobody's. */ at: number }
 
 type Ratings = Partial<Record<RatingCategory, Rating & { games: number; at: number }>>;
-interface Member { inbox: string; name: string | null; avatar: string | null; ratings: Ratings; unread: number; games: ActiveGame[]; challenges: ChallengeView[] }
+interface Member { inbox: string; name: string | null; avatar: string | null; ratings: Ratings; unread: number; games: (ActiveGame & { line: { fen: string; chess960: boolean; moves: string[] } | null })[]; challenges: ChallengeView[] }
 interface Row { state: SavedGame; version: number; seen: Record<Color, number>; ratings: Record<Color, Ratings> | null }
 interface Event { topic: string; payload: { id: string; m: ServerMessage } }
 
@@ -27,6 +27,8 @@ const PATIENCE: Record<RatingCategory, number> = { bullet: 25, blitz: 45, rapid:
 /** A move already on its way still counts. */
 const GRACE = 500;
 const ATTEMPTS = 6;
+/** Plies that belong to everyone: before them, a running game hides nothing. */
+const BOOK = 12;
 
 const no = (code: ErrorCode): ServerMessage => ({ t: 'error', code });
 const tell = (topic: string, m: ServerMessage): Event => ({ topic, payload: { id: random(9), m } });
@@ -51,7 +53,7 @@ export class Service {
       case 'hello': {
         const me = await this.member(caller);
         if (!me) return no('auth');
-        return { t: 'welcome', you: await this.seen(caller, me), now: this.now(), games: me.games, challenges: me.challenges, inbox: me.inbox, unread: me.unread, ...(token && { token }) };
+        return { t: 'welcome', you: await this.seen(caller, me), now: this.now(), games: me.games.map(({ line, ...game }) => ({ ...game, board: line && line.moves.length >= BOOK ? Game.fromUci(line.moves, line).position.toFen().split(' ')[0]! : null })), challenges: me.challenges, inbox: me.inbox, unread: me.unread, ...(token && { token }) };
       }
       case 'signup': return this.signup(caller, message);
       case 'recover': return this.recover(caller, message);

@@ -62,7 +62,7 @@ export const arena = {
     title: 'Ton ADN d’échecs reste à écrire', text: 'Huit dimensions, calculées coup par coup. Il faut quelques parties relues par le moteur pour que le résultat ait un sens.', progress: (n: number, of: number) => `${n} partie${s(n)} relue${s(n)} sur ${of}`, review: (n: number) => `Relire ${n} partie${s(n)}`, play: 'Jouer une partie', what: 'Ce que tu découvriras', map: 'Carte des erreurs', mapHint: 'Part de tes coups qui ont coûté cher, selon la phase et la pièce jouée.', phases: ['Ouverture', 'Milieu de jeu', 'Finale'], compare: 'Face à tes parties précédentes', compareHint: 'En pointillé : les parties plus anciennes.', strong: 'Point fort', weak: 'À renforcer', clean: 'Aucune erreur', few: 'Trop peu de coups',
   },
   online: {
-    computer: 'Ordinateur', note: 'Partie amicale, sans inscription', find: 'Trouver un adversaire', otherNow: (control: string) => `${control}, changer`, guest: (number: string) => `Invité ${number}`, running: 'Partie en cours', back: 'Reprendre', share: 'Envoyer le lien', copy: 'Copier le lien', copied: 'Lien copié', color: 'Ta couleur', join: 'Jouer', chess960: 'Chess960',
+    computer: 'Ordinateur', note: 'Partie amicale, sans inscription', ratedNote: 'Partie classée, à ton niveau', find: 'Trouver un adversaire', otherNow: (control: string) => `${control}, changer`, guest: (number: string) => `Invité ${number}`, running: 'Partie en cours', back: 'Reprendre', share: 'Envoyer le lien', copy: 'Copier le lien', copied: 'Lien copié', color: 'Ta couleur', join: 'Jouer', chess960: 'Chess960',
   },
   learn: {
     less: 'Réduire', allSteps: (n: number) => `Voir les ${n} étapes`,

@@ -2,14 +2,18 @@
 
 import { PieceGlyph } from '@roque/ui/pieces';
 import { Lock, Shuffle } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Banner, BANNERS, unlocked } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Field, Input } from '@/components/ui/Field';
 import { AVATAR_COLORS, AVATAR_PIECES, parseAvatar, plateVars, PlayerAvatar, type AvatarColor } from '@/components/ui/PlayerAvatar';
+import { toast } from '@/components/ui/Toast';
+import { saveProfile, type Profile } from '@/features/account/actions';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
+import { rpc } from '@/lib/supabase';
+import { useIdentity } from '@/stores/identity';
 import { useSettings } from '@/stores/settings';
 
 const choice = 'grid size-12 place-items-center rounded-md outline-2 outline-offset-2 transition-[outline-color] duration-100';
@@ -27,15 +31,21 @@ function Form({ onClose, feats }: { onClose: () => void; feats: Feats }) {
   const [look, setLook] = useState(() => parseAvatar(s.avatar, s.name));
   const avatar = `${look.type}.${look.color}.${look.back}`;
   const any = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)]!;
-  const save = () => { s.set({ name: name.trim(), avatar, banner }); onClose(); };
+  const signedIn = useIdentity((i) => i.signedIn), [bio, setBio] = useState('');
+  useEffect(() => { if (signedIn) rpc<Profile | null>('my_profile').then((p) => p && setBio(p.bio)).catch(() => undefined); }, [signedIn]);
+  const save = async () => {
+    if (signedIn && !(await saveProfile(avatar, bio))) { toast(t.errors.network!, { tone: 'danger' }); return; }
+    s.set({ name: signedIn ? s.name : name.trim(), avatar, banner });
+    onClose();
+  };
   return (
-    <Dialog open onClose={onClose} title={t.you.edit} width={440} footer={<><Button variant="quiet" onClick={onClose}>{t.common.cancel}</Button><Button variant="primary" onClick={save}>{t.common.save}</Button></>}>
-      <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); save(); }}>
+    <Dialog open onClose={onClose} title={t.you.edit} width={440} footer={<><Button variant="quiet" onClick={onClose}>{t.common.cancel}</Button><Button variant="primary" onClick={() => void save()}>{t.common.save}</Button></>}>
+      <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <div className="flex items-center gap-4">
           <PlayerAvatar name={name} avatar={avatar} size={88} />
           <Button icon={<Shuffle size={16} />} onClick={() => setLook({ type: any(AVATAR_PIECES), color: any(['w', 'b'] as const), back: any(BACKS) })}>{t.common.random}</Button>
         </div>
-        <Field label={t.you.name} hint={t.you.nameHint}>{({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} value={name} maxLength={24} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />}</Field>
+        {signedIn ? <Field label={t.account.bio} hint={t.account.bioHint}>{({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} value={bio} maxLength={160} onChange={(e) => setBio(e.target.value)} />}</Field> : <Field label={t.you.name} hint={t.you.nameHint}>{({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} value={name} maxLength={24} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />}</Field>}
         <fieldset><legend className="mb-3 text-small text-ink-2">{t.you.avatarPiece}</legend>
           <div className="flex flex-wrap gap-3">{(['w', 'b'] as const).flatMap((color) => AVATAR_PIECES.map((type) => {
             const on = look.type === type && look.color === color;

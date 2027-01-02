@@ -1,7 +1,8 @@
-/** Online features are shown only when a server is actually configured. */
-export const REALTIME_URL = process.env.NEXT_PUBLIC_REALTIME_URL || null;
+/** Everything online goes through one Supabase project. Without these two, ROQUE runs on its own and says nothing of the rest. */
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || null;
 export const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || null;
-/** Comma-separated list among google, github, email. */
-export const AUTH_PROVIDERS = (process.env.NEXT_PUBLIC_AUTH_PROVIDERS || 'email').split(',').map((p) => p.trim()).filter(Boolean);
-export const features = { online: REALTIME_URL !== null, accounts: REALTIME_URL !== null && SUPABASE_URL !== null && SUPABASE_KEY !== null, /** Feed, clubs, messages: their pages do not exist yet. */ community: false as boolean };
+/** Where the database lives: the game function runs beside it. */
+export const SUPABASE_REGION = process.env.NEXT_PUBLIC_SUPABASE_REGION || null;
+/** How to reach whoever runs the site, shown on the privacy page. */
+export const CONTACT = process.env.NEXT_PUBLIC_CONTACT || null;
+export const features = { online: SUPABASE_URL !== null && SUPABASE_KEY !== null };

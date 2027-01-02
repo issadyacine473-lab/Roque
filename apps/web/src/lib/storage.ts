@@ -25,6 +25,8 @@ export interface GameRecord {
   title?: string;
   /** Time spent playing, measured move by move. Absent on imported games. */
   seconds?: number;
+  /** Rating points won or lost in a rated game, and where they led. */
+  points?: { change: number; after: number };
 }
 
 /** Spaced-repetition card. `kind` decides what `ref` points at. */

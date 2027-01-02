@@ -34,7 +34,6 @@ export interface Settings {
   confirmResign: boolean;
   reduceMotion: boolean;
   panel: 'right' | 'left';
-  chat: boolean;
   reactions: boolean;
   sidebar: 'expanded' | 'collapsed';
   /** Last setup used, so that one press starts the favourite game. */
@@ -52,7 +51,7 @@ export interface Settings {
 export const DEFAULTS: Settings = {
   appearance: 'dark', palette: 'ink', name: '', avatar: 'n.w.ink',
   theme: 'original', tones: 'board', banner: 'cut', pieces: 'roque', coordinates: true, targets: true, animation: 'normal', accent: 'theme', sound: true, volume: 0.6, haptics: true,
-  premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, panel: 'right', chat: true, reactions: true,
+  premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, panel: 'right', reactions: true,
   sidebar: 'expanded', control: '3+2', rated: false, color: 'random', opponent: 'elena', engineOn: true, engineDepth: 20, engineLines: 3, reviewDepth: 16, level: 'standard',
 };
 

@@ -109,7 +109,7 @@ export interface ChallengeView {
 }
 
 /** A game in progress, as listed for its players. */
-export interface ActiveGame { id: string; live: boolean; yours: boolean; foe: PlayerView; timeControl: string; due: number }
+export interface ActiveGame { id: string; live: boolean; yours: boolean; foe: PlayerView; timeControl: string; due: number; /** Pieces on the board now, for games over several days: the engine stays off this position. */ board: string | null }
 
 export type ErrorCode =
   | 'badMessage' | 'auth' | 'rateLimited' | 'notFound' | 'notYourTurn' | 'illegalMove' | 'notPlayer' | 'gameOver' | 'ratedNeedsAccount'

@@ -7,7 +7,7 @@ const origin = (value: string | undefined) => {
   const twin = url.protocol.startsWith('ws') ? url.protocol.replace('ws', 'http') : url.protocol.replace('http', 'ws');
   return [url.origin, `${twin}//${url.host}`];
 };
-const connect = ["'self'", ...origin(process.env.NEXT_PUBLIC_REALTIME_URL), ...origin(process.env.NEXT_PUBLIC_SUPABASE_URL)].join(' ');
+const connect = ["'self'", ...origin(process.env.NEXT_PUBLIC_SUPABASE_URL)].join(' ');
 const development = process.env.NODE_ENV !== 'production';
 
 const csp = [

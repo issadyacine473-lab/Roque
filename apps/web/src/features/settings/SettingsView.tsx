@@ -11,6 +11,7 @@ import { Slider, Switch } from '@/components/ui/Field';
 import { Page } from '@/components/ui/Page';
 import { Segmented } from '@/components/ui/Segmented';
 import { toast } from '@/components/ui/Toast';
+import { AccountSettings } from '@/features/account/AccountSettings';
 import { PlayBoard } from '@/features/game/PlayBoard';
 import { PieceColors } from '@/features/game/QuickSettings';
 import { useLocale, useT } from '@/i18n';
@@ -18,6 +19,7 @@ import { LOCALE_COOKIE } from '@/i18n/config';
 import { cx } from '@/lib/cx';
 import { features } from '@/lib/env';
 import { play } from '@/lib/sound';
+import { hasAccount, rpc } from '@/lib/supabase';
 import { eraseEverything, exportEverything } from '@/lib/storage';
 import { useSettings } from '@/stores/settings';
 
@@ -46,7 +48,7 @@ export function SettingsView() {
   const [tab, setTab] = useState<'board' | 'display' | 'play' | 'data'>('board');
 
   const download = async () => {
-    const blob = new Blob([JSON.stringify(await exportEverything())], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ ...(await exportEverything()), ...(hasAccount() && { account: await Promise.all([rpc('my_profile'), rpc('friends')]).then(([profile, follows]) => ({ profile, follows })).catch(() => null) }) })], { type: 'application/json' });
     const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `roque-${new Date().toISOString().slice(0, 10)}.json` });
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
@@ -81,18 +83,17 @@ export function SettingsView() {
             <Switch label={l.autoQueen} checked={s.autoQueen} onChange={(autoQueen) => s.set({ autoQueen })} />
             <Switch label={l.confirmResign} checked={s.confirmResign} onChange={(confirmResign) => s.set({ confirmResign })} />
             <Switch label={t.computer.reactions} checked={s.reactions} onChange={(reactions) => s.set({ reactions })} />
-            {features.community && <Switch label={l.chat} description={l.chatHint} checked={s.chat} onChange={(chat) => s.set({ chat })} />}
             <Row label={l.panel}><Segmented label={l.panel} value={s.panel} onChange={(panel) => s.set({ panel })} options={(['left', 'right'] as const).map((value) => ({ value, label: l.panels[value] }))} /></Row>
           </Group><Group id="sound" title={l.sound}>
             <Switch label={l.sounds} checked={s.sound} onChange={(sound) => { s.set({ sound }); if (sound) play('move'); }} />
             {s.sound && <div onPointerUp={() => play('move')}><Slider label={l.volume} value={Math.round(s.volume * 100)} min={0} max={100} step={5} onChange={(v) => s.set({ volume: v / 100 })} format={(v) => `${v} %`} /></div>}
             {can.haptics && <Switch label={l.haptics} checked={s.haptics} onChange={(haptics) => s.set({ haptics })} />}
           </Group></>}
-          {tab === 'data' && <Group id="data" title={l.data}>
+          {tab === 'data' && <>{features.online && <Group id="account" title={l.account}><AccountSettings /></Group>}<Group id="data" title={l.data}>
             <p className="max-w-prose py-4 text-small text-ink-2">{l.exportHint}</p>
             <div className="flex flex-wrap gap-2 py-4"><Button onClick={() => void download()}>{l.exportData}</Button><Button variant="danger" onClick={() => setClearing(true)}>{l.clearData}</Button></div>
-            <p className="py-4 text-small"><Link href="/licences" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{l.licences}</Link></p>
-          </Group>}
+            <p className="py-4 text-small"><Link href="/licences" className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{l.licences}</Link><Link href="/privacy" className="ml-5 text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">{t.legal.title}</Link></p>
+          </Group></>}
         </div>
       ) : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-9 side:grid-cols-[minmax(0,1fr)_260px] desk:grid-cols-[minmax(0,1fr)_minmax(320px,38%)]">

@@ -17,7 +17,7 @@
     "test:e2e": "playwright test",
     "brand": "node packages/ui/brand/build.mjs",
     "assets": "node scripts/copy-engine.mjs",
-    "build:e2e": "NEXT_PUBLIC_REALTIME_URL=ws://localhost:8790 pnpm --filter @roque/web build",
+    "build:e2e": "NEXT_PUBLIC_SUPABASE_URL=http://localhost:8790 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=local NEXT_PUBLIC_SUPABASE_REGION= pnpm --filter @roque/web build",
     "check": "pnpm typecheck && pnpm test",
     "dev:server": "pnpm --filter @roque/local dev"
   },

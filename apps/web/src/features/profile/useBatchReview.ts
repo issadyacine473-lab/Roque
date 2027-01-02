@@ -19,7 +19,7 @@ export const useBatchReview = create<BatchReview>((set, get) => {
       const mine = ++token;
       const { pending } = await insights();
       for (let i = 0; i < pending.length && mine === token; i++) {
-        if (useOnline.getState().activeGames.length) break;
+        if (useOnline.getState().active.some((g) => g.live)) break;
         set({ running: { done: i + 1, total: pending.length } });
         const run = reviewGame(pending[i]!, useSettings.getState().reviewDepth);
         stop = run.stop;

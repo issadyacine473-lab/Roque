@@ -1,4 +1,4 @@
-# Test site, on a temporary address. Without NEXT_PUBLIC_REALTIME_URL, online play stays hidden.
+# Test site, on a temporary address. The Supabase address and its publishable key are public by design.
 [build]
   command = "NEXT_PUBLIC_SITE_URL=$URL pnpm --filter @roque/web build"
   publish = "apps/web/.next"

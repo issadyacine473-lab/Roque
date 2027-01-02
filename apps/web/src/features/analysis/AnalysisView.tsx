@@ -1,7 +1,7 @@
 'use client';
 
 import { playLine, turningPoints, type Review, type ReviewedMove } from '@roque/analysis';
-import { Game, nodeAt, parseSan, parseUci, pathTo, toSan, type Color, type Move, type Position } from '@roque/chess-core';
+import { mainline, Game, nodeAt, parseSan, parseUci, pathTo, toSan, type Color, type Move, type Position } from '@roque/chess-core';
 import { formatScore, winPercent, type Score } from '@roque/chess-engine';
 import type { PersonaId } from '@roque/chess-engine';
 import { Cpu, Download, MoreHorizontal, Pencil, Play, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
@@ -28,7 +28,7 @@ import { cx } from '@/lib/cx';
 import { identify, openingBook, openingName } from '@/lib/openings';
 import { localSan } from '@/lib/san';
 import { playMove } from '@/lib/sound';
-import { useOnline } from '@/stores/online';
+import { useLineBlocked } from '@/lib/fairPlay';
 import { useSettings } from '@/stores/settings';
 import { AdvantageChart } from './AdvantageChart';
 import { EvalBar } from './EvalBar';
@@ -48,7 +48,6 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const text = useText();
   const { tree, at, revision, game, study, review, running, failed } = useAnalysis();
   const { avatar, engineOn, engineDepth, engineLines, reviewDepth, set } = useSettings();
-  const busy = useOnline((s) => s.activeGames.length > 0);
   const [missing, setMissing] = useState(false);
   const [flipped, setFlipped] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -80,6 +79,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const node = nodeAt(tree.root, at) ?? tree.root;
   const path = useMemo(() => pathTo(tree.root, at), [tree, at, revision]); // eslint-disable-line react-hooks/exhaustive-deps
   const ply = node.ply - tree.root.ply;
+  const busy = useLineBlocked(useMemo(() => [tree.root, ...path, ...mainline(tree.root)].map((n) => n.position), [tree, path, revision])); // eslint-disable-line react-hooks/exhaustive-deps
   const onMain = path.every((n, i) => (i ? path[i - 1]! : tree.root).children[0] === n);
   const line = useMemo(() => { const out = [...path]; for (let n = node.children[0]; n; n = n.children[0]) out.push(n); return out; }, [path, node, revision]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useCallback((next: number) => { setDemo(null); analysis.go(next <= 0 ? '' : (line[Math.min(next, line.length) - 1]?.id ?? '')); }, [line]);

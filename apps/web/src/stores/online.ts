@@ -1,19 +1,20 @@
 'use client';
 
-import { PROTOCOL_VERSION, type ChallengeView, type ClientMessageInput, type GameSetup, type GameView, type ServerMessage } from '@roque/shared';
+import { parseTimeControl, speedOf, type ActiveGame, type ChallengeView, type ClientMessageInput, type ErrorCode, type GameSetup, type GameView, type ServerMessage } from '@roque/shared';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { create } from 'zustand';
-import { features, REALTIME_URL } from '@/lib/env';
-import { accountToken } from '@/lib/supabase';
+import { features } from '@/lib/env';
 import { play } from '@/lib/sound';
+import { ask, dropGuest, hasAccount, hasGuest, keepGuest, supabase } from '@/lib/supabase';
 import { useIdentity } from './identity';
 
-export interface ChatLine { from: string; text: string; at: number }
 export interface OnlineGame {
   view: GameView;
-  /** Move played here and not yet confirmed. Sent again after a reconnection; the server ignores duplicates. */
+  you: 'w' | 'b' | null;
+  /** Move played here and not yet confirmed. Sent again until the server answers, which ignores duplicates. */
   pending: { uci: string; ply: number } | null;
-  chat: ChatLine[];
-  claimAt: number | null;
+  /** When each side was last heard of, in server time. */
+  seen: { w: number; b: number } | null;
 }
 
 interface State {
@@ -24,189 +25,271 @@ interface State {
   seeking: { since: number; setup: GameSetup } | null;
   games: Record<string, OnlineGame>;
   missing: Record<string, true>;
-  activeGames: string[];
-  /** Invitations received while online. */
+  active: ActiveGame[];
+  /** Invitations sent to this person. */
   incoming: ChallengeView[];
-  /** The invitation this browser created and is waiting on. */
+  /** The one this person is waiting on. */
   outgoing: ChallengeView | null;
-  /** Invitation opened from a link. */
-  viewed: Record<string, ChallengeView | 'gone'>;
   /** Set when a game is ready; the router effect consumes it. */
   goTo: string | null;
-  lastError: { code: string; re?: string; at: number } | null;
+  /** Something went wrong, or is worth saying; shown once. */
+  notice: { code: ErrorCode | 'slowSeek' | 'started' | 'declined' | 'network'; at: number } | null;
 }
 
-export const useOnline = create<State>(() => ({
-  status: 'off', offset: 0, latency: 0, seeking: null, games: {}, missing: {}, activeGames: [], incoming: [], outgoing: null, viewed: {}, goTo: null, lastError: null,
-}));
-
-const GUEST_KEY = 'roque:guest';
-/** True once this browser has played online. */
-export const hasGuest = (): boolean => features.online && localStorage.getItem(GUEST_KEY) !== null;
-let socket: WebSocket | null = null;
-let attempts = 0;
-let retry: ReturnType<typeof setTimeout> | undefined;
-let heartbeat: ReturnType<typeof setInterval> | undefined;
-let wanted = false;
-const joined = new Set<string>();
-const outbox: ClientMessageInput[] = [];
+export const useOnline = create<State>(() => ({ status: 'off', offset: 0, latency: 0, seeking: null, games: {}, missing: {}, active: [], incoming: [], outgoing: null, goTo: null, notice: null }));
 const { setState: set, getState: get } = useOnline;
+const say = (code: NonNullable<State['notice']>['code']) => set({ notice: { code, at: Date.now() } });
 
-function raw(message: ClientMessageInput): boolean {
-  if (socket?.readyState !== WebSocket.OPEN) return false;
-  socket.send(JSON.stringify(message));
-  return true;
+/** Without news for this long, a player is considered away. Same number as on the server. */
+const AWAY = 20_000;
+const PATIENCE = { bullet: 25, blitz: 45, rapid: 90, classical: 180 } as const;
+export const slow = (control: string): boolean => Boolean(parseTimeControl(control)?.days);
+/** When an absent opponent's game can be claimed, in server time; null while they are here. */
+export function claimAt({ view, you, seen }: OnlineGame, now: number): number | null {
+  if (!you || !seen || view.status === 'ended' || view.moves.length < 2 || slow(view.timeControl)) return null;
+  const last = seen[you === 'w' ? 'b' : 'w'], speed = view.variant === 'chess960' ? 'rapid' : speedOf(parseTimeControl(view.timeControl)!);
+  return now - last < AWAY ? null : last + PATIENCE[speed as keyof typeof PATIENCE] * 1000 + 1000;
 }
 
-/** Sends now, or right after the next successful connection. */
-export function send(message: ClientMessageInput): void {
-  if (get().status === 'online' && raw(message)) return;
-  outbox.push(message);
-  connect();
-}
+let inbox: string | null = null, channel: RealtimeChannel | null = null, attempts = 0, generation = 0;
+let retry: ReturnType<typeof setTimeout> | undefined, beating: ReturnType<typeof setTimeout> | undefined, searching: ReturnType<typeof setTimeout> | undefined;
+const joined = new Map<string, { channel: RealtimeChannel | null; alarm?: ReturnType<typeof setTimeout> }>();
+const arrived = new Set<string>();
+
+// Connection -------------------------------------------------------------------------------------------------------
 
 export function connect(): void {
-  if (!features.online || typeof window === 'undefined') return;
-  wanted = true;
-  if (socket && socket.readyState <= WebSocket.OPEN) return;
+  if (!features.online || typeof window === 'undefined' || ['connecting', 'online'].includes(get().status)) return;
+  void hello();
+}
+
+/** Says who we are, and learns what is waiting. */
+async function hello(): Promise<void> {
+  const mine = ++generation;
   clearTimeout(retry);
-  set({ status: get().status === 'offline' ? 'offline' : 'connecting' });
-  const ws = new WebSocket(REALTIME_URL!);
-  socket = ws;
-  ws.onopen = async () => {
-    const token = (await accountToken()) ?? localStorage.getItem(GUEST_KEY) ?? undefined;
-    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ t: 'hello', v: PROTOCOL_VERSION, token } satisfies ClientMessageInput));
-  };
-  ws.onmessage = (event) => receive(JSON.parse(event.data as string) as ServerMessage);
-  ws.onclose = () => {
-    if (socket !== ws) return;
-    socket = null;
-    clearInterval(heartbeat);
-    set({ status: 'offline', seeking: null });
-    if (!wanted) return;
-    const delay = Math.min(15_000, 400 * 2 ** attempts++) * (0.7 + Math.random() * 0.6);
-    retry = setTimeout(connect, delay);
-  };
-}
-
-/** Signs out of the socket and comes back with the current credentials. */
-export function reconnect(): void {
-  attempts = 0;
-  const ws = socket;
-  socket = null;
-  clearInterval(heartbeat);
-  ws?.close();
-  set({ status: 'connecting', games: {}, activeGames: [], seeking: null, incoming: [], outgoing: null });
-  useIdentity.setState({ me: null, unread: 0 });
-  connect();
-}
-
-if (typeof window !== 'undefined') {
-  addEventListener('online', () => { attempts = 0; if (wanted) connect(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && wanted && get().status !== 'online') { attempts = 0; connect(); } });
-}
-
-const patchGame = (id: string, patch: (game: OnlineGame) => OnlineGame) =>
-  set((s) => (s.games[id] ? { games: { ...s.games, [id]: patch(s.games[id]) } } : s));
-
-function receive(message: ServerMessage): void {
-  switch (message.t) {
-    case 'welcome': {
-      attempts = 0;
-      if (message.token) localStorage.setItem(GUEST_KEY, message.token);
-      useIdentity.setState({ me: message.you });
-      set({ status: 'online', offset: message.now - Date.now(), activeGames: message.activeGames });
-      for (const game of joined) raw({ t: 'join', game });
-      for (const [id, { pending }] of Object.entries(get().games)) if (pending) raw({ t: 'move', game: id, ...pending });
-      for (const queued of outbox.splice(0)) raw(queued);
-      const beat = () => raw({ t: 'ping', at: performance.now() });
-      beat();
-      clearInterval(heartbeat);
-      heartbeat = setInterval(beat, 8000);
-      return;
+  if (get().status !== 'online') set({ status: get().status === 'offline' ? 'offline' : 'connecting' });
+  try {
+    let answer = await ask({ t: 'hello' });
+    if (answer.t === 'error' && answer.code === 'auth') {
+      // The account is gone, or the guest was forgotten: start again as somebody new.
+      if (hasAccount()) { await (await supabase()).auth.signOut({ scope: 'local' }); useIdentity.setState({ signedIn: false }); }
+      dropGuest();
+      answer = await ask({ t: 'hello' });
     }
-    case 'pong': {
-      const trip = performance.now() - message.at;
-      set((s) => ({ latency: s.latency ? s.latency * 0.7 + trip * 0.3 : trip, offset: trip < 400 || !s.latency ? message.now + trip / 2 - Date.now() : s.offset }));
-      return;
-    }
-    case 'seeking': return set({ seeking: { since: Date.now() - Math.max(0, Date.now() + get().offset - message.since), setup: message.setup } });
-    case 'seekEnded': return set({ seeking: null });
-    case 'matched': return set((s) => ({ seeking: null, goTo: message.game, activeGames: [...new Set([...s.activeGames, message.game])] }));
-    case 'challengeCreated': return set({ outgoing: message.challenge });
-    case 'challenge': {
-      const mine = message.challenge.from.id === useIdentity.getState().me?.id;
-      set((s) => ({
-        viewed: { ...s.viewed, [message.challenge.id]: message.challenge },
-        incoming: !mine && message.challenge.to && !s.incoming.some((c) => c.id === message.challenge.id) ? [...s.incoming, message.challenge] : s.incoming,
-      }));
-      if (!mine && message.challenge.to) play('notify');
-      return;
-    }
-    case 'challengeEnded':
-      return set((s) => ({
-        incoming: s.incoming.filter((c) => c.id !== message.id),
-        outgoing: s.outgoing?.id === message.id ? null : s.outgoing,
-        viewed: { ...s.viewed, [message.id]: 'gone' },
-        goTo: message.game ?? s.goTo,
-      }));
-    case 'game': {
-      const { game } = message;
-      set((s) => {
-        const held = s.games[game.id];
-        const pending = held?.pending && held.pending.ply === game.moves.length ? held.pending : null;
-        const { [game.id]: _, ...missing } = s.missing;
-        return { missing, games: { ...s.games, [game.id]: { view: game, pending, chat: held?.chat ?? [], claimAt: held?.claimAt ?? null } } };
-      });
-      return;
-    }
-    case 'move':
-      return patchGame(message.game, (game) => {
-        if (message.ply < game.view.moves.length) return { ...game, view: { ...game.view, clock: message.clock } };
-        if (message.ply > game.view.moves.length) { raw({ t: 'join', game: message.game }); return game; }
-        const mover = message.ply % 2 === (game.view.startFen.split(' ')[1] === 'b' ? 1 : 0) ? 'w' : 'b';
-        return {
-          ...game, pending: game.pending?.ply === message.ply ? null : game.pending,
-          view: { ...game.view, moves: [...game.view.moves, message.uci], clocks: [...game.view.clocks, message.clock[mover] / 1000], clock: message.clock, drawOffer: message.drawOffer },
-        };
-      });
-    case 'moveRejected':
-      patchGame(message.game, (game) => ({ ...game, pending: null }));
-      raw({ t: 'join', game: message.game });
-      return;
-    case 'ended':
-      set((s) => ({ activeGames: s.activeGames.filter((id) => id !== message.game.id) }));
-      return patchGame(message.game.id, (game) => ({ ...game, view: message.game, pending: null, claimAt: null }));
-    case 'offers': {
-      const { game: id, drawOffer, rematchOffer, rematchId } = message;
-      if (rematchId && get().games[id]?.view.you) set((s) => ({ goTo: rematchId, activeGames: [...new Set([...s.activeGames, rematchId])] }));
-      return patchGame(id, (game) => ({ ...game, view: { ...game.view, drawOffer, rematchOffer, rematchId } }));
-    }
-    case 'presence':
-      return patchGame(message.game, (game) => ({ ...game, view: { ...game.view, presence: { w: message.w, b: message.b } }, claimAt: message.claimIn === null ? null : Date.now() + message.claimIn }));
-    case 'chat':
-      return patchGame(message.game, (game) => ({ ...game, chat: [...game.chat.slice(-99), { from: message.from, text: message.text, at: message.at }] }));
-    case 'notify':
-      useIdentity.setState((s) => ({ unread: s.unread + 1 }));
-      return;
-    case 'error':
-      if (message.code === 'notFound' && message.re) set((s) => ({ missing: { ...s.missing, [message.re!]: true } }));
-      if (message.code === 'auth') localStorage.removeItem(GUEST_KEY);
-      return set({ lastError: { code: message.code, re: message.re, at: Date.now() }, seeking: message.re === 'seek' ? null : get().seeking });
+    if (mine !== generation) return;
+    if (answer.t !== 'welcome') throw new Error('refused');
+    attempts = 0;
+    if (answer.token) keepGuest(answer.token);
+    const { you, unread, now, games, challenges } = answer;
+    useIdentity.setState({ me: you, unread, signedIn: !you.guest });
+    set((s) => ({ status: 'online', offset: s.latency ? s.offset : now - Date.now(), active: games, incoming: challenges.filter((c) => c.to?.id === you.id), outgoing: challenges.find((c) => c.from.id === you.id) ?? null }));
+    await listen(answer.inbox);
+    for (const id of joined.keys()) void enter(id);
+    beat();
+  } catch {
+    if (mine !== generation) return;
+    set({ status: 'offline' });
+    retry = setTimeout(() => void hello(), Math.min(20_000, 800 * 2 ** attempts++) * (0.7 + Math.random() * 0.6));
   }
 }
 
+async function listen(name: string): Promise<void> {
+  if (inbox === name) return;
+  const client = await supabase();
+  if (channel) void client.removeChannel(channel);
+  inbox = name;
+  channel = client.channel(`inbox:${name}`, { config: { private: true } }).on('broadcast', { event: 'm' }, ({ payload }) => hear((payload as { m: ServerMessage }).m)).subscribe();
+}
+
+/** Forgets the connection and comes back with the current credentials. */
+export async function reconnect(): Promise<void> {
+  generation++;
+  attempts = 0;
+  for (const timer of [retry, beating, searching]) clearTimeout(timer);
+  const former = [channel, ...[...joined.values()].map((j) => j.channel)];
+  channel = inbox = null;
+  for (const j of joined.values()) { j.channel = null; clearTimeout(j.alarm); }
+  set({ status: 'off', games: {}, active: [], seeking: null, incoming: [], outgoing: null, missing: {} });
+  useIdentity.setState({ me: null, unread: 0, signedIn: hasAccount() });
+  if (former.some(Boolean)) { const client = await supabase(); for (const c of former) if (c) void client.removeChannel(c); }
+  connect();
+}
+
+/** The game on screen that is being played live, if any. */
+const running = () => [...joined.keys()].find((id) => get().games[id]?.view.status === 'playing');
+/** "Still here": presence, the server's time, and whether a message got lost. */
+function beat(): void {
+  clearTimeout(beating);
+  const live = running();
+  beating = setTimeout(async () => {
+    // A hidden page with nothing at stake keeps quiet.
+    if (document.visibilityState === 'hidden' && !live && !get().seeking && !get().outgoing) return beat();
+    const sent = performance.now(), game = live ?? [...joined.keys()][0] ?? null;
+    try {
+      const { data, error } = await (await supabase()).rpc('touch', { box: inbox, game });
+      if (error) throw error;
+      const trip = performance.now() - sent, { now, known, game: state } = data as { now: number; known: boolean; game: { version: number; over: boolean; w: number; b: number } | null };
+      set((s) => ({ status: 'online', latency: s.latency ? s.latency * 0.7 + trip * 0.3 : trip, offset: trip < 500 || !s.latency ? now + trip / 2 - Date.now() : s.offset }));
+      if (!known) { void hello(); return; }
+      const held = game ? get().games[game] : undefined;
+      if (game && state) {
+        if (held) patch(game, (g) => ({ ...g, seen: { w: state.w, b: state.b } }));
+        if (!held || held.view.version < state.version) void enter(game);
+      }
+      beat();
+    } catch { set({ status: 'offline' }); retry = setTimeout(() => void hello(), 1500); }
+  }, live ? 3000 : 10_000);
+}
+
+if (typeof window !== 'undefined') {
+  const wake = () => { if (['off', 'connecting'].includes(get().status)) return; attempts = 0; void hello(); };
+  addEventListener('online', wake);
+  addEventListener('offline', () => { if (get().status === 'online') set({ status: 'offline' }); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+}
+
+// What the server says ---------------------------------------------------------------------------------------------
+
+const patch = (id: string, change: (game: OnlineGame) => OnlineGame) => set((s) => (s.games[id] ? { games: { ...s.games, [id]: change(s.games[id]) } } : s));
+
+/** An older view never replaces a newer one, whatever the road it took. */
+function show(view: GameView): void {
+  const me = useIdentity.getState().me?.id, held = get().games[view.id];
+  if (held && held.view.version > view.version) return;
+  const you = view.white.id === me ? 'w' : view.black.id === me ? 'b' : null, ended = view.status === 'ended';
+  const pending = held?.pending && !ended && held.pending.ply === view.moves.length ? held.pending : null;
+  const { [view.id]: _, ...missing } = get().missing;
+  set((s) => ({ missing, games: { ...s.games, [view.id]: { view, you, pending, seen: held?.seen ?? null } }, active: ended ? s.active.filter((g) => g.id !== view.id) : s.active }));
+  if (you && view.rematchId && held && !held.view.rematchId) arrive(view.rematchId);
+  alarm(view, you !== null);
+}
+/** Asks the server to look at the clock once it should have run out. */
+function alarm(view: GameView, player: boolean): void {
+  const entry = joined.get(view.id);
+  if (!entry) return;
+  clearTimeout(entry.alarm);
+  if (view.status === 'ended') return;
+  const { clock } = view, due = clock.running ? clock.at + clock[clock.running] : clock.at + (speedOf(parseTimeControl(view.timeControl)!) === 'bullet' ? 20_000 : 40_000);
+  const wait = due - (Date.now() + get().offset) + 700 + (player ? 0 : 3000);
+  if (wait < 2 ** 31) entry.alarm = setTimeout(() => void request({ t: 'flag', game: view.id }), Math.max(300, wait));
+}
+/** A game to go to, once. */
+function arrive(id: string): void {
+  if (arrived.has(id)) return;
+  arrived.add(id);
+  clearTimeout(searching);
+  set({ goTo: id, seeking: null, outgoing: null });
+}
+
+/** News from the channels. */
+function hear(message: ServerMessage): void {
+  const { me } = useIdentity.getState();
+  switch (message.t) {
+    case 'game': return show(message.game);
+    case 'matched': {
+      const waiting = get().seeking ?? get().outgoing, here = [...joined.keys()].some((id) => get().games[id]?.view.rematchOffer);
+      // A game over several days may start while its player is doing something else.
+      if (here || (waiting && !slow(waiting.setup.timeControl))) arrive(message.game);
+      else if (!arrived.has(message.game)) say('started');
+      void hello();
+      return;
+    }
+    case 'challenge':
+      if (message.challenge.to?.id !== me?.id) return;
+      set((s) => ({ incoming: [...s.incoming.filter((c) => c.id !== message.challenge.id && c.from.id !== message.challenge.from.id), message.challenge] }));
+      play('notify');
+      return;
+    case 'challengeEnded':
+      if (message.reason === 'declined' && get().outgoing?.id === message.id) say('declined');
+      return set((s) => ({ incoming: s.incoming.filter((c) => c.id !== message.id), outgoing: s.outgoing?.id === message.id ? null : s.outgoing }));
+    case 'turn': if (!joined.has(message.game)) { play('notify'); void hello(); } return;
+    case 'notify': return useIdentity.setState((s) => ({ unread: s.unread + 1 }));
+  }
+}
+
+/** Asks, and takes the answer in. */
+async function request(message: ClientMessageInput): Promise<ServerMessage | null> {
+  let answer: ServerMessage;
+  try { answer = await ask(message); } catch { say('network'); return null; }
+  if (answer.t === 'game') show(answer.game);
+  else if (answer.t === 'matched') arrive(answer.game);
+  else if (answer.t === 'error') { if (answer.game) show(answer.game); else if (answer.code === 'auth') void hello(); }
+  return answer;
+}
+const refused = (answer: ServerMessage | null): boolean => { if (answer?.t === 'error') say(answer.code); return !answer || answer.t === 'error'; };
+
+async function enter(id: string): Promise<void> {
+  const entry = joined.get(id);
+  if (!entry) return;
+  if (!entry.channel) {
+    const client = await supabase();
+    if (!joined.has(id)) return;
+    entry.channel ??= client.channel(`game:${id}`, { config: { private: true } }).on('broadcast', { event: 'm' }, ({ payload }) => hear((payload as { m: ServerMessage }).m)).subscribe();
+  }
+  try {
+    const answer = await ask({ t: 'join', game: id });
+    if (answer.t === 'game') show(answer.game);
+    else if (answer.t === 'error' && answer.code === 'notFound') set((s) => ({ missing: { ...s.missing, [id]: true } }));
+  } catch { /* The next beat tries again. */ }
+}
+
+// What this person asks --------------------------------------------------------------------------------------------
+
+async function search(setup: GameSetup): Promise<void> {
+  const answer = await request({ t: 'seek', setup });
+  const seeking = get().seeking;
+  if (!seeking || seeking.setup !== setup) return;
+  if (answer?.t === 'error') { say(answer.code); return set({ seeking: null }); }
+  if (slow(setup.timeControl)) { if (answer?.t === 'seeking') { set({ seeking: null }); say('slowSeek'); } return; }
+  searching = setTimeout(() => void search(setup), Date.now() - seeking.since < 20_000 ? 2500 : 5000);
+}
+
+async function insist(id: string): Promise<void> {
+  const held = get().games[id], pending = held?.pending;
+  if (!pending) return;
+  let answer: ServerMessage;
+  try { answer = await ask({ t: 'move', game: id, ...pending, lag: Math.min(5000, Math.round(get().latency)) }); } catch {
+    setTimeout(() => { if (get().games[id]?.pending === pending) void insist(id); }, 1200);
+    return;
+  }
+  if (answer.t === 'game') return show(answer.game);
+  patch(id, (g) => ({ ...g, pending: null }));
+  if (answer.t === 'error' && answer.game) show(answer.game); else void enter(id);
+}
+
 export const online = {
-  seek: (setup: GameSetup) => send({ t: 'seek', setup }),
-  unseek: () => { send({ t: 'unseek' }); set({ seeking: null }); },
-  join(game: string) { joined.add(game); if (get().status === 'online') raw({ t: 'join', game }); else connect(); },
-  leave(game: string) { joined.delete(game); raw({ t: 'leave', game }); },
-  move(game: string, uci: string) {
-    const held = get().games[game];
-    if (!held || held.pending) return;
-    const pending = { uci, ply: held.view.moves.length };
-    patchGame(game, (g) => ({ ...g, pending }));
-    raw({ t: 'move', game, ...pending, lag: Math.round(get().latency) });
+  seek(setup: GameSetup) { clearTimeout(searching); set({ seeking: { since: Date.now(), setup } }); void search(setup); beat(); },
+  unseek() { clearTimeout(searching); set({ seeking: null }); void ask({ t: 'unseek' }).catch(() => undefined); },
+  join(id: string) { if (!joined.has(id)) joined.set(id, { channel: null }); arrived.add(id); if (get().status === 'online') { void enter(id); beat(); } else connect(); },
+  leave(id: string) {
+    const entry = joined.get(id);
+    joined.delete(id);
+    clearTimeout(entry?.alarm);
+    if (entry?.channel) void supabase().then((client) => client.removeChannel(entry.channel!));
+    // The list of running games may have changed since.
+    if (get().status === 'online') void hello();
   },
+  move(id: string, uci: string) {
+    const held = get().games[id];
+    if (!held || held.pending) return;
+    patch(id, (g) => ({ ...g, pending: { uci, ply: held.view.moves.length } }));
+    void insist(id);
+  },
+  /** Resign, draw, rematch: whatever needs one answer. True when it was accepted. */
+  async act(message: Extract<ClientMessageInput, { game: string }>): Promise<boolean> { return !refused(await request(message)); },
+  async invite(setup: GameSetup, to?: string): Promise<ChallengeView | null> {
+    const answer = await request({ t: 'challenge', setup, to });
+    if (refused(answer) || answer?.t !== 'challenge') return null;
+    set({ outgoing: answer.challenge });
+    return answer.challenge;
+  },
+  async accept(id: string): Promise<boolean> { const ok = !refused(await request({ t: 'acceptChallenge', id })); set((s) => ({ incoming: s.incoming.filter((c) => c.id !== id) })); return ok; },
+  decline(id: string) { set((s) => ({ incoming: s.incoming.filter((c) => c.id !== id) })); void request({ t: 'declineChallenge', id }); },
+  cancel(id: string) { set({ outgoing: null }); void request({ t: 'cancelChallenge', id }); },
+  /** An invitation opened from a link; null when it no longer stands. Throws when the server cannot be reached. */
+  async look(id: string): Promise<ChallengeView | null> { const answer = await ask({ t: 'watchChallenge', id }); return answer.t === 'challenge' ? answer.challenge : null; },
+  refresh: () => void hello(),
   arrive: () => set({ goTo: null }),
 };
+/** True when this browser has something online worth connecting for. */
+export const worthConnecting = (): boolean => hasAccount() || hasGuest();
