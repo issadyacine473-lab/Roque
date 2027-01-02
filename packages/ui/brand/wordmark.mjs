@@ -1,56 +1,38 @@
 /**
- * ROQUE wordmark. R, O, U, E start from Geist outlines (OFL 1.1) at a custom
- * weight; the Q is redrawn: the O's own bowl plus a straight tail cut at the
- * angle of the knight's jaw, so the two halves of the lockup share a gesture.
+ * ROQUE wordmark, drawn for the logo, from no typeface. Circles and straight
+ * strokes of one weight; the leg of the R and the tail of the Q are the foot of
+ * the knight, parted from the letter by the same cut.
  */
-import { createRequire } from 'node:module';
-import * as fontkit from 'fontkit';
-const require = createRequire(import.meta.url);
-const file = require.resolve('geist/font/sans').replace(/dist.*/, 'dist/fonts/geist-sans/Geist-Variable.woff2');
-const WEIGHT = 560;
-const font = fontkit.openSync(file).getVariation({ wght: WEIGHT });
-
-const CAP = font.capHeight;
-const H = 24; // cap height in output units
-const k = H / CAP;
+const H = 24, STEM = 5.4, BAR = 4.9, R = 12.3, HOLE = 7;
 const round = (n) => Number(n.toFixed(2));
+const shape = (...points) => `M${points.map(([x, y]) => `${round(x)} ${round(y)}`).join('L')}Z`;
+const circle = (r, sweep) => `M${round(R - r)} 12a${r} ${r} 0 1 ${sweep} ${2 * r} 0a${r} ${r} 0 1 ${sweep} ${-2 * r} 0Z`;
 
-function glyph(char) {
-  const g = font.layout(char).glyphs[0];
-  return { commands: g.path.commands, box: g.path.bbox };
+/** The O opened along `y = at - slope * x`, for the tail to stand in the gap. */
+function opened(slope, at) {
+  const meet = (r) => {
+    const a = 1 + slope ** 2, b = -2 * R - 2 * slope * (at - 12), c = R ** 2 + (at - 12) ** 2 - r ** 2;
+    return [-1, 1].map((side) => (-b + side * Math.sqrt(b * b - 4 * a * c)) / (2 * a)).map((x) => `${round(x)} ${round(at - slope * x)}`);
+  };
+  const [outLeft, outRight] = meet(R), [inLeft, inRight] = meet(HOLE);
+  return `M${outRight}A${R} ${R} 0 1 0 ${outLeft}L${inLeft}A${HOLE} ${HOLE} 0 1 1 ${inRight}Z`;
 }
-function draw({ commands, box }, x) {
-  const tx = (v) => round(x + (v - box.minX) * k);
-  const ty = (v) => round(H - v * k);
-  const op = { moveTo: 'M', lineTo: 'L', quadraticCurveTo: 'Q', bezierCurveTo: 'C', closePath: 'Z' };
-  return commands.map(({ command, args }) => op[command] + args.map((v, i) => (i % 2 ? ty(v) : tx(v))).join(' ')).join('');
-}
-const width = (g) => (g.box.maxX - g.box.minX) * k;
 
-const R = glyph('R'), O = glyph('O'), U = glyph('U'), E = glyph('E');
-// Gaps are set pair by pair: round-to-round is tighter than straight-to-round.
-const GAPS = { RO: 5.0, OQ: 4.6, QU: 5.9, UE: 6.9 };
-let x = 0;
-let d = draw(R, x); x += width(R) + GAPS.RO;
-d += draw(O, x); x += width(O) + GAPS.OQ;
-const qx = x, qw = width(O);
-d += draw(O, qx);
-// Tail: 42 degrees, the slope of the notch under the knight's jaw. Cut square
-// inside the bowl, flush with the baseline outside it.
-const stem = 3.3;
-const angle = Math.atan2(635 - 563, 720 - 640);
-const [ux, uy] = [Math.cos(angle), Math.sin(angle)];
-const [vx, vy] = [-uy, ux];
-const start = [qx + qw * 0.57, H * 0.655];
-const along = (side) => {
-  const from = [start[0] + vx * side, start[1] + vy * side];
-  const t = (H - from[1]) / uy;
-  return [from, [from[0] + ux * t, H]];
-};
-const [topA, topB] = along(-stem / 2);
-const [lowA, lowB] = along(stem / 2);
-d += [topA, topB, lowB, lowA].map((q, i) => `${i ? 'L' : 'M'}${round(q[0])} ${round(q[1])}`).join('') + 'Z';
-x += qw + GAPS.QU;
-d += draw(U, x); x += width(U) + GAPS.UE;
-d += draw(E, x); x += width(E);
+/** Each letter with its width and the space after it, set pair by pair. */
+const LETTERS = [
+  [19.2, 2.4, `M0 0H11.4a7.6 7.6 0 0 1 0 15.2H${STEM}V${H}H0ZM${STEM} ${BAR}V10.3H11.1a2.7 2.7 0 0 0 0-5.4Z${shape([7.3, H], [15, 16.9], [19.2, H])}`],
+  [24.6, 2.8, circle(R, 1) + circle(HOLE, 0)],
+  [25.6, 2.6, opened(0.72, 26.6) + shape([8.4, H], [20.6, 15.2], [25.6, H])],
+  [20.8, 3.4, `M0 0H${STEM}V13.6a5 5 0 0 0 10 0V0H20.8V13.8a10.4 10.4 0 0 1-20.8 0Z`],
+  [16.6, 0, shape([0, 0], [16.6, 0], [16.6, BAR], [STEM, BAR], [STEM, 9.6], [15, 9.6], [15, 14.4], [STEM, 14.4], [STEM, H - BAR], [16.6, H - BAR], [16.6, H], [0, H])],
+];
+
+/** Slides a path sideways: only absolute coordinates move. */
+const slide = (d, by) => d.replace(/([MLHA])([^A-Za-z]*)/g, (_, op, args) => {
+  const n = args.trim().split(/[\s,]+|(?=-)/).map(Number), at = op === 'A' ? 5 : 0;
+  return op + n.map((v, i) => (i === at ? round(v + by) : v)).join(' ');
+});
+
+let x = 0, d = '';
+for (const [width, space, path] of LETTERS) { d += slide(path, x); x += width + space; }
 export const WORDMARK = { d, width: round(x), height: H };
