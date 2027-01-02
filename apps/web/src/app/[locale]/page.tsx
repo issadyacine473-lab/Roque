@@ -49,7 +49,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
           ))}
         </section>
       </main>
-      <footer className="mx-auto flex w-full max-w-[1320px] flex-wrap gap-x-6 gap-y-2 border-t border-line px-4 py-8 text-small text-ink-2 min-[900px]:px-10"><Link href="/licences" className="hover:text-ink">{l.source}</Link><Link href="/method" className="hover:text-ink">{t.method.title}</Link></footer>
+      <footer className="mx-auto flex w-full max-w-[1320px] flex-wrap gap-x-6 gap-y-2 border-t border-line px-4 pb-[calc(32px+var(--badge))] pt-8 text-small text-ink-2 min-[900px]:px-10"><Link href="/licences" className="hover:text-ink">{l.source}</Link><Link href="/method" className="hover:text-ink">{t.method.title}</Link></footer>
     </>
   );
 }

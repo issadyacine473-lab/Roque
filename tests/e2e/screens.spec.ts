@@ -46,3 +46,23 @@ for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) fo
     expect(errors).toEqual([]);
   });
 }
+
+// Netlify's free plan lays a badge over the bottom right corner. Nothing to press may end up under it.
+for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]] as const) test(`the host's badge covers no button on a ${name}`, async ({ browser }) => {
+  const { page } = await visitor(browser, size);
+  const covered = async (where: string) => {
+    await page.evaluate(() => { const f = Object.assign(document.createElement('iframe'), { id: 'nl-badge-frame' }); f.style.cssText = 'position:fixed;right:13px;bottom:13px;width:175px;height:46px;border:0;z-index:2147483645'; document.getElementById(f.id)?.remove(); document.body.append(f); });
+    await page.waitForTimeout(350);
+    expect(await page.evaluate(() => {
+      const b = document.getElementById('nl-badge-frame')!.getBoundingClientRect(), wide = innerWidth >= 900;
+      // On a phone the analysis scrolls under the bar; only a game fills the screen.
+      const fixed = (e: Element) => e.closest(wide ? '.game-board, .game-side, .welcome, aside' : '.tabbar, .game-full .game-board, .welcome');
+      return [...document.querySelectorAll('button, a')].filter((e) => fixed(e) && e.checkVisibility()).filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > b.left && r.bottom > b.top && r.top < b.bottom; }).map((e) => e.textContent || e.getAttribute('aria-label'));
+    }), where).toEqual([]);
+  };
+  for (const path of ['/start', '/home', '/analysis']) { await page.goto(path); await covered(path); }
+  await page.goto('/play/computer');
+  await page.getByRole('button', { name: /^Défier/ }).click();
+  await page.waitForURL(/play\/board/);
+  await covered('game');
+});

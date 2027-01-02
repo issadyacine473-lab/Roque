@@ -166,10 +166,13 @@
   --ambient: transparent;
   --bar: #1b1b1e;
   --sidebar: 224px;
-  --tabbar: 0px;
+  /* Room for the badge the free host lays over the bottom right corner, only while it is there. */
+  --badge: 0px;
+  --tabbar: var(--badge);
 }
+:root:has(#nl-badge-frame) { --badge: 60px; }
 :root[data-sidebar='collapsed'] { --sidebar: 68px; }
-@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
+@media (max-width: 899px) { :root { --sidebar: 0px; --tabbar: calc(66px + env(safe-area-inset-bottom) + var(--badge)); } :root[data-sidebar='collapsed'] { --sidebar: 0px; } }
 
 @layer base {
   html { background: var(--color-base); scroll-padding: 64px 0 calc(var(--tabbar) + 16px); -webkit-text-size-adjust: 100%; scrollbar-color: var(--color-line-strong) transparent; }
@@ -254,13 +257,14 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 .game-board { min-width: 0; }
 .game-square { width: 100%; max-width: calc(100dvh - 230px); margin-inline: auto; }
 .game-side { display: none; }
+:root:has(.welcome) { --tabbar: 0px; }
 @media (max-width: 899px) {
-  :root:has(.game-full), :root:has(.welcome) { --tabbar: 0px; }
-  .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  :root:has(.game-full) { --tabbar: 0px; }
+  .game-full .game-board { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom) + var(--badge)); }
   .game-air { flex: 1; }
   .game-top { display: flex; flex-direction: column; flex: 1 0 auto; }
   /* The opponent stands on the far edge of the board, as tall as the screen allows. */
-  .game-full:has(.game-foe) .game-board { height: 100dvh; min-height: 600px; }
+  .game-full:has(.game-foe) .game-board { height: 100dvh; min-height: calc(600px + var(--badge)); }
   .game-top:has(.game-foe) { flex: 100 1 120px; max-height: 296px; }
   .game-top:has(.game-foe) .game-air { display: none; }
   .game-foe { container-type: size; flex: 1 1 0; }
@@ -281,7 +285,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.66); animation: fade 160ms ease-out
 @media (min-width: 900px) { .game-air, .game-foe-art { display: none; } .game-top { display: contents; } }
 @media (max-width: 899px) { .rb { --rb-radius: var(--board-radius, 0px); } }
 @media (min-width: 900px) {
-  .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px), calc(100vw - var(--sidebar) - var(--panel) - 88px)); min-height: 100dvh; grid-template-columns: var(--board) var(--panel); justify-content: center; align-content: center; gap: 32px; padding: 16px 28px; }
+  :root:has(.game-grid) { --tabbar: 0px; }
+  .game-grid { --panel: 332px; --board: min(calc(100dvh - 136px - var(--badge)), calc(100vw - var(--sidebar) - var(--panel) - 88px)); min-height: 100dvh; grid-template-columns: var(--board) var(--panel); justify-content: center; align-content: center; gap: 32px; padding: 16px 28px calc(16px + var(--badge)); }
   .game-grid-left { grid-template-columns: var(--panel) var(--board); }
   .game-grid-left .game-side { order: -1; }
   .game-board { display: grid; gap: 8px; }

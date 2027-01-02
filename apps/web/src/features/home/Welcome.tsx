@@ -42,7 +42,7 @@ export function Welcome() {
   };
   const heading = [w.level, w.foe, w.you][step]!;
   return (
-    <div className="welcome mx-auto flex min-h-dvh max-w-[1180px] flex-col px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)] min-[900px]:px-10">
+    <div className="welcome mx-auto flex min-h-dvh max-w-[1180px] flex-col px-4 pb-[calc(20px+env(safe-area-inset-bottom)+var(--badge))] pt-[env(safe-area-inset-top)] min-[900px]:px-10">
       <header className="flex h-16 items-center gap-4 min-[900px]:h-24">
         <button type="button" aria-label={w.back} onClick={() => go(step - 1)} className={cx('-ml-2 grid size-11 place-items-center rounded-full active:bg-hover', step === 0 && 'invisible')}><ChevronLeft size={26} strokeWidth={2.2} /></button>
         <div role="img" aria-label={w.step(step + 1)} className="mx-auto flex w-32 gap-1.5">{[0, 1, 2].map((i) => <span key={i} className={cx('h-1.5 flex-1 rounded-full transition-colors duration-200', i <= step ? 'bg-accent' : 'bg-hover')} />)}</div>

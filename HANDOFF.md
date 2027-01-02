@@ -2,7 +2,7 @@
 
 Mis à jour le 2 janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-En attente de l'utilisateur : quelle palette garder (nuit, prune, encre, argile ou monochrome) ; les autres pourront ensuite être retirées. Puis la mise en ligne de test sur Netlify, offre gratuite, qu'il a acceptée. Tout ce qui suit est commité.
+Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone et la palette à garder (nuit par défaut, les autres sont dans les réglages). Tout ce qui suit est commité.
 
 ## Lancer
 
@@ -39,9 +39,17 @@ Tous les écrans suivent la direction validée par l'utilisateur. Repères dans 
 
 La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c709aa9` et menée en parallèle. Elle touche les mêmes fichiers : ne la fusionne pas sans l'accord de l'utilisateur.
 
+## Mise en ligne
+
+- Netlify, équipe `yacine-issad`, offre gratuite, projet `roque-echecs-h1tn`, adresse provisoire et non indexée. Réglages dans `netlify.toml`. Le jeu en ligne y est masqué.
+- Le déploiement est manuel (connecteur Netlify, depuis une copie propre du dépôt, jamais depuis un dossier qui contient `.env.local`). Chaque envoi entame le quota mensuel gratuit : vérifie avant avec `pnpm check` et les parcours.
+- `@netlify/plugin-nextjs` doit rester déclaré : sans lui, Netlify ne reconnaît pas Next.js et tout répond 404.
+- L'offre gratuite impose la pastille « Powered by Netlify ». Ne la masque pas : `--badge` (`globals.css`) lui réserve sa place quand elle est là.
+- Les projets `roque-chess` et `roque-realtime` de la même équipe sont vides et n'ont pas été créés par Claude Code : n'y touche pas sans l'accord de l'utilisateur.
+
 ## Pas encore là
 
-- **Mise en ligne** : rien n'est déployé. Il faut un hébergeur pour le site et un autre, capable de garder un processus Node ouvert, pour `apps/realtime`. Demande l'accord de l'utilisateur avant toute ressource.
+- **Serveur de jeu** : pas hébergé. Il faut un hébergeur capable de garder un processus Node ouvert pour `apps/realtime`. Demande l'accord de l'utilisateur avant toute ressource.
 - **Comptes** : demandent une base (Supabase envisagé). En dépendent : parties classées, pseudos, fil, clubs, messages, classements, tournois, blocage et signalement. `packages/database` et `supabase/` sont vides. Ces entrées restent masquées (`features.community`, `features.accounts`).
 - Détection de triche, parties par correspondance en ligne, mode spectateur présenté à l'écran.
 
@@ -53,7 +61,7 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 ## Vérifié
 
 - 156 tests unitaires, dont 19 sur le serveur de jeu. Types sans erreur.
-- 16 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, hors ligne, et 22 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les quatre palettes et en monochrome.
+- 18 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, hors ligne, et 22 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé, sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les quatre palettes et en monochrome.
 - Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
 - À l'œil : 360×800 à 1920×1080, sombre, clair, monochrome, français et anglais sur les écrans principaux.
 - Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).

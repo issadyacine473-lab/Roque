@@ -17,7 +17,7 @@ const dismiss = (id: number) => useToasts.setState(({ list }) => ({ list: list.f
 export function Toaster() {
   const list = useToasts((s) => s.list);
   return (
-    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(var(--tabbar)+16px)] z-50 flex flex-col items-center gap-2 sm:items-end">
+    <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-[calc(max(var(--tabbar),var(--badge))+16px)] z-50 flex flex-col items-center gap-2 sm:items-end">
       {list.map((t) => (
         <div key={t.id} className="pop pointer-events-auto flex max-w-sm items-center gap-3 rounded-lg bg-tip px-4 py-3 text-body text-tip-ink shadow-pop">
           <span className={cx(t.tone === 'danger' && 'font-medium')}>{t.text}</span>

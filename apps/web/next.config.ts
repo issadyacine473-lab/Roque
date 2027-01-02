@@ -41,6 +41,8 @@ const config: NextConfig = {
         headers: [
           { key: 'Content-Security-Policy', value: csp },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // The address on Netlify is a temporary one: search engines should not keep it.
+          ...(process.env.NETLIFY ? [{ key: 'X-Robots-Tag', value: 'noindex' }] : []),
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
