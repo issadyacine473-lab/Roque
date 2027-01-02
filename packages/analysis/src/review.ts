@@ -52,14 +52,14 @@ const other = (color: Color) => (color === 'w' ? 'b' : 'w') as Color;
 const side = (score: Score, color: Color) => (color === 'w' ? score : flip(score));
 
 /** One search per position, so that every number in a review comes from the same depth. */
-export function evaluateGame(engine: Engine, input: GameInput, options: { depth: number; onProgress?: (done: number, total: number) => void }): { result: Promise<Evaluated[] | null>; stop: () => void } {
+export function evaluateGame(engine: Engine, input: GameInput, options: { depth: number; /** Positions already evaluated at this depth, from a review that was stopped. */ known?: readonly Evaluated[]; onProgress?: (done: number, total: number, evaluations: readonly Evaluated[]) => void }): { result: Promise<Evaluated[] | null>; stop: () => void } {
   let stopped = false;
   let current: Search | null = null;
   const run = async (): Promise<Evaluated[] | null> => {
     const game = Game.fromUci(input.moves, { fen: input.startFen, chess960: input.chess960 });
     const total = game.ply + 1;
-    const out: Evaluated[] = [];
-    for (let ply = 0; ply < total; ply++) {
+    const out = [...(options.known ?? [])];
+    for (let ply = out.length; ply < total; ply++) {
       if (stopped) return null;
       const position = game.positionAt(ply);
       const turn = position.turn;
@@ -71,7 +71,7 @@ export function evaluateGame(engine: Engine, input: GameInput, options: { depth:
         if (stopped || !complete || !lines[0]) return null;
         out.push({ score: side(lines[0].score, turn), best: lines[0].pv[0] ?? null, line: lines[0].pv, second: lines[1] ? side(lines[1].score, turn) : null, depth: lines[0].depth });
       }
-      options.onProgress?.(ply + 1, total);
+      options.onProgress?.(ply + 1, total, out);
     }
     return out;
   };

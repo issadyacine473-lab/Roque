@@ -1,6 +1,6 @@
 import { Game, parseSan, Position } from '@roque/chess-core';
-import { afterAll, describe, expect, it } from 'vitest';
-import { decide, formatScore, parseInfo, PERSONAS, PERSONA_ORDER, reply, thinkingTime, traits, winPercent } from '../src/index.ts';
+import { afterAll, describe, expect, it, vi } from 'vitest';
+import { decide, Engine, formatScore, parseInfo, PERSONAS, PERSONA_ORDER, reply, thinkingTime, traits, winPercent } from '../src/index.ts';
 import { createNodeEngine } from '../src/node.ts';
 
 const engine = createNodeEngine();
@@ -29,6 +29,29 @@ describe('UCI client', () => {
   it('castles king-takes-rook in Chess960', async () => {
     const result = await engine.search({ fen: 'bbq1rkrn/pppppppp/8/8/8/8/PPPPPPPP/BBQ1RKRN w KQkq - 0 1', depth: 4, chess960: true, searchMoves: ['f1g1'] }).result;
     expect(result.best).toBe('f1g1');
+  });
+});
+
+describe('a silent engine', () => {
+  it('is given up instead of waited for', async () => {
+    vi.useFakeTimers();
+    let say = (_: string) => {};
+    const made = () => new Engine({ send: () => {}, close: () => {}, listen: (on) => { say = on; } });
+    const mute = made(), first = mute.search({ fen: 'x' }).result.catch((e: Error) => e.message);
+    vi.advanceTimersByTime(46_000);
+    expect(await first).toMatch(/answer/);
+    expect(mute.failed).toBe(true);
+    // Once started, a review that stops moving is given up too, but not one that reports.
+    const slow = made();
+    say('uciok'); say('readyok');
+    const second = slow.search({ fen: 'x', depth: 16 }).result.catch((e: Error) => e.message);
+    vi.advanceTimersByTime(50_000);
+    say('info string still here');
+    vi.advanceTimersByTime(50_000);
+    expect(slow.failed).toBe(false);
+    vi.advanceTimersByTime(15_000);
+    expect(await second).toMatch(/answer/);
+    vi.useRealTimers();
   });
 });
 

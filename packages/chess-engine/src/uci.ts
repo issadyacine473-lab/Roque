@@ -67,6 +67,9 @@ interface Job {
   cancelled: boolean;
 }
 
+/** Seconds without a word before an engine is given up: while it loads, then during a search nobody is watching. */
+const PATIENCE = { start: 45, search: 60 };
+
 /**
  * Serialises searches on one engine process. Starting a search never interrupts
  * another: callers stop what they no longer need.
@@ -78,13 +81,26 @@ export class Engine {
   private options = new Map<string, string>();
   private booted = false;
   private failure: Error | null = null;
+  private silence = 0;
+  // Counted in ticks, not by the clock: a phone that slept for an hour has not been waiting for an hour.
+  private readonly watch = setInterval(() => {
+    if (this.booted && (!this.active || this.active.onUpdate)) { this.silence = 0; return; }
+    this.silence += 5;
+    if (this.silence >= (this.booted ? PATIENCE.search : PATIENCE.start)) this.fail(new Error('the engine does not answer'));
+  }, 5000);
 
   constructor(private readonly transport: Transport, private readonly hash = 16) {
     transport.listen((line) => this.receive(line), (error) => this.fail(error));
     transport.send('uci');
+    (this.watch as { unref?: () => void }).unref?.();
   }
 
+  /** An engine that failed stays failed: start another one. */
+  get failed(): boolean { return this.failure !== null; }
+
   private receive(raw: string): void {
+    if (this.failure) return;
+    this.silence = 0;
     for (const line of raw.split('\n')) {
       if (line === 'uciok') {
         this.option('Hash', String(this.hash));
@@ -125,6 +141,7 @@ export class Engine {
 
   private fail(error: Error): void {
     this.failure = error;
+    clearInterval(this.watch);
     this.active?.reject(error);
     this.active = null;
     for (const job of this.queue.splice(0)) job.reject(error);

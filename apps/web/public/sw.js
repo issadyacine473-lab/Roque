@@ -8,6 +8,14 @@ async function keep(name, request, response) {
   return response;
 }
 
+/** A server that stumbles is asked a second time. */
+async function load(request) {
+  const first = await fetch(request.clone()).catch(() => null);
+  if (first && first.status < 500) return first;
+  await new Promise((done) => setTimeout(done, 400));
+  return fetch(request);
+}
+
 /** A page and every script, style and font it names. */
 async function prepare(path) {
   const response = await fetch(path, { credentials: 'same-origin' });
@@ -32,15 +40,16 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
-      try { return await keep(PAGES, url.pathname, await fetch(request)); } catch {
-        return (await caches.match(url.pathname)) ?? (await caches.match('/home')) ?? Response.error();
+      const held = () => caches.match(url.pathname);
+      try { const response = await fetch(request); return (response.status >= 500 && (await held())) || (await keep(PAGES, url.pathname, response)); } catch {
+        return (await held()) ?? (await caches.match('/home')) ?? Response.error();
       }
     })());
     return;
   }
   // Names carry a hash or a version: one copy is good for ever.
   if (/^\/(_next\/static|engine|icons|brand)\//.test(url.pathname)) {
-    event.respondWith((async () => (await caches.match(request)) ?? keep(FILES, request, await fetch(request)))());
+    event.respondWith((async () => (await caches.match(request)) ?? keep(FILES, request, await load(request)))());
     return;
   }
   if (url.pathname.startsWith('/data/')) {

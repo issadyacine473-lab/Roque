@@ -1,6 +1,6 @@
 'use client';
 
-import { evaluateGame, review as makeReview, REVIEW_VERSION, type Review } from '@roque/analysis';
+import { evaluateGame, review as makeReview, REVIEW_VERSION, type Evaluated, type Review } from '@roque/analysis';
 import { addMove, createTree, Game, mainline, nodeAt, parsePgn, parseUci, Position, promoteNode, removeNode, writePgn, type GameTree, type Move } from '@roque/chess-core';
 import { create } from 'zustand';
 import { engine } from '@/lib/engine';
@@ -43,16 +43,21 @@ export async function storedReview(id: string): Promise<Review | null> {
   return row?.version === REVIEW_VERSION ? (row.data as Review) : null;
 }
 
+/** What the last reviews had worked out when they were stopped: the next screen goes on from there. */
+const begun = new Map<string, readonly Evaluated[]>();
+
 /** Runs and stores the review of one game. Resolves to null when stopped. */
 export function reviewGame(record: GameRecord, depth: number, onProgress?: (done: number, total: number) => void): { result: Promise<Review | null>; stop: () => void } {
   const input = { startFen: record.startFen, chess960: record.chess960, moves: record.moves, clocks: record.clocks };
-  const run = evaluateGame(engine(), input, { depth, onProgress });
+  const key = `${record.id} ${depth}`;
+  const run = evaluateGame(engine(), input, { depth, known: begun.get(key), onProgress(done, total, evaluations) { begun.set(key, evaluations); onProgress?.(done, total); } });
   const result = run.result.then(async (evaluations) => {
     if (!evaluations) return null;
     const standard = record.startFen === Position.initial().toFen();
     const book = standard ? await openingBook().then((b) => identify(b, record.moves).ply, () => 0) : 0;
     const made = makeReview({ ...input, book }, evaluations);
     for (const e of made.evaluations) e.line = e.line.slice(0, 12);
+    begun.clear();
     await (await database()).put('analyses', { id: record.id, at: Date.now(), version: REVIEW_VERSION, data: made });
     await cardsFromReview(record, made);
     notifyStorage();
@@ -124,7 +129,8 @@ export const analysis = {
     bump();
   },
 
-  async run(depth: number) {
+  /** A second try with a fresh engine costs nothing: what was worked out is kept. */
+  async run(depth: number, tries = 2) {
     const { game } = get();
     if (!game || get().running) return;
     set({ running: { done: 0, total: game.moves.length + 1 }, failed: false });
@@ -133,7 +139,11 @@ export const analysis = {
     try {
       const review = await mine.result;
       if (job === mine) bump({ running: null, review: review ?? get().review });
-    } catch { if (job === mine) set({ running: null, failed: true }); }
+    } catch {
+      if (job !== mine) return;
+      set({ running: null, failed: tries <= 1 });
+      if (tries > 1) void analysis.run(depth, tries - 1);
+    }
   },
   stop() { halt(); set({ running: null }); },
 

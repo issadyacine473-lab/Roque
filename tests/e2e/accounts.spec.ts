@@ -76,8 +76,7 @@ test('an account brings its games to another device, can be recovered and erased
     const db = await new Promise<IDBDatabase>((ok, no) => { const open = indexedDB.open('roque'); open.onsuccess = () => ok(open.result); open.onerror = () => no(open.error); });
     await new Promise((ok) => { const tx = db.transaction('games', 'readwrite'); tx.objectStore('games').put({ id: 'kept', source: 'computer', playedAt: Date.now(), startFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', chess960: false, moves: ['e2e4', 'e7e5'], clocks: [], timeControl: '5+0', category: 'blitz', rated: false, white: { name: 'Toi' }, black: { name: 'Elena' }, you: 'w', result: '1-0', reason: 'resignation' }); tx.oncomplete = ok; });
   });
-  await a.goto('/home');
-  await a.waitForResponse((r) => r.url().includes('/rpc/vault_push') && r.ok());
+  await Promise.all([a.waitForResponse((r) => r.url().includes('/rpc/vault_push') && r.ok()), a.goto('/home')]);
 
   // Password forgotten on the other device: the code opens the account, and replaces the password.
   await b.goto('/account?mode=in');

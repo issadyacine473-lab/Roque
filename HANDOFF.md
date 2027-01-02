@@ -18,7 +18,7 @@ pnpm build:e2e && pnpm test:e2e
 
 - Règles complètes, Chess960 compris (`chess-core`), vérifiées par perft.
 - Partie contre l'ordinateur (huit adversaires, Stockfish dans un Web Worker) et à deux sur le même appareil.
-- Analyse : import PGN, revue de partie, notes, variantes, éditeur de position.
+- Analyse (ouvrir une partie terminée lance sa revue toute seule ; une revue arrêtée reprend où elle en était, `begun` dans `features/analysis/store.ts`) : import PGN, revue de partie, notes, variantes, éditeur de position.
 - En ligne : recherche, invitation par lien, pendules serveur, nulle, coupure et reprise, revanche, parties en plusieurs jours, spectateurs. Invités en amical, comptes en classé (Glicko-2).
 - Comptes : pseudo, mot de passe, code de secours, sans e-mail. Synchronisation entre appareils, export, suppression. `/account`, `/community` (amis, fil, en direct), `/rankings`, `/notifications`, `/player/[name]` (suivre, défier, bloquer, signaler), `/privacy`.
 - Tout cela est visible si `NEXT_PUBLIC_SUPABASE_URL` et sa clé publique sont définis. Code : `stores/online.ts`, `lib/supabase.ts`, `lib/sync.ts`, `features/people`, `features/account`. Serveur : voir `docs/ARCHITECTURE.md`.
@@ -28,6 +28,7 @@ pnpm build:e2e && pnpm test:e2e
 - Recherche (Ctrl K) : pages, actions, adversaires, leçons, finales, parties célèbres et ouvertures (`components/shell/palette-more.ts`).
 - Un indice ne coûte plus de points : l'exercice ne compte simplement pas (`helped` dans `useSolver`).
 - Hors ligne après une première visite (`public/sw.js`).
+- Pannes : un moteur muet est abandonné puis relancé (`packages/chess-engine/src/uci.ts`, `lib/engine.ts`), et un script perdu en route recharge la page une fois (`RELOAD` dans `lib/prepaint.ts` ; rien dans `<head>`, l'hébergeur y ajoute ses notes).
 - ROQUE DNA (`/profile/dna`), page de méthode, réglages, quinze collections d'échiquier, français et anglais.
 
 ## Interface
@@ -49,7 +50,7 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 - Netlify, équipe `yacine-issad`, offre gratuite, projet `roque-echecs-h1tn`, adresse provisoire et non indexée. Réglages dans `netlify.toml`.
 - Le déploiement est manuel (connecteur Netlify, depuis une copie propre du dépôt, jamais depuis un dossier qui contient `.env.local`). Chaque envoi entame le quota mensuel gratuit : vérifie avant avec `pnpm check` et les parcours.
 - `@netlify/plugin-nextjs` doit rester déclaré : sans lui, Netlify ne reconnaît pas Next.js et tout répond 404.
-- L'offre gratuite impose la pastille « Powered by Netlify ». Ne la masque pas : `--badge` (`globals.css`) lui réserve sa place quand elle est là.
+- L'offre gratuite impose la pastille « Powered by Netlify » aux équipes créées depuis le 30 octobre 2026, ce qui est le cas de celle-ci. L'utilisateur veut la retirer : il faut une offre payante, une équipe plus ancienne ou un autre hébergeur, à lui de choisir. Ne la masque pas en CSS : `--badge` (`globals.css`) lui réserve sa place quand elle est là.
 - Les projets `roque-chess` et `roque-realtime` de la même équipe sont vides et n'ont pas été créés par Claude Code : n'y touche pas sans l'accord de l'utilisateur.
 
 - Supabase, projet gratuit `roque` (`sqwwivnsztqtznibfoql`, Paris) : base et fonction `play`. Limites de l'offre gratuite : 500 000 appels par mois, 200 connexions simultanées, et mise en pause après une semaine sans activité.
@@ -67,8 +68,8 @@ La branche `antigravity/ui-redesign` est une autre refonte, partie du commit `c7
 
 ## Vérifié
 
-- 166 tests unitaires, dont 23 sur le serveur de jeu. Types sans erreur.
-- 27 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, comptes, partie classée entre amis, spectateur, correspondance, synchronisation, code de secours, suppression, hors ligne, et 27 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé (aussi en 360×640, 844×390 et 768×1024), sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
+- 167 tests unitaires, dont 23 sur le serveur de jeu. Types sans erreur.
+- 31 parcours Playwright sur la version de production : partie contre l'ordinateur, premier lancement, première victoire, jeu en ligne à deux navigateurs, comptes, partie classée entre amis, spectateur, correspondance, synchronisation, code de secours, suppression, hors ligne, et 27 écrans en téléphone et ordinateur, sombre et clair, sans débordement, sans erreur de console, sans objet coupé (aussi en 360×640, 844×390 et 768×1024), sans bouton recouvert et sans défaut relevé par axe (WCAG 2.2 AA). Contrastes vérifiés dans les cinq palettes, en sombre et en clair.
 - Première visite sur téléphone lent simulé (processeur ÷4, 1,6 Mb/s) : LCP 0,7 à 0,8 s, CLS 0.
 - À l'œil : 360×800 à 1920×1080, sombre, clair, français et anglais sur les écrans principaux.
 - Jamais vérifié : vrai lecteur d'écran, vrais téléphones, Safari et Firefox, serveur de jeu sous charge, workflow `.github/workflows/ci.yml` (il se lance sur `main` et les pull requests).

@@ -7,7 +7,7 @@ import type { PersonaId } from '@roque/chess-engine';
 import { Cpu, Download, MoreHorizontal, Pencil, Play, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Shape } from '@roque/ui/board';
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button';
 import { cardClass } from '@/components/ui/Card';
@@ -80,6 +80,10 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const path = useMemo(() => pathTo(tree.root, at), [tree, at, revision]); // eslint-disable-line react-hooks/exhaustive-deps
   const ply = node.ply - tree.root.ply;
   const busy = useLineBlocked(useMemo(() => [tree.root, ...path, ...mainline(tree.root)].map((n) => n.position), [tree, path, revision])); // eslint-disable-line react-hooks/exhaustive-deps
+  // Opening a finished game is asking for its review: it starts by itself, and can be stopped.
+  const waiting = mode === 'game' && game !== null && game.id === id && !review && !busy && game.moves.length > 1;
+  const starting = useRef<string | null>(null);
+  useEffect(() => { if (!waiting || starting.current === id) return; starting.current = id; void analysis.run(useSettings.getState().reviewDepth); }, [waiting, id]);
   const onMain = path.every((n, i) => (i ? path[i - 1]! : tree.root).children[0] === n);
   const line = useMemo(() => { const out = [...path]; for (let n = node.children[0]; n; n = n.children[0]) out.push(n); return out; }, [path, node, revision]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = useCallback((next: number) => { setDemo(null); analysis.go(next <= 0 ? '' : (line[Math.min(next, line.length) - 1]?.id ?? '')); }, [line]);
@@ -111,7 +115,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
 
   const position: Position = demo && demoLine && demo.step ? demoLine.positions[demo.step - 1]! : demo && demoBase ? demoBase.position : node.position;
   const shownMove: Move | null = demo ? (demo.step ? demoLine!.moves[demo.step - 1]! : null) : node.move;
-  const { live, failed: engineFailed } = useEngineLines(position, { enabled: engineOn && !busy && !running, depth: engineDepth, count: engineLines, chess960: tree.chess960 });
+  const { live, failed: engineFailed, retry } = useEngineLines(position, { enabled: engineOn && !busy && !running, depth: engineDepth, count: engineLines, chess960: tree.chess960 });
   const score: Score | null = live?.lines[0]?.score ?? (demo ? null : (evaluated?.score ?? null));
   const mated = position.isCheckmate() ? position.turn : null;
   const orientation: Color = (game?.you === 'b') !== flipped ? 'b' : 'w';
@@ -166,7 +170,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
           </span>
         )}
       </div>
-      {busy ? <p className="text-small text-ink-3">{t.analysis.locked} {t.analysis.lockedHint}</p> : engineFailed ? <p role="alert" className="text-small text-danger">{t.computer.engineFailed}. {t.computer.engineFailedHint}</p> : engineOn && (
+      {busy ? <p className="text-small text-ink-3">{t.analysis.locked} {t.analysis.lockedHint}</p> : engineFailed ? <div className="flex items-center justify-between gap-3"><p role="alert" className="text-small text-danger">{t.computer.engineFailed}. {t.computer.engineFailedHint}</p><Button size="sm" onClick={retry}>{t.common.retry}</Button></div> : engineOn && (
         <ol style={{ minHeight: position.hasLegalMove() ? engineLines * 28 : 0 }}>
           {live?.lines.map((l, i) => <EngineLine key={i} position={position} score={l.score} pv={l.pv} onPick={(index) => { if (demo) return; const end = analysis.insert(at, l.pv.slice(0, index + 1)); analysis.go(end); }} />)}
         </ol>
