@@ -11,7 +11,7 @@ export type BannerId = 'cut' | 'knight' | 'board' | 'crown' | 'salmon';
 
 export interface Settings {
   appearance: 'dark' | 'light' | 'system';
-  /** Grounds, objects and board share one hue, or none: black and white is the default. */
+  /** Grounds, objects and board share one hue; the default is black and white with a touch of salmon, `mono` has no colour at all. */
   palette: PaletteId;
   /** Shown on your own screens, and to others until an account takes over. */
   name: string;
@@ -50,7 +50,7 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  appearance: 'dark', palette: 'mono', name: '', avatar: 'n.w.ink',
+  appearance: 'dark', palette: 'ink', name: '', avatar: 'n.w.ink',
   theme: 'original', tones: 'board', banner: 'cut', pieces: 'roque', coordinates: true, targets: true, animation: 'normal', accent: 'theme', sound: true, volume: 0.6, haptics: true,
   premoves: true, autoQueen: false, confirmResign: true, reduceMotion: false, panel: 'right', chat: true, reactions: true,
   sidebar: 'expanded', control: '3+2', rated: false, color: 'random', opponent: 'elena', engineOn: true, engineDepth: 20, engineLines: 3, reviewDepth: 16, level: 'standard',
@@ -73,10 +73,10 @@ export const useSettings = create<Store>()(
       // Version 3 swapped emerald for salmon.
       if ((s.accent as string) === 'emerald') s.accent = 'salmon';
       if ((s.banner as string) === 'emerald') s.banner = 'salmon';
-      // Version 4 made black and white the default, in every light. It used to be an appearance of its own, and night the default.
+      // Version 4 made black and white lead, in place of night. Monochrome, an appearance until then, became a palette.
       if (version < 4) {
         if ((s.appearance as string) === 'mono') { s.appearance = 'dark'; s.palette = 'mono'; if (s.theme === 'competition') s.theme = 'original'; }
-        if (!s.palette || s.palette === 'night') s.palette = 'mono';
+        else if (!s.palette || s.palette === 'night') s.palette = 'ink';
       }
       return s;
     },
@@ -95,7 +95,7 @@ const ACCENTS = { salmon: 'rgb(255 149 128 / .62)', gold: 'rgb(226 190 104 / .7)
 /** Mirrors settings onto <html>, where the pre-paint script will find them next time. */
 export function applySettings(s: Settings): void {
   const root = document.documentElement;
-  const own = s.theme === 'original' || !(s.theme in THEMES) ? PALETTE_BOARDS[s.palette] ?? PALETTE_BOARDS.mono : THEMES[s.theme];
+  const own = s.theme === 'original' || !(s.theme in THEMES) ? PALETTE_BOARDS[s.palette] ?? PALETTE_BOARDS.ink : THEMES[s.theme];
   const vars = { ...themeVars(own, s.tones === 'board' ? undefined : THEMES[s.tones]) };
   if (s.accent !== 'theme') vars['--sq-select'] = ACCENTS[s.accent];
   for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);

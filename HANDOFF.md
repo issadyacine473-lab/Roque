@@ -2,7 +2,7 @@
 
 Mis à jour le 2 janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone. Couleurs tranchées : noir et blanc par défaut, les autres palettes restent dans les réglages. Tout ce qui suit est commité.
+Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone. Couleurs tranchées : le noir et blanc domine, avec des touches de couleur ; les autres palettes restent dans les réglages. Tout ce qui suit est commité.
 
 ## Lancer
 

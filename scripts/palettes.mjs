@@ -5,11 +5,12 @@ import { writeFileSync } from 'node:fs';
 const SALMON = ['#ffc0b1', '#ff9580', '#cf6852', '#a84834', '#ffe4dd', '#c25f4a', '#6b2a1c'];
 /** hue and strength of the tint, lift of the darkest tones, then the objects (see cast.tsx), the accent and the accent as text by day. */
 const PALETTES = {
-  // Black and white alone: states are told by weight, fill and words. The chroma is a trace, enough to take the blue out of the greys.
+  // The default: black and white lead, salmon marks what matters. The chroma is a trace, enough to take the blue out of the greys.
+  ink: { hue: 0, chroma: 1e-7, lift: 0, cast: ['#ffffff', '#dedede', '#9c9c9c', '#676767', '#ffffff', '#858585', '#3c3c3c'], accent: SALMON, day: '#a63c28' },
+  // Black and white alone: states are told by weight, fill and words.
   mono: { hue: 0, chroma: 1e-7, lift: 0, mono: true, cast: ['#ffffff', '#dedede', '#9c9c9c', '#676767', '#ffffff', '#858585', '#3c3c3c'], accent: ['#d0d0d0', '#ababab', '#828282', '#5e5e5e', '#ececec', '#777777', '#3a3a3a'] },
   night: { hue: 272, chroma: 0.036, lift: 0.03, cast: ['#ffffff', '#dde2ef', '#8594c0', '#53628f', '#ffffff', '#7f8bb0', '#333e63'], accent: SALMON, day: '#a63c28' },
   plum: { hue: 340, chroma: 0.034, lift: 0.03, cast: ['#ffffff', '#ecdfe5', '#b08aa3', '#7b566f', '#ffffff', '#a3859a', '#4c3345'], accent: ['#ffc6c0', '#ff9a92', '#cc6270', '#9c4155', '#ffe5e2', '#c25c66', '#612536'], day: '#a3364a' },
-  ink: { hue: 0, chroma: 0, lift: 0, cast: ['#ffffff', '#dedee1', '#9b9ba2', '#66666e', '#ffffff', '#85858c', '#3c3c42'], accent: SALMON, day: '#a63c28' },
   clay: { hue: 50, chroma: 0.014, lift: 0.02, cast: ['#fffdf9', '#eee2d6', '#b39a88', '#80685a', '#ffffff', '#a8917f', '#4d3c32'], accent: ['#ffbf9f', '#ff8f66', '#cb6040', '#9d4228', '#ffe3d3', '#bf5a3c', '#63271a'], day: '#9e3f16' },
 };
 

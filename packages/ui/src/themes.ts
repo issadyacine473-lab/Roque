@@ -101,8 +101,8 @@ export const THEMES = {
 
 /** The ROQUE board of each palette: squares, feet and dark side share its hue. */
 export const PALETTE_BOARDS = {
-  mono: {
-    id: 'mono', light: '#EDEDED', dark: '#868686', last: 'rgb(178 178 178 / .8)', select: 'rgb(178 178 178 / .8)', ring: '#0A0A0A',
+  ink: {
+    id: 'ink', light: '#EDEDED', dark: '#868686', last: 'rgb(255 149 128 / .5)', select: 'rgb(255 149 128 / .72)',
     white: { fill: '#FFFFFF', line: '#131313', mark: '#131313' }, black: { fill: '#1B1B1B', line: '#000000', mark: '#A1A1A1' },
     split: { white: split('#FFFFFF', '#E7E7E7', '#B3B3B3', '#808080', '#0B0B0B', '#FFFFFF', '#D8D8D8'), black: split('#3E3E3E', '#1E1E1E', '#121212', '#070707', '#000000', '#868686', '#353535') },
   },
@@ -116,15 +116,15 @@ export const PALETTE_BOARDS = {
     white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#3B2037', line: '#070308', mark: '#B388AA' },
     split: { white: split('#FFFFFF', '#F1E6EB', '#C4A3B7', '#86627A', '#1C0E19', '#FFFFFF', '#E3CBD9'), black: split('#66405E', '#3B2037', '#2A1527', '#150914', '#070308', '#B388AA', '#573550') },
   },
-  ink: {
-    id: 'ink', light: '#EDEDEF', dark: '#85858D', last: 'rgb(255 149 128 / .5)', select: 'rgb(255 149 128 / .72)',
-    white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#1F1F23', line: '#000000', mark: '#A1A1A8' },
-    split: { white: split('#FFFFFF', '#E8E8EB', '#B0B0B7', '#77777F', '#0B0B0D', '#FFFFFF', '#D8D8DE'), black: split('#44444B', '#1F1F23', '#131315', '#070708', '#000000', '#8D8D95', '#38383E') },
-  },
   clay: {
     id: 'clay', light: '#F2E8DD', dark: '#B09381', last: 'rgb(255 143 102 / .5)', select: 'rgb(255 143 102 / .72)',
     white: { fill: '#FFFFFF', line: '#16181C', mark: '#16181C' }, black: { fill: '#35261E', line: '#060302', mark: '#B59A89' },
     split: { white: split('#FFFEFB', '#F1E6DB', '#C9AE9B', '#8E7363', '#1C110B', '#FFFFFF', '#E6D2C4'), black: split('#5F4A3E', '#35261E', '#241811', '#130B07', '#060302', '#9C8070', '#4B372B') },
+  },
+  mono: {
+    id: 'mono', light: '#EDEDED', dark: '#868686', last: 'rgb(178 178 178 / .8)', select: 'rgb(178 178 178 / .8)', ring: '#0A0A0A',
+    white: { fill: '#FFFFFF', line: '#131313', mark: '#131313' }, black: { fill: '#1B1B1B', line: '#000000', mark: '#A1A1A1' },
+    split: { white: split('#FFFFFF', '#E7E7E7', '#B3B3B3', '#808080', '#0B0B0B', '#FFFFFF', '#D8D8D8'), black: split('#3E3E3E', '#1E1E1E', '#121212', '#070707', '#000000', '#868686', '#353535') },
   },
 } satisfies Record<string, BoardTheme>;
 export type PaletteId = keyof typeof PALETTE_BOARDS;

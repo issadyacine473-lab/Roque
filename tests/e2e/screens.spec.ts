@@ -10,7 +10,7 @@ const cropped = (page: Page) => page.evaluate(() => [...document.querySelectorAl
   return a.left < b.left || a.right > b.right + 0.5 || a.top < b.top - 0.5 || a.bottom > b.bottom + 0.5 ? [`${Math.round(a.width)}x${Math.round(a.height)} ${svg.getAttribute('class')}`] : [];
 }));
 
-for (const palette of ['night', 'plum', 'ink', 'clay']) test(`colours stay readable in ${palette}`, async ({ browser }) => {
+for (const palette of ['night', 'plum', 'clay', 'mono']) test(`colours stay readable in ${palette}`, async ({ browser }) => {
   test.setTimeout(90_000);
   const { page } = await visitor(browser, PHONE), found: string[] = [];
   await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -27,7 +27,7 @@ export const viewport: Viewport = { themeColor: '#0a0a0a', colorScheme: 'dark li
 export default async function RootLayout({ children, params }: { children: ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return (
-    <html lang={locale} data-theme="dark" data-palette="mono" className={`${sans.variable} ${mono.variable}`} style={themeVars(PALETTE_BOARDS.mono)} suppressHydrationWarning>
+    <html lang={locale} data-theme="dark" data-palette="ink" className={`${sans.variable} ${mono.variable}`} style={themeVars(PALETTE_BOARDS.ink)} suppressHydrationWarning>
       {/* First in the body, not in the head: hosts add their own notes to the head, and React then redraws the whole page. */}
       <body><script dangerouslySetInnerHTML={{ __html: PREPAINT }} /><I18nProvider locale={isLocale(locale) ? locale : 'fr'}>{children}</I18nProvider></body>
     </html>
