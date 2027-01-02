@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { DESKTOP, move, PHONE, visitor } from './helpers.ts';
 
 test('a friend joins by link, drops out, comes back, resigns and takes a rematch', async ({ browser }) => {
+  test.setTimeout(90_000);
   const host = await visitor(browser, DESKTOP), guest = await visitor(browser, PHONE), a = host.page, b = guest.page;
   await a.goto('/play/friend');
   await a.getByRole('radio', { name: 'Blancs' }).check({ force: true });
@@ -18,7 +19,8 @@ test('a friend joins by link, drops out, comes back, resigns and takes a rematch
   await a.getByRole('button', { name: 'Proposer la nulle' }).filter({ visible: true }).click();
   await b.getByRole('button', { name: 'Refuser' }).filter({ visible: true }).click();
   await b.goto('about:blank');
-  await expect(a.getByText(/réclamable/)).toBeVisible();
+  // Nobody is called absent before twenty seconds without news.
+  await expect(a.getByText(/réclamable/)).toBeVisible({ timeout: 40_000 });
   // The engine stays off while the game runs.
   const other = await a.context().newPage();
   await other.goto('/analysis');

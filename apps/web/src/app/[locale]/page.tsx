@@ -4,7 +4,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Knight } from '@/components/ui/Knight';
 import { Logo } from '@/components/ui/Logo';
 import { Relief } from '@/components/ui/Relief';
-import { Stage } from '@/components/ui/Stage';
+import { Pair, Stage } from '@/components/ui/Stage';
 import { Toaster } from '@/components/ui/Toast';
 import { Colours } from '@/features/landing/Colours';
 import { HeroPuzzle } from '@/features/landing/HeroPuzzle';
@@ -15,6 +15,7 @@ import { ENDGAMES } from '@/features/training/content/endgames';
 import { CLASSICS } from '@/features/training/content/history';
 import { LESSONS } from '@/features/training/content/lessons';
 import { messagesFor } from '@/i18n/config';
+import { features } from '@/lib/env';
 import { cx } from '@/lib/cx';
 import openings from '../../../public/data/openings.json';
 import puzzles from '../../../public/data/puzzles/index.json';
@@ -34,7 +35,7 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
   const foot = [
     [l.footer.play, [[l.computer, '/play/computer'], [l.local, '/play/local'], [l.nav.board, '/settings']]],
     [l.footer.learn, [[t.nav.training, '/training'], [t.nav.openings, '/openings'], [t.nav.analysis, '/analysis']]],
-    [l.footer.more, [[t.method.title, '/method'], [l.source, '/licences'], [l.settings, '/settings']]],
+    [l.footer.more, [[t.method.title, '/method'], [t.legal.title, '/privacy'], [l.source, '/licences'], [l.settings, '/settings']]],
   ] as const;
   return (
     <div className="landing">
@@ -61,6 +62,12 @@ export default async function Landing({ params }: { params: Promise<{ locale: st
             <HeroPuzzle />
           </section>
           <section id="play" className="scroll-mt-24"><div className="mb-8 desk:mb-12"><h2 className={cx(H2, 'max-w-[18ch]')}>{l.rivals}</h2><p className={P}>{l.rivalsText}</p></div><Rivals /></section>
+          {features.online && (
+            <section className="duo items-center">
+              <Stage className="poster"><Pair type="n" /></Stage>
+              <div className="grid justify-items-start gap-8"><div><h2 className={H2}>{l.people}</h2><p className={P}>{l.peopleText}</p></div><div className="flex flex-wrap gap-2 max-sm:grid max-sm:w-full"><ButtonLink href="/play/friend" variant="secondary" size="xl">{l.peopleGo}</ButtonLink><ButtonLink href="/account" variant="secondary" size="xl">{t.account.create}</ButtonLink></div></div>
+            </section>
+          )}
           <section id="review" className="scroll-mt-24"><Moments classic={CLASSICS.find((c) => c.id === 'opera')!} /></section>
           <section id="learn" className="grid scroll-mt-24 items-center gap-8 side:grid-cols-2 desk:grid-cols-2 desk:gap-16">
             <div className="grid justify-items-start gap-8"><div><h2 className={H2}>{l.learn}</h2><p className={P}>{l.learnText}</p></div><ButtonLink href="/training" variant="secondary" size="xl" className="max-sm:w-full">{l.learnGo}</ButtonLink></div>

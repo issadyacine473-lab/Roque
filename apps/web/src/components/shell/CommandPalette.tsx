@@ -2,7 +2,7 @@
 
 import { PERSONA_ORDER, PERSONAS } from '@roque/chess-engine';
 import { THEME_IDS } from '@roque/ui/themes';
-import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, Users, type LucideIcon } from 'lucide-react';
+import { Bell, Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, UserRound, Users, type LucideIcon } from 'lucide-react';
 import { Symbol } from '@roque/ui/brand';
 import { Icon, type IconName } from '@roque/ui/icons';
 import { useRouter } from 'next/navigation';
@@ -10,6 +10,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useT } from '@/i18n';
 import { LOCALE_COOKIE } from '@/i18n/config';
 import { cx } from '@/lib/cx';
+import { features } from '@/lib/env';
+import { hasAccount } from '@/lib/supabase';
 import { useSettings } from '@/stores/settings';
 import { PRIMARY, SOCIAL } from './destinations';
 import { library, type Entry } from './palette-more';
@@ -71,6 +73,7 @@ function PaletteBody() {
       ...[...PRIMARY, ...SOCIAL].map(({ key, href, icon }) => ({ id: href, group: t.palette.pages, label: t.nav[key], icon, run: go(href) })),
       { id: '/profile', group: t.palette.pages, label: t.nav.profile, icon: 'profile', run: go('/profile'), words: 'dna' },
       { id: '/settings', group: t.palette.pages, label: t.nav.settings, icon: Settings, run: go('/settings') },
+      ...(features.online ? [{ id: '/notifications', group: t.palette.pages, label: t.nav.notifications, icon: Bell, run: go('/notifications') }, { id: '/account', group: t.palette.pages, label: t.account.title, icon: UserRound, run: go(hasAccount() ? '/settings' : '/account'), words: t.account.signIn }, { id: 'friend', group: t.palette.actions, label: t.arenaPlay.friend, icon: Users, run: go('/play/friend') }] : []),
       { id: '/profile/dna', group: t.palette.pages, label: t.dna.title, icon: 'target', run: go('/profile/dna') },
       { id: '/profile/games', group: t.palette.pages, label: t.you.historyAll, icon: 'retry', run: go('/profile/games') },
       { id: '/training/rush', group: t.palette.pages, label: t.training.rush, icon: 'blitz', run: go('/training/rush') },

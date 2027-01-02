@@ -15,7 +15,7 @@ const lost = { ok: false, code: 'network' } as const;
 /** Takes the account's name and face on this device, then brings its games. */
 async function settleIn(): Promise<void> {
   const profile = await rpc<Profile | null>('my_profile');
-  if (profile) useSettings.getState().set({ name: profile.name, ...(profile.avatar && { avatar: profile.avatar }) });
+  if (profile) useSettings.getState().set({ name: profile.name, rated: true, ...(profile.avatar && { avatar: profile.avatar }) });
   void reconnect();
   void sync();
 }

@@ -33,8 +33,8 @@ export function OnlineBridge() {
   const invitation = playing && running ? undefined : incoming[0], waiting = outgoing?.to && path !== '/play/online' ? outgoing : null;
   const line = (c: NonNullable<typeof invitation>) => [controlText(t, c.setup.timeControl), c.setup.rated ? t.quick.rated : t.quick.casual, c.from.rating !== undefined && c !== outgoing && `${c.from.provisional ? '≈ ' : ''}${c.from.rating}`].filter(Boolean).join(', ');
   if (invitation) return (
-    <Bar><PlayerAvatar name={invitation.from.name} avatar={invitation.from.avatar} size={40} /><p className="grid min-w-0 flex-1"><span className="truncate font-semibold">{t.people.invites(nameOf(t, invitation.from))}</span><span className="truncate text-small text-ink-2">{line(invitation)}</span></p>
-      <Button size="sm" variant="quiet" onClick={() => online.decline(invitation.id)}>{t.friend.decline}</Button><Button size="sm" variant="primary" onClick={() => void online.accept(invitation.id)}>{t.friend.accept}</Button></Bar>
+    <Bar className="flex-wrap"><PlayerAvatar name={invitation.from.name} avatar={invitation.from.avatar} size={40} /><p className="grid min-w-0 flex-1 basis-40"><span className="truncate font-semibold">{t.people.invites(nameOf(t, invitation.from))}</span><span className="truncate text-small text-ink-2">{line(invitation)}</span></p>
+      <span className="grid grow grid-cols-2 gap-2"><Button onClick={() => online.decline(invitation.id)}>{t.friend.decline}</Button><Button variant="primary" onClick={() => void online.accept(invitation.id)}>{t.friend.accept}</Button></span></Bar>
   );
   if (running && path !== '/play/online') return (
     <button type="button" onClick={() => router.push(`/play/online?id=${running.id}`, { transitionTypes: ['game'] })} className={`${place} flex h-12 items-center justify-between rounded-full bg-brand px-5 font-semibold text-brand-ink shadow-pop desk:w-80`}><span>{t.online.running}</span><span>{t.online.back}</span></button>
@@ -44,4 +44,4 @@ export function OnlineBridge() {
 }
 
 const place = 'fixed inset-x-4 top-[calc(64px+env(safe-area-inset-top))] z-40 mx-auto max-w-sm desk:bottom-6 desk:left-auto desk:right-6 desk:top-auto desk:mx-0';
-const Bar = ({ children }: { children: ReactNode }) => <div role="status" className={`${place} flex min-h-16 items-center gap-3 rounded-lg bg-raised p-3 shadow-pop desk:w-[25rem] desk:max-w-none`}>{children}</div>;
+const Bar = ({ children, className = '' }: { children: ReactNode; className?: string }) => <div role="status" className={`${place} ${className} flex min-h-16 items-center gap-3 rounded-lg bg-raised p-3 shadow-pop desk:w-[25rem] desk:max-w-none`}>{children}</div>;

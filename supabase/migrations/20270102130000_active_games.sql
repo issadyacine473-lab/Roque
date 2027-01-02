@@ -16,3 +16,6 @@ begin
 end $$;
 revoke all on function public.srv_member(text, uuid) from public, anon, authenticated;
 grant execute on function public.srv_member(text, uuid) to service_role;
+
+-- The face shown beside the board is the one its owner chose.
+create or replace function public.srv_profile(u text) returns jsonb language sql stable security definer set search_path = '' as $$ select jsonb_build_object('name', p.name, 'avatar', p.avatar, 'ratings', private.rating_of(p.id)) from private.members m join private.profiles p on p.id = m.user_id where m.id = u $$;

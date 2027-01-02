@@ -54,7 +54,7 @@ export function ProfileView() {
       </Banner>
       <Online />
       {own ? <Body own={own} /> : <div className="h-[900px]" aria-busy="true" />}
-      <p className="mt-9 text-small text-ink-3">{t.me.privacy}</p>
+      <Privacy />
       <EditProfile open={editing} onClose={() => setEditing(false)} feats={{ wins: medal('wins'), streak: medal('streak') }} />
     </div>
   );
@@ -73,6 +73,11 @@ function Online() {
       <div className="flex gap-2">{!rated.length && <ButtonLink href="/play?foe=online" variant="primary">{t.front.play}</ButtonLink>}<ButtonLink href={playerHref(me?.name || name)}>{t.account.public}</ButtonLink></div>
     </section>
   );
+}
+
+function Privacy() {
+  const t = useT(), signedIn = useIdentity((s) => s.signedIn);
+  return signedIn === null ? null : <p className="mt-9 text-small text-ink-3">{signedIn ? `${t.account.synced}.` : t.me.privacy}</p>;
 }
 
 const TABS = ['summary', 'games', 'stats', 'medals'] as const;

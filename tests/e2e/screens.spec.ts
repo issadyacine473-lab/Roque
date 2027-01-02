@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { DESKTOP, PHONE, visitor } from './helpers.ts';
 
-const SCREENS = ['/start', '/home', '/play', '/play/computer', '/play/local', '/play/friend', '/compete', '/training', '/training/tactics', '/training/daily', '/training/rush', '/training/endgames', '/training/history', '/openings', '/analysis', '/analysis/editor', '/profile', '/profile/games', '/profile/dna', '/settings', '/licences', '/method'];
+const SCREENS = ['/start', '/home', '/play', '/play/computer', '/play/local', '/play/friend', '/compete', '/training', '/training/tactics', '/training/daily', '/training/rush', '/training/endgames', '/training/history', '/openings', '/analysis', '/analysis/editor', '/profile', '/profile/games', '/profile/dna', '/settings', '/licences', '/method', '/account', '/community', '/rankings', '/notifications', '/privacy'];
 
 /** Large objects stand whole inside their stage, at the same distance from its edges. */
 const cropped = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.stage svg')].filter((svg) => svg.getBoundingClientRect().height > 90 && svg.checkVisibility()).flatMap((svg) => {

@@ -55,7 +55,7 @@ export function PlayerPage() {
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="flex min-w-0 items-end gap-4 desk:gap-6">
               <PlayerAvatar name={player.name} avatar={player.avatar} size={88} online={player.online} />
-              <div className="min-w-0 pb-1"><p aria-hidden="true" className="headline break-words text-[2rem] desk:text-[3.25rem]">{player.name}</p><p className="mt-1 text-small text-ink-2">{[you.followed && p.follows, p.followers(player.followers), player.playing ? p.playing : player.online && p.online].filter(Boolean).join(', ')}</p></div>
+              <div className="min-w-0 pb-1"><p aria-hidden="true" className="headline break-words text-[2rem] desk:text-[3.25rem]">{player.name}</p><p className="mt-1 text-small text-ink-2">{[player.playing ? p.playing : player.online && p.online, p.followers(player.followers), you.followed && p.follows].filter(Boolean).map((x, i) => (i ? String(x).charAt(0).toLowerCase() + String(x).slice(1) : x)).join(', ')}</p></div>
             </div>
             <div className="flex gap-2">{own ? <ButtonLink href="/profile">{t.nav.profile}</ButtonLink> : !you.blocks && <><Button variant="primary" onClick={() => (signedIn ? setInviting(true) : needAccount())}>{p.challenge}</Button><Button aria-pressed={you.follows} onClick={follow}>{you.follows ? p.following : p.follow}</Button></>}</div>
           </div>
@@ -66,10 +66,11 @@ export function PlayerPage() {
         <section><Heading>{p.ratings}</Heading>
           {rated.length ? <dl className="sheet">{rated.map((c) => { const s = player.ratings[c]!; return <div key={c} className="flex min-h-16 items-center justify-between gap-4 py-2"><dt className="grid"><span className="font-semibold">{t.time[c]}</span><span className="text-small text-ink-2">{p.record(s.wins, s.draws, s.losses)}</span></dt><dd className="figure text-[1.75rem]">{ratingText(s)}</dd></div>; })}</dl> : <Empty title={p.ratingsNone} />}
         </section>
-        <section><Heading note={t.account.since(new Date(player.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' }))}>{p.games}</Heading>
+        <section><Heading>{p.games}</Heading>
           {list.length ? <><GameCards games={list} subject={player.name} onLike={signedIn ? (g) => applaud(g, (change) => { games.set(change); setMore(change); }) : undefined} />{!end && list.length >= 20 && <div className="mt-4 text-center"><Button onClick={() => void older()}>{p.more}</Button></div>}</> : games.data && <Empty title={p.gamesNone} />}
         </section>
       </div>
+      <p className="mt-9 text-small text-ink-2">{t.account.since(new Date(player.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' }))}</p>
       {inviting && <ChallengeDialog to={player} onClose={() => setInviting(false)} />}
       <Dialog open={asking === 'block'} onClose={() => setAsking(null)} title={`${p.block} ${player.name}`} footer={<><Button onClick={() => setAsking(null)}>{t.common.cancel}</Button><Button variant="danger" onClick={() => { setAsking(null); void act(() => rpc('block', { n: player.name, yes: true }), p.blocked); }}>{p.block}</Button></>}><p className="text-ink-2">{p.blockText}</p></Dialog>
       <Dialog open={asking === 'report'} onClose={() => setAsking(null)} title={p.reportTitle(player.name)} footer={<><Button onClick={() => setAsking(null)}>{t.common.cancel}</Button><Button variant="primary" onClick={() => { setAsking(null); void act(() => rpc('report', { n: player.name, why: reason, more: details }), p.reported); setDetails(''); }}>{t.game.send}</Button></>}>

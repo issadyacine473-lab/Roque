@@ -55,6 +55,7 @@ let inbox: string | null = null, channel: RealtimeChannel | null = null, attempt
 let retry: ReturnType<typeof setTimeout> | undefined, beating: ReturnType<typeof setTimeout> | undefined, searching: ReturnType<typeof setTimeout> | undefined;
 const joined = new Map<string, { channel: RealtimeChannel | null; alarm?: ReturnType<typeof setTimeout> }>();
 const arrived = new Set<string>();
+let accepting = false;
 
 // Connection -------------------------------------------------------------------------------------------------------
 
@@ -190,7 +191,7 @@ function hear(message: ServerMessage): void {
       const waiting = get().seeking ?? get().outgoing, here = [...joined.keys()].some((id) => get().games[id]?.view.rematchOffer);
       // A game over several days may start while its player is doing something else.
       if (here || (waiting && !slow(waiting.setup.timeControl))) arrive(message.game);
-      else if (!arrived.has(message.game)) say('started');
+      else if (!accepting && !arrived.has(message.game)) say('started');
       void hello();
       return;
     }
@@ -283,7 +284,7 @@ export const online = {
     set({ outgoing: answer.challenge });
     return answer.challenge;
   },
-  async accept(id: string): Promise<boolean> { const ok = !refused(await request({ t: 'acceptChallenge', id })); set((s) => ({ incoming: s.incoming.filter((c) => c.id !== id) })); return ok; },
+  async accept(id: string): Promise<boolean> { accepting = true; const ok = !refused(await request({ t: 'acceptChallenge', id })); accepting = false; set((s) => ({ incoming: s.incoming.filter((c) => c.id !== id) })); return ok; },
   decline(id: string) { set((s) => ({ incoming: s.incoming.filter((c) => c.id !== id) })); void request({ t: 'declineChallenge', id }); },
   cancel(id: string) { set({ outgoing: null }); void request({ t: 'cancelChallenge', id }); },
   /** An invitation opened from a link; null when it no longer stands. Throws when the server cannot be reached. */

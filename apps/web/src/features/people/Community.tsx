@@ -25,7 +25,8 @@ export function Community() {
   const [text, setText] = useState(''), query = text.trim();
   return (
     <div className="col pb-12 pt-5 desk:pt-10">
-      <PageHead title={t.nav.community} back="/home" root actions={<label className="relative block max-sm:w-[calc(100vw-2*var(--pad))] sm:w-72"><span className="sr-only">{p.search}</span><Search size={20} className="pointer-events-none absolute left-3.5 top-3 text-ink-3" /><Input type="search" value={text} maxLength={20} autoCapitalize="none" autoComplete="off" spellCheck={false} placeholder={p.search} className="!rounded-full pl-11" onChange={(e) => setText(e.target.value)} /></label>} />
+      <PageHead title={t.nav.community} back="/home" root />
+      <label className="relative mb-3 block desk:mb-5 desk:max-w-xl"><span className="sr-only">{p.search}</span><Search size={20} className="pointer-events-none absolute left-3.5 top-3 text-ink-3" /><Input type="search" value={text} maxLength={20} autoCapitalize="none" autoComplete="off" spellCheck={false} placeholder={p.search} className="!rounded-full pl-11" onChange={(e) => setText(e.target.value)} /></label>
       {query.length >= 2 ? <Found query={query} /> : (
         <>
           <Segmented label={t.nav.community} value={tab} onChange={setTab} options={TABS.map((value) => ({ value, label: p[value] }))} className="mb-6 desk:mb-8 desk:max-w-xl" />

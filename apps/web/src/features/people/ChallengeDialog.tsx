@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Switch } from '@/components/ui/Field';
-import { toast } from '@/components/ui/Toast';
 import { ColorPicker } from '@/features/play/Controls';
 import { useT } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -23,7 +22,7 @@ export function ChallengeDialog({ to, onClose }: { to: { id: string; name: strin
     setBusy(true);
     const sent = await online.invite({ timeControl: picked, variant: 'standard', rated, color }, to!.id);
     setBusy(false);
-    if (sent) { toast(t.people.sent(to!.name)); onClose(); }
+    if (sent) onClose();
   };
   return (
     <Dialog open={to !== null} onClose={onClose} title={to ? t.people.challengeTitle(to.name) : ''} width={460} footer={<><Button onClick={onClose}>{t.common.cancel}</Button><Button variant="primary" disabled={busy} onClick={() => void send()}>{t.people.send}</Button></>}>

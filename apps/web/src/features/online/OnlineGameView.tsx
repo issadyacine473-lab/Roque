@@ -77,15 +77,15 @@ export function OnlineGameView() {
   }, [game, id, last]);
 
   const over = view?.status === 'ended', you = held?.you ?? null, turn = game?.turn;
-  const wasLive = useRef(false);
+  const wasLive = useRef(false), loaded = Boolean(view);
   useEffect(() => {
-    if (view && !over) { wasLive.current = true; return; }
+    if (loaded && !over) { wasLive.current = true; return; }
     if (!over || !you || !wasLive.current) return;
     wasLive.current = false;
     sound('end');
     const timer = setTimeout(() => setSheet(true), 700);
     return () => clearTimeout(timer);
-  }, [over, you, view]);
+  }, [over, you, loaded]);
 
   const canMove = Boolean(view && !over && you && !pending && turn === you);
   useEffect(() => {

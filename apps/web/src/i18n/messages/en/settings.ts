@@ -14,7 +14,8 @@ export const settings: Pick<Messages, 'settings' | 'themes' | 'themeNotes' | 'la
     review: 'Understand why you lost.', reviewText: 'After each game, the analysis engine goes over your moves on your own device, explains the turning points and turns your mistakes into exercises.', reviewGo: 'Analyse a game', moment: (n, of) => `Moment ${n} of ${of}`,
     learn: 'A little every day is enough.', learnText: 'From the rules to endgames, everything is played on the board, at your level.', learnGo: 'See the path', puzzles: 'Tactical puzzles', lessons: 'Lessons', endgames: 'Endgames against the engine', classics: 'Famous games to replay', openings: 'Opening variations',
     board: 'Your set, your colours.', boardText: 'Emerald, sapphire or black and white: your pieces wear the colour you choose. The setting is kept for your games.', boardGo: 'All the boards',
-    free: 'Free. Really.', freePoints: [['No ads', 'Nothing comes between you and the board.'], ['No account', 'You play straight away. Your games stay on your device and you can export them.'], ['Even offline', 'After a first visit, you can play and train without a connection.']],
+    people: 'Play real people.', peopleText: 'Send a link and the game begins. With an account, no email needed, your games count towards your rating and your friends can watch them live.', peopleGo: 'Invite a friend',
+    free: 'Free. Really.', freePoints: [['No ads', 'Nothing comes between you and the board.'], ['Account optional', 'You play straight away, and your games stay on your device. An account is only for finding them elsewhere and measuring yourself against others.'], ['Even offline', 'After a first visit, you can play and train without a connection.']],
     last: 'Your move.', source: 'Licences and sources', footer: { play: 'Play', learn: 'Learn', more: 'ROQUE' }, computer: 'Against the computer', local: 'Two players', settings: 'Settings',
   },
 };

@@ -112,7 +112,10 @@ function Facts({ id }: { id: string }) {
   const tier = ladder && ladder.games >= PLACEMENT ? tierOf(ladder.value) : null;
   return (
     <>
-      {change && ladder && (
+      {game.points && game.category && (
+        <div className="grid"><span className="text-small text-ink-2">{a.rating} {t.time[game.category].toLowerCase()}</span><span className="flex items-baseline gap-2.5"><Count from={game.points.after - game.points.change} to={game.points.after} /><Delta points={game.points.change} className="text-body" /></span></div>
+      )}
+      {!game.points && change && ladder && (
         <div className="flex items-center gap-4">
           {tier && <Emblem tier={tier.id} size={52} />}
           <div className="grid flex-1"><span className="text-small text-ink-2">{a.rating} {t.time[ladder.id].toLowerCase()}</span><span className="flex items-baseline gap-2.5"><Count from={change.placing ? change.after : change.before} to={change.after} /><Delta change={change} className="text-body" /></span></div>
