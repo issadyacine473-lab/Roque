@@ -94,7 +94,7 @@ export function Editor() {
         <h1 className="headline text-[1.75rem]">{t.editor.title}</h1>
         <div className="grid gap-2" role="group" aria-label={t.editor.tray}>{tray('w')}{tray('b')}
           <div className="flex items-center gap-1">
-            <IconButton label={t.editor.erase} active={tool === 'erase'} onClick={() => setTool(tool === 'erase' ? null : 'erase')}><Eraser size={17} strokeWidth={1.6} /></IconButton>
+            <IconButton label={t.editor.erase} active={tool === 'erase'} onClick={() => setTool(tool === 'erase' ? null : 'erase')}><Eraser size={16} /></IconButton>
             <Button size="sm" variant="quiet" onClick={() => load('8/8/8/8/8/8/8/8 w - - 0 1')}>{t.editor.clear}</Button>
             <Button size="sm" variant="quiet" onClick={() => load(START)}>{t.editor.start}</Button>
           </div>

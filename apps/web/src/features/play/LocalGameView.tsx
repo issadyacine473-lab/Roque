@@ -38,7 +38,7 @@ import { useLocalGame } from '@/stores/localGame';
 import { useSettings } from '@/stores/settings';
 import { strength } from './strength';
 
-const icon = { size: 20, strokeWidth: 1.9 } as const;
+const icon = { size: 20 } as const;
 
 export function LocalGameView() {
   const t = useT();
@@ -194,7 +194,7 @@ export function LocalGameView() {
   );
   const head = (
     <div className="flex h-14 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
-      <Link href="/home" aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={26} strokeWidth={2.2} /></Link>
+      <Link href="/home" aria-label={t.common.close} className="grid size-11 place-items-center rounded-md active:bg-hover"><ChevronLeft size={24} /></Link>
       <h1 className="tabular min-w-0 flex-1 truncate text-center text-section">{persona ? <><span className="sr-only">{t.hub.against(persona.name)}, </span>{config.control ?? t.time.unlimited}</> : t.local.title}</h1>
       <span className="grid size-11 place-items-center">{menu}</span>
     </div>

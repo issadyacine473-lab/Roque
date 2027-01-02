@@ -7,7 +7,7 @@ import { cx } from '@/lib/cx';
 
 export function HistoryNav({ ply, last, go, className }: { ply: number; last: number; go: (ply: number) => void; className?: string }) {
   const t = useT();
-  const icon = { size: 18, strokeWidth: 1.6 };
+  const icon = { size: 20 };
   return (
     <div className={cx('flex', className)}>
       <IconButton label={t.game.first} disabled={ply === 0} onClick={() => go(0)}><ChevronFirst {...icon} /></IconButton>

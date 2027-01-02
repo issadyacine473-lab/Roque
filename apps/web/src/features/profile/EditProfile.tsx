@@ -33,7 +33,7 @@ function Form({ onClose, feats }: { onClose: () => void; feats: Feats }) {
       <form className="grid gap-6" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div className="flex items-center gap-4">
           <PlayerAvatar name={name} avatar={avatar} size={88} />
-          <Button icon={<Shuffle size={17} strokeWidth={1.9} />} onClick={() => setLook({ type: any(AVATAR_PIECES), color: any(['w', 'b'] as const), back: any(BACKS) })}>{t.common.random}</Button>
+          <Button icon={<Shuffle size={16} />} onClick={() => setLook({ type: any(AVATAR_PIECES), color: any(['w', 'b'] as const), back: any(BACKS) })}>{t.common.random}</Button>
         </div>
         <Field label={t.you.name} hint={t.you.nameHint}>{({ id, describedBy }) => <Input id={id} aria-describedby={describedBy} value={name} maxLength={24} autoComplete="nickname" onChange={(e) => setName(e.target.value)} />}</Field>
         <fieldset><legend className="mb-3 text-small text-ink-2">{t.you.avatarPiece}</legend>

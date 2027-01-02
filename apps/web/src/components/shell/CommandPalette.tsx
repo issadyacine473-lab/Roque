@@ -1,7 +1,7 @@
 'use client';
 
 import { THEME_IDS } from '@roque/ui/themes';
-import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, UserRound, Users, type LucideIcon } from 'lucide-react';
+import { Bot, CalendarDays, Crosshair, FileInput, Globe, LayoutGrid, Plus, Settings, SquarePen, Users, type LucideIcon } from 'lucide-react';
 import { Symbol } from '@roque/ui/brand';
 import { Icon, type IconName } from '@roque/ui/icons';
 import { useRouter } from 'next/navigation';
@@ -64,7 +64,7 @@ function PaletteBody() {
       { id: 'editor', group: t.palette.actions, label: t.palette.editor, icon: SquarePen, run: go('/analysis/editor'), words: 'fen' },
       { id: 'pgn', group: t.palette.actions, label: t.palette.importPgn, icon: FileInput, run: go('/analysis?import=1'), words: 'fen' },
       ...[...PRIMARY, ...SOCIAL].map(({ key, href, icon }) => ({ id: href, group: t.palette.pages, label: t.nav[key], icon, run: go(href) })),
-      { id: '/profile', group: t.palette.pages, label: t.nav.profile, icon: UserRound, run: go('/profile'), words: 'dna' },
+      { id: '/profile', group: t.palette.pages, label: t.nav.profile, icon: 'profile', run: go('/profile'), words: 'dna' },
       { id: '/settings', group: t.palette.pages, label: t.nav.settings, icon: Settings, run: go('/settings') },
       ...THEME_IDS.map((id) => ({ id: `theme-${id}`, group: t.settings.theme, label: t.palette.theme(t.themes[id]), icon: LayoutGrid, run: () => set({ theme: id }) })),
       { id: 'locale', group: t.palette.actions, label: t.palette.language, icon: Globe, run: () => switchLocale(locale === 'fr' ? 'en' : 'fr') },
@@ -111,7 +111,7 @@ function PaletteBody() {
               const i = ordered.indexOf(command);
               return (
                 <div key={command.id} id={`cmd-${command.id}`} role="option" aria-selected={i === active} data-active={i === active} onPointerMove={() => setIndex(i)} onClick={() => pick(command)} className={cx('flex h-11 cursor-pointer items-center gap-3 rounded-md px-3 text-body', i === active ? 'bg-raised text-ink' : 'text-ink-2')}>
-                  {command.icon === 'knight' ? <Symbol size={19} tone="mono" className="text-ink-3" /> : typeof command.icon === 'string' ? <Icon name={command.icon} size={19} className="text-ink-3" /> : <command.icon size={18} strokeWidth={1.8} className="text-ink-3" />}
+                  {command.icon === 'knight' ? <Symbol size={19} tone="mono" className="text-ink-3" /> : typeof command.icon === 'string' ? <Icon name={command.icon} size={19} className="text-ink-3" /> : <command.icon size={20} className="text-ink-3" />}
                   {command.label}
                 </div>
               );

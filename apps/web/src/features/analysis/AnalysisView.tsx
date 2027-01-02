@@ -38,7 +38,7 @@ import { analysis, useAnalysis } from './store';
 import { NAGS, TreeView } from './TreeView';
 import { useEngineLines } from './useEngineLines';
 
-const icon = { size: 20, strokeWidth: 1.9 } as const;
+const icon = { size: 20 } as const;
 
 export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const t = useT();
@@ -157,7 +157,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const enginePanel = (
     <section aria-label={t.analysis.engine} className="pb-2">
       <div className="flex h-9 items-center gap-2">
-        <button type="button" role="switch" aria-checked={engineOn && !busy} disabled={busy} onClick={() => set({ engineOn: !engineOn })} className={cx('-ml-1.5 flex h-7 items-center gap-2 rounded-sm px-1.5 text-small transition-colors duration-100 hover:bg-raised disabled:opacity-60', engineOn && !busy ? 'text-ink' : 'text-ink-3')}><Cpu size={15} strokeWidth={1.6} className={engineOn && !busy ? 'text-accent' : ''} />{engineOn ? t.analysis.engine : t.analysis.engineOn}</button>
+        <button type="button" role="switch" aria-checked={engineOn && !busy} disabled={busy} onClick={() => set({ engineOn: !engineOn })} className={cx('-ml-1.5 flex h-7 items-center gap-2 rounded-sm px-1.5 text-small transition-colors duration-100 hover:bg-raised disabled:opacity-60', engineOn && !busy ? 'text-ink' : 'text-ink-3')}><Cpu size={15} className={engineOn && !busy ? 'text-accent' : ''} />{engineOn ? t.analysis.engine : t.analysis.engineOn}</button>
         {engineOn && !busy && <span className="tabular font-mono text-meta text-ink-3">{live ? t.analysis.depthOf(live.depth) : position.hasLegalMove() ? t.analysis.waiting : t.analysis.terminal}</span>}
         {engineOn && !busy && (
           <span className="ml-auto flex gap-1">
@@ -221,7 +221,7 @@ export function AnalysisView({ mode }: { mode: 'free' | 'game' }) {
   const empty = !moves && !game && (
     <div className="grid justify-items-start gap-3 py-4">
       <p className="text-small text-ink-3">{t.analysis.importHint}</p>
-      <div className="flex flex-wrap gap-2"><Button icon={<Upload size={15} strokeWidth={1.6} />} onClick={() => setImporting(true)}>{t.analysis.importTitle}</Button><ButtonLink href="/analysis/editor" icon={<Pencil size={15} strokeWidth={1.6} />}>{t.analysis.editor}</ButtonLink></div>
+      <div className="flex flex-wrap gap-2"><Button icon={<Upload size={15} />} onClick={() => setImporting(true)}>{t.analysis.importTitle}</Button><ButtonLink href="/analysis/editor" icon={<Pencil size={15} />}>{t.analysis.editor}</ButtonLink></div>
     </div>
   );
   const heading = (
@@ -307,7 +307,7 @@ function MoveNote({ move, best, sanBest, onShow }: { move: ReviewedMove; best: M
       {hint && <p className="text-small text-ink-3">{hint}</p>}
       {!motif && move.quality === 'brilliant' && <p className="text-small text-ink-2">{t.analysis.sacrificeNote}</p>}
       {!motif && move.critical && move.quality === 'best' && <p className="text-small text-ink-2">{t.analysis.critical}</p>}
-      {onShow && <Button size="sm" icon={<Play size={13} strokeWidth={1.8} />} onClick={onShow} className="justify-self-start">{move.explanation!.from === 'after' ? t.analysis.show : t.analysis.showBest}</Button>}
+      {onShow && <Button size="sm" icon={<Play size={13} />} onClick={onShow} className="justify-self-start">{move.explanation!.from === 'after' ? t.analysis.show : t.analysis.showBest}</Button>}
     </div>
   );
 }

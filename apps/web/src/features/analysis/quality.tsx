@@ -5,8 +5,8 @@ import { cx } from '@/lib/cx';
 
 /** Classification colours appear on the mark itself and nowhere else. */
 export const QUALITY: Record<Quality, { color: string; mark: ReactNode }> = {
-  brilliant: { color: 'var(--q-brilliant)', mark: '!!' }, best: { color: 'var(--q-best)', mark: <Check strokeWidth={3.4} /> }, excellent: { color: 'var(--q-excellent)', mark: '!' }, good: { color: 'var(--q-good)', mark: '✓' },
-  inaccuracy: { color: 'var(--q-inaccuracy)', mark: '?!' }, mistake: { color: 'var(--q-mistake)', mark: '?' }, blunder: { color: 'var(--q-blunder)', mark: '??' }, miss: { color: 'var(--q-miss)', mark: <X strokeWidth={3.4} /> },
+  brilliant: { color: 'var(--q-brilliant)', mark: '!!' }, best: { color: 'var(--q-best)', mark: <Check /> }, excellent: { color: 'var(--q-excellent)', mark: '!' }, good: { color: 'var(--q-good)', mark: '✓' },
+  inaccuracy: { color: 'var(--q-inaccuracy)', mark: '?!' }, mistake: { color: 'var(--q-mistake)', mark: '?' }, blunder: { color: 'var(--q-blunder)', mark: '??' }, miss: { color: 'var(--q-miss)', mark: <X /> },
 };
 export const NOTABLE: ReadonlySet<Quality> = new Set(['brilliant', 'inaccuracy', 'mistake', 'blunder', 'miss']);
 

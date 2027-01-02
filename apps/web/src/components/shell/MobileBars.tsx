@@ -27,11 +27,11 @@ export function TopBar() {
       <div className="flex h-14 items-center">
         <Link href="/home" aria-label="ROQUE" className="flex items-center gap-2.5 rounded-sm text-ink"><Symbol size={26} tone="mono" /><Wordmark height={14} /></Link>
         <span className="ml-auto flex items-center">
-          <button type="button" onClick={openPalette} aria-label={t.palette.hint} className={button}><Search size={21} strokeWidth={1.9} /></button>
+          <button type="button" onClick={openPalette} aria-label={t.palette.hint} className={button}><Search size={20} /></button>
           {features.community ? (
             <>
-              <Link href="/messages" aria-label={t.nav.messages} className={button}><MessageCircle size={21} strokeWidth={1.9} /></Link>
-              <Link href="/notifications" aria-label={t.nav.notifications} className={button}><Bell size={21} strokeWidth={1.9} />{unread > 0 && <span className="absolute right-2.5 top-2.5 size-2 rounded-full border border-base bg-accent" />}</Link>
+              <Link href="/messages" aria-label={t.nav.messages} className={button}><MessageCircle size={20} /></Link>
+              <Link href="/notifications" aria-label={t.nav.notifications} className={button}><Bell size={20} />{unread > 0 && <span className="absolute right-2.5 top-2.5 size-2 rounded-full border border-base bg-accent" />}</Link>
             </>
           ) : null}
           <Link href="/profile" aria-label={t.nav.profile} className={button}><PlayerAvatar name={name} avatar={avatar} size={30} /></Link>

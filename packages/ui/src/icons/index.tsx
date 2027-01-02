@@ -1,45 +1,46 @@
 import { useId, type ReactNode } from 'react';
 
 /**
- * ROQUE glyphs. Every silhouette is cut by the same rising diagonal as the
- * split knight: the upper facet is solid, the foot is a lighter tone.
+ * ROQUE glyphs, for places and game modes: solid, straight-edged, in two parts like the split knight. Actions use line icons instead.
+ * Some shapes come apart by themselves; for the others `cut` is the height, at mid-width, of the gap that parts them.
  */
-const SHAPES = {
-  home: <path d="M12 2.6c.5 0 1 .17 1.4.5l6.7 5.6c.57.47.9 1.18.9 1.92v8.38A2.5 2.5 0 0 1 18.5 21.5h-3.2v-4.6a1.6 1.6 0 0 0-1.6-1.6h-3.4a1.6 1.6 0 0 0-1.6 1.6v4.6H5.5A2.5 2.5 0 0 1 3 19v-8.38c0-.74.33-1.45.9-1.92l6.7-5.6c.4-.33.9-.5 1.4-.5Z" />,
-  feed: <path fillRule="evenodd" d="M5.2 2.8h10.6a2 2 0 0 1 2 2v3.4h2a1.8 1.8 0 0 1 1.8 1.8v8.2a3 3 0 0 1-3 3H5.8a3.1 3.1 0 0 1-3.1-3.1V5.3a2.5 2.5 0 0 1 2.5-2.5Zm1.4 4.1v1.7h7.3V6.9H6.6Zm0 4.1v1.7h7.3V11H6.6Zm0 4.1v1.7h4.6v-1.7H6.6Zm11.2-4.9v7.9c0 .6.4 1 .9 1s.9-.4.9-1v-7.9h-1.8Z" />,
-  community: <><circle cx="8.6" cy="7.4" r="4.1" /><path d="M8.6 13.1c4.1 0 7 2.5 7 6.1 0 1.3-.9 2.2-2.2 2.2H3.8c-1.3 0-2.2-.9-2.2-2.2 0-3.6 2.9-6.1 7-6.1Z" /><path d="M15.1 4.2a3.7 3.7 0 1 1 .2 7.3 6.2 6.2 0 0 0-.2-7.3ZM16.4 13.3c3.4.1 6 2.5 6 5.7 0 1.2-.9 2.1-2.1 2.1h-3c.2-.6.3-1.2.3-1.8 0-2.3-.4-4.3-1.2-6Z" /></>,
-  training: <path fillRule="evenodd" d="M12 2.2a9.8 9.8 0 1 1 0 19.6 9.8 9.8 0 0 1 0-19.6Zm0 3.5a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6Zm0 3.1a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4Z" />,
-  analysis: <path d="M3.5 13h3.2c.8 0 1.5.7 1.5 1.5v5.3c0 .8-.7 1.5-1.5 1.5H3.5c-.8 0-1.5-.7-1.5-1.5v-5.3c0-.8.7-1.5 1.5-1.5ZM10.4 8h3.2c.8 0 1.5.7 1.5 1.5v10.3c0 .8-.7 1.5-1.5 1.5h-3.2c-.8 0-1.5-.7-1.5-1.5V9.5C8.9 8.7 9.6 8 10.4 8ZM17.3 2.7h3.2c.8 0 1.5.7 1.5 1.5v15.6c0 .8-.7 1.5-1.5 1.5h-3.2c-.8 0-1.5-.7-1.5-1.5V4.2c0-.8.7-1.5 1.5-1.5Z" />,
-  openings: <path fillRule="evenodd" d="M4.9 2.7h10.9a3.3 3.3 0 0 1 3.3 3.3v15.3H6.2A3.3 3.3 0 0 1 2.9 18V4.7a2 2 0 0 1 2-2Zm1.3 13.9a1.4 1.4 0 0 0 0 2.8h10.8v-2.8H6.2ZM7.3 6.1v2h7.2v-2H7.3Z" />,
-  trophy: <path fillRule="evenodd" d="M7 2.6h10a1 1 0 0 1 1 1V5h2.4a1.4 1.4 0 0 1 1.4 1.4c0 3.3-1.6 5.5-4.6 6a6.7 6.7 0 0 1-3.7 2.8v2.5h1.9c1.1 0 2 .9 2 2v1.1a.6.6 0 0 1-.6.6H7.2a.6.6 0 0 1-.6-.6v-1.1c0-1.1.9-2 2-2h1.9v-2.5a6.7 6.7 0 0 1-3.7-2.8c-3-.5-4.6-2.7-4.6-6A1.4 1.4 0 0 1 3.6 5H6V3.6a1 1 0 0 1 1-1ZM6 7H4.3c.1 1.5.7 2.6 1.9 3.1A13 13 0 0 1 6 7.9V7Zm12 0v.9c0 .8-.1 1.5-.2 2.2 1.2-.5 1.8-1.6 1.9-3.1H18Z" />,
-  ranking: <path d="M9.2 3h5.6c.7 0 1.2.5 1.2 1.2v17.1H8V4.2C8 3.5 8.5 3 9.2 3ZM3.2 9.5h3.1v11.8H3.2c-.7 0-1.2-.5-1.2-1.2v-9.4c0-.7.5-1.2 1.2-1.2ZM17.7 13h3.1c.7 0 1.2.5 1.2 1.2v5.9c0 .7-.5 1.2-1.2 1.2h-3.1V13Z" />,
-  puzzle: <path d="M8.7 4.6a3 3 0 1 1 6 0c0 .5-.1.9-.3 1.3h3.1a2 2 0 0 1 2 2v2.9c.3-.1.6-.2 1-.2a2.9 2.9 0 1 1 0 5.8c-.4 0-.7-.1-1-.2v3.3a2 2 0 0 1-2 2H4.7a2 2 0 0 1-2-2v-3.7c.5.3 1 .5 1.6.5a2.8 2.8 0 1 0 0-5.6c-.6 0-1.1.2-1.6.5V7.9a2 2 0 0 1 2-2H9c-.2-.4-.3-.8-.3-1.3Z" />,
-  bullet: <path d="M21.3 2.7c.3 3.9-.6 7.3-3 10.1l.4 4.1c0 .5-.1.9-.5 1.2l-3.2 2.8c-.5.5-1.3.2-1.5-.5l-1-3.4-4.5-4.5-3.4-1c-.7-.2-1-1-.5-1.5l2.8-3.2c.3-.4.7-.5 1.2-.5l4.1.4c2.8-2.4 5.2-3.7 9.1-4ZM6.6 15.7c1 0 1.8.8 1.8 1.8 0 2.1-2 3.7-5.4 3.8.1-3.5 1.6-5.6 3.6-5.6Z" />,
-  blitz: <path d="M13.9 1.9 4.7 12.4c-.6.7-.1 1.7.8 1.7h4.7l-1.4 7c-.2 1 1 1.6 1.7.8l9-10.7c.6-.7.1-1.7-.8-1.7h-4.5l1.5-6.8c.2-1-1.1-1.6-1.8-.8Z" />,
-  rapid: <path fillRule="evenodd" d="M9.2 1.8h5.6a1.2 1.2 0 1 1 0 2.4h-1.5v1.2a8.3 8.3 0 0 1 4 1.8l.9-.9a1.2 1.2 0 1 1 1.7 1.7l-.9.9A8.4 8.4 0 1 1 10.7 5.4V4.2H9.2a1.2 1.2 0 1 1 0-2.4ZM12 8.6c-.7 0-1.2.5-1.2 1.2v4c0 .7.5 1.2 1.2 1.2s1.2-.5 1.2-1.2v-4c0-.7-.5-1.2-1.2-1.2Z" />,
-  classical: <path d="M5.8 2.2h12.4a1.3 1.3 0 0 1 0 2.6h-.5c0 3.4-1.4 5.7-3.6 7.2 2.2 1.5 3.6 3.8 3.6 7.2h.5a1.3 1.3 0 0 1 0 2.6H5.8a1.3 1.3 0 0 1 0-2.6h.5c0-3.4 1.4-5.7 3.6-7.2-2.2-1.5-3.6-3.8-3.6-7.2h-.5a1.3 1.3 0 0 1 0-2.6Z" />,
-  correspondence: <path d="M4.2 4.3h15.6c1.1 0 2 .8 2.1 1.9l-8.7 6.1c-.7.5-1.7.5-2.4 0L2.1 6.2c.1-1.1 1-1.9 2.1-1.9ZM2.1 8.8l7.5 5.3c1.4 1 3.4 1 4.8 0l7.5-5.3v8.7a2.2 2.2 0 0 1-2.2 2.2H4.3a2.2 2.2 0 0 1-2.2-2.2V8.8Z" />,
-  chess960: <path d="M4.5 3h4A1.5 1.5 0 0 1 10 4.5v4A1.5 1.5 0 0 1 8.5 10h-4A1.5 1.5 0 0 1 3 8.5v-4A1.5 1.5 0 0 1 4.5 3ZM15.5 3h4A1.5 1.5 0 0 1 21 4.5v4a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 14 8.5v-4A1.5 1.5 0 0 1 15.5 3ZM4.5 14h4a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 8.5 21h-4A1.5 1.5 0 0 1 3 19.5v-4A1.5 1.5 0 0 1 4.5 14ZM17.5 13.6a3.9 3.9 0 1 1 0 7.8 3.9 3.9 0 0 1 0-7.8Z" />,
-  flame: <path d="M12.7 1.7c.6 3.3 2 4.7 3.6 6.4 1.7 1.8 3.4 3.7 3.4 6.9 0 4.3-3.3 7.3-7.7 7.3S4.3 19.3 4.3 15c0-2.7 1.2-4.7 2.6-6.1.5-.5 1.3-.2 1.4.5.1.8.4 1.5.9 2 1.2-2.5 1.3-5.4 1.9-9.3.1-.9 1.4-1.2 1.6-.4Z" />,
-  moon: <path d="M10.3 2.6c.8-.1 1.2.8.7 1.4a7.3 7.3 0 0 0 9 11.1c.7-.4 1.5.2 1.3 1A9.9 9.9 0 1 1 10.3 2.6Z" />,
-  coach: <path fillRule="evenodd" d="M12 2.3c5.5 0 9.8 3.7 9.8 8.5s-4.3 8.5-9.8 8.5c-.9 0-1.8-.1-2.6-.3l-3.9 2.5c-.7.5-1.6 0-1.6-.9v-3.7c-1.3-1.5-2-3.7-2-6.1 0-4.8 4.5-8.5 10.1-8.5ZM8 9.3a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm4 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" />,
-  medal: <path fillRule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm4.9 6.2a1.35 1.35 0 0 0-1.9.1l-4.3 4.9-1.8-1.8A1.35 1.35 0 1 0 7 13.3l2.8 2.8c.5.5 1.4.5 1.9-.1l5.3-5.9c.5-.6.5-1.4-.1-1.9Z" />,
-} satisfies Record<string, ReactNode>;
+const GLYPHS = {
+  home: { cut: 14.9, d: 'M12 2.2 22 10.4V21.6H2V10.4Z' },
+  learn: { d: 'M12 2.8 23.4 8.9 12 15 .6 8.9ZM5 13.5l7 3.8 7-3.8v4.6l-7 3.7-7-3.7Z' },
+  feed: { d: 'M2 3h20v7.4L2 15.9ZM2 18.1l20-5.5V21H2Z' },
+  profile: { d: 'M12 1.8a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8ZM2.8 21.8l2.4-5.9 13-3.7 3 9.6Z' },
+  community: { d: 'M8.4 3.4a4.1 4.1 0 1 1 0 8.2 4.1 4.1 0 0 1 0-8.2ZM.8 21.2l2-5 10.3-2.9 2.6 7.9ZM17.2 5.4a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6ZM15.4 13.9l5.4-.6 2.4 7.9h-5.4Z' },
+  target: { d: 'M12 1.8a10.2 10.2 0 1 1 0 20.4 10.2 10.2 0 0 1 0-20.4Zm0 3.5a6.7 6.7 0 1 0 0 13.4 6.7 6.7 0 0 0 0-13.4Zm0 3.2a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z' },
+  analysis: { d: 'M2 15.6l5.6-1.6v7.6H2ZM9.2 9.7l5.6-1.6v13.5H9.2ZM16.4 3.8 22 2.2v19.4h-5.6Z' },
+  openings: { d: 'M1.6 3.4 11.1 6.2v15.4L1.6 18.8ZM22.4 3.4 12.9 6.2v15.4l9.5-2.8Z' },
+  trophy: { d: 'M5.6 2.2h12.8v2.5H23v3.6l-5 5-6 2.9-6-2.9-5-5V4.7h4.6ZM3.5 7.1v.3l2.4 2.5-.3-2.8Zm14.9 0-.3 2.8 2.4-2.5v-.3ZM6.4 19.3l11.2-3v5.5H6.4Z' },
+  ranking: { d: 'M8.8 4.2l6.4-1.8v19.2H8.8ZM1.6 10.8l5.4-1.5v12.3H1.6ZM17 14.6l5.4-1.5v8.5H17Z' },
+  puzzle: { d: 'M2.4 6.6h5.1a3.1 3.1 0 1 1 5.8 0h5v4.9a3.1 3.1 0 1 1 0 5.8v4.6H2.4Z' },
+  blitz: { d: 'M15.4 1.2 3.4 13.9h6.9L8 22.8 20.6 9.9h-7.2Z' },
+  rapid: { d: 'M8.6 1.2h6.8v2.9H8.6ZM12 5.2a8.8 8.8 0 1 1 0 17.6 8.8 8.8 0 0 1 0-17.6Zm4.2 3.5-5.7 4.5 2 2.5 5.6-4.6Z' },
+  classical: { d: 'M4.2 1.8h15.6v3.7L14.6 11l-7 1.9-3.4-7.4ZM19.8 22.2H4.2v-3.7L9.4 13.9l7-1.9 3.4 6.5Z' },
+  flame: { cut: 14.6, d: 'M13.2 1 20.4 10v6.2L12 22.8l-8.4-6.6V10.6l3.5-4 2.9 3.2Z' },
+  retry: { d: 'M12.6 1v3a9 9 0 1 1-9.4 11l3.4-.8a5.6 5.6 0 1 0 6-6.8v3L5.4 5.7Z' },
+  gem: { d: 'M6 2.8h12l5 6.4H1ZM1.4 11h21.2L12 22.4Z' },
+  medal: { d: 'M7.8 1.8h8.4l6 6v8.4l-6 6H7.8l-6-6V7.8Zm8.3 5.6-5.6 6-2.7-2.6-1.9 2.1 4.7 4.5 7.5-8.1Z' },
+} satisfies Record<string, { d: string; cut?: number }>;
 
-export type IconName = keyof typeof SHAPES;
-export const ICON_NAMES = Object.keys(SHAPES) as IconName[];
+export type IconName = keyof typeof GLYPHS;
+export const ICON_NAMES = Object.keys(GLYPHS) as IconName[];
 
-/** `flat` drops the two tones, for places too small to read them. */
-export function Icon({ name, size = 24, className, flat }: { name: IconName; size?: number; className?: string; flat?: boolean }) {
-  const id = useId();
+/** The slope of the cut, and half the gap it leaves. */
+const RISE = 3.3, GAP = 0.85;
+
+export function Icon({ name, size = 24, className }: { name: IconName; size?: number; className?: string }) {
+  const id = useId(), { d, cut }: { d: string; cut?: number } = GLYPHS[name];
+  const shape = (clip?: string): ReactNode => <path d={d} fillRule="evenodd" clipPath={clip && `url(#${clip})`} />;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      {flat ? SHAPES[name] : (
+      {cut === undefined ? shape() : (
         <>
-          <clipPath id={`${id}a`}><path d="M0 0h24v13.4L0 20Z" /></clipPath>
-          <clipPath id={`${id}b`}><path d="M0 21.1 24 14.5V24H0Z" /></clipPath>
-          <g clipPath={`url(#${id}a)`}>{SHAPES[name]}</g>
-          <g clipPath={`url(#${id}b)`} opacity="0.5">{SHAPES[name]}</g>
+          <clipPath id={`${id}a`}><path d={`M0 0h24v${cut - RISE - GAP}L0 ${cut + RISE - GAP}Z`} /></clipPath>
+          <clipPath id={`${id}b`}><path d={`M0 ${cut + RISE + GAP} 24 ${cut - RISE + GAP}V24H0Z`} /></clipPath>
+          {shape(`${id}a`)}{shape(`${id}b`)}
         </>
       )}
     </svg>

@@ -72,7 +72,7 @@ function Path({ levels }: { levels: Record<Level, Stop[]> }) {
       <ol className="sheet min-[900px]:grid min-[900px]:grid-cols-2 min-[900px]:gap-x-4">
         {steps.slice(from, all ? undefined : from + SHOWN).map((s, i) => {
           const here = from + i === current;
-          return <li key={s.id}><Link href={s.href} aria-label={`${s.title}, ${s.done ? t.training.step.done : here ? t.training.step.current : t.training.step.next}`} className="flex min-h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised"><span className={cx('grid size-6 shrink-0 place-items-center rounded-full', s.done ? 'bg-accent text-accent-ink' : here ? 'border-2 border-ink' : 'border border-line-strong')}>{s.done && <Check size={14} strokeWidth={3.2} />}</span><span className={cx('min-w-0 flex-1 truncate', here ? 'font-semibold' : 'text-ink-2')}>{s.title}</span>{here && <ChevronRight size={18} className="text-ink-3" />}</Link></li>;
+          return <li key={s.id}><Link href={s.href} aria-label={`${s.title}, ${s.done ? t.training.step.done : here ? t.training.step.current : t.training.step.next}`} className="flex min-h-14 items-center gap-4 transition-colors duration-100 hover:bg-raised"><span className={cx('grid size-6 shrink-0 place-items-center rounded-full', s.done ? 'bg-accent text-accent-ink' : here ? 'border-2 border-ink' : 'border border-line-strong')}>{s.done && <Check size={14} />}</span><span className={cx('min-w-0 flex-1 truncate', here ? 'font-semibold' : 'text-ink-2')}>{s.title}</span>{here && <ChevronRight size={18} className="text-ink-3" />}</Link></li>;
         })}
       </ol>
       {steps.length > SHOWN && <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className="mx-auto mt-3 block h-11 rounded-full px-5 font-medium text-ink-2 hover:text-ink">{all ? l.less : l.allSteps(steps.length)}</button>}
@@ -106,8 +106,8 @@ function Body({ stats }: { stats: Progress }) {
         <ul className="sheet self-center">
           <Mode href="/training/tactics" icon="puzzle" title={l.tactics} value={rated ? Math.round(stats.rating.rating) : null} />
           <Mode href="/training/rush" icon="blitz" title={l.rush} value={best || null} />
-          <Mode href="/training/review" icon="coach" title={l.mistakes} value={stats.due || null} />
-          <Mode href="/training/endgames" icon="training" title={l.endgames} value={`${count('endgame')}/${ENDGAMES.length}`} />
+          <Mode href="/training/review" icon="retry" title={l.mistakes} value={stats.due || null} />
+          <Mode href="/training/endgames" icon="target" title={l.endgames} value={`${count('endgame')}/${ENDGAMES.length}`} />
           <Mode href="/training/history" icon="classical" title={l.famous} value={`${count('history')}/${CLASSICS.length}`} />
           <Mode href="/openings" icon="openings" title={l.repertoire} />
         </ul>

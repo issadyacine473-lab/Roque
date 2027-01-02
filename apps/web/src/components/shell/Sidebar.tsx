@@ -15,7 +15,7 @@ import { useIdentity } from '@/stores/identity';
 import { openPalette } from './palette-store';
 import { isCurrent, PRIMARY, SOCIAL, type Destination } from './destinations';
 
-const line = { size: 20, strokeWidth: 1.8 } as const;
+const line = { size: 20 } as const;
 const row = 'side-item relative flex h-10 w-full items-center gap-3 rounded-full px-3.5 text-body transition-colors duration-100';
 const idle = 'text-ink-2 hover:bg-raised hover:text-ink';
 

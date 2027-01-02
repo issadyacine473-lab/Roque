@@ -34,7 +34,7 @@ export function Section({ title, aside, children, className, bare }: { title: st
 export const rowClass = 'flex min-h-14 items-center gap-3 px-2 py-2.5 text-body transition-colors duration-100';
 
 export function RowLink({ href, children, className, chevron }: { href: string; children: ReactNode; className?: string; chevron?: boolean }) {
-  return <Link href={href} className={cx(rowClass, 'hover:bg-raised active:bg-hover focus-visible:outline-offset-[-2px]', className)}>{children}{chevron && <ChevronRight size={18} strokeWidth={1.8} className="shrink-0 text-ink-3" />}</Link>;
+  return <Link href={href} className={cx(rowClass, 'hover:bg-raised active:bg-hover focus-visible:outline-offset-[-2px]', className)}>{children}{chevron && <ChevronRight size={20} className="shrink-0 text-ink-3" />}</Link>;
 }
 
 /** What is missing, and the one thing to do about it. */

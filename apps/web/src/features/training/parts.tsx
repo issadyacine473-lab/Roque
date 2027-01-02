@@ -21,7 +21,7 @@ export function ExerciseLayout({ title, back, aside, board, status, panel }: { t
   return (
     <GameLayout
       fit
-      top={<div className="flex h-12 items-center gap-1 px-2 min-[900px]:px-0"><Link href={back} aria-label={t.common.back} className="grid size-10 place-items-center rounded-md text-ink transition-colors duration-100 hover:bg-hover min-[900px]:-ml-2"><ArrowLeft size={21} strokeWidth={2} /></Link><h1 className="min-w-0 flex-1 truncate text-section">{title}</h1>{aside}</div>}
+      top={<div className="flex h-12 items-center gap-1 px-2 min-[900px]:px-0"><Link href={back} aria-label={t.common.back} className="grid size-10 place-items-center rounded-md text-ink transition-colors duration-100 hover:bg-hover min-[900px]:-ml-2"><ArrowLeft size={20} /></Link><h1 className="min-w-0 flex-1 truncate text-section">{title}</h1>{aside}</div>}
       board={board}
       bottom={<div className="flex min-h-12 items-center px-4 max-[899px]:py-2 min-[900px]:px-0" aria-live="polite">{status}</div>}
       bar={<div className="grid gap-5 p-4">{panel}</div>}
@@ -38,7 +38,7 @@ export function SolverBoard({ solver, label }: { solver: Solver; label?: string 
 /** Filled once learned, an empty ring until then. */
 export function Done({ done }: { done?: boolean }) {
   const t = useT();
-  return <span className={cx('grid size-7 shrink-0 place-items-center rounded-sm', done ? 'bg-accent text-accent-ink' : 'border-2 border-line-strong')}>{done && <Check size={16} strokeWidth={2.6} role="img" aria-label={t.training.step.done} />}</span>;
+  return <span className={cx('grid size-7 shrink-0 place-items-center rounded-sm', done ? 'bg-accent text-accent-ink' : 'border-2 border-line-strong')}>{done && <Check size={16} role="img" aria-label={t.training.step.done} />}</span>;
 }
 
 export function TurnMark({ color }: { color: Color }) {
@@ -54,13 +54,13 @@ export function SolverStatus({ solver, prompt, onNext, children }: { solver: Sol
   return (
     <>
       <span className={cx('flex min-w-0 flex-1 items-center gap-2.5 text-body', color)}>
-        {phase === 'solved' ? <Check size={20} strokeWidth={2.4} /> : phase === 'wrong' ? <X size={20} strokeWidth={2.4} /> : <TurnMark color={you} />}
+        {phase === 'solved' ? <Check size={20} /> : phase === 'wrong' ? <X size={20} /> : <TurnMark color={you} />}
         <span className="grid min-w-0"><span className="font-semibold">{text}</span>{phase === 'think' && step === 0 && <span className="text-small text-ink-2">{t.training.turn[you]}</span>}</span>
       </span>
       {finished ? children ?? (onNext && <Button variant="primary" onClick={onNext} autoFocus>{t.training.next}</Button>) : (
         <span className="flex gap-0.5">
-          <IconButton label={solver.hintLevel ? t.training.hintMore : t.training.hint} disabled={phase !== 'think'} onClick={solver.hint}><Lightbulb size={20} strokeWidth={1.9} /></IconButton>
-          <IconButton label={t.training.show} side="end" disabled={phase !== 'think'} onClick={solver.reveal}><Eye size={20} strokeWidth={1.9} /></IconButton>
+          <IconButton label={solver.hintLevel ? t.training.hintMore : t.training.hint} disabled={phase !== 'think'} onClick={solver.hint}><Lightbulb size={20} /></IconButton>
+          <IconButton label={t.training.show} side="end" disabled={phase !== 'think'} onClick={solver.reveal}><Eye size={20} /></IconButton>
         </span>
       )}
     </>

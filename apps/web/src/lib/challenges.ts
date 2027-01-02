@@ -16,7 +16,7 @@ const won = (games: readonly GameRecord[]) => games.filter((g) => scoreOf(g) ===
 const RULES: Rule[] = [
   { id: 'wins', icon: 'trophy', href: '/play/computer', goal: 3, count: (h) => won(h.games).length },
   { id: 'tactics', icon: 'puzzle', href: '/training/tactics', goal: 25, count: (h) => distinct(h.attempts, 'tactic', 'daily') },
-  { id: 'endgames', icon: 'training', href: '/training/endgames', goal: 3, count: (h) => distinct(h.attempts, 'endgame') },
+  { id: 'endgames', icon: 'target', href: '/training/endgames', goal: 3, count: (h) => distinct(h.attempts, 'endgame') },
   { id: 'rapid', icon: 'rapid', href: '/play', goal: 3, count: (h) => h.games.filter((g) => g.category === 'rapid' && scoreOf(g) !== null).length },
   { id: 'reviews', icon: 'analysis', href: '/profile/games', goal: 3, count: (h) => h.games.filter((g) => g.you !== null && h.reviewed.has(g.id)).length },
   { id: 'rush', icon: 'blitz', href: '/training/rush', goal: 20, count: (h) => distinct(h.attempts, 'rush') },

@@ -17,7 +17,7 @@ export function CoachList({ insights, limit = 3, empty }: { insights: readonly I
       {found.length ? found.map((r) => (
         <RowLink key={r.weakness} href={r.href}>
           <span className="min-w-0 flex-1"><span className="block font-semibold">{t.coach.weakness[r.weakness]}</span><span className="block text-small text-ink-2">{t.coach.seen(r.count, r.games)}</span></span>
-          <ChevronRight size={18} strokeWidth={1.8} className="text-ink-3" />
+          <ChevronRight size={20} className="text-ink-3" />
         </RowLink>
       )) : <Empty title={t.home.coachEmpty} />}
     </Section>

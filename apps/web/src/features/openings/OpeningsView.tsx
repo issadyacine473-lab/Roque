@@ -124,7 +124,7 @@ function Explorer({ line: initial, side: from, cards }: { line: string[]; side: 
 
   const body = (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      <label className="relative block"><span className="sr-only">{t.explorer.search}</span><Search size={18} strokeWidth={2} className="pointer-events-none absolute left-3.5 top-3 text-ink-3" /><Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.explorer.search} className="pl-10" autoComplete="off" /></label>
+      <label className="relative block"><span className="sr-only">{t.explorer.search}</span><Search size={20} className="pointer-events-none absolute left-3.5 top-3 text-ink-3" /><Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.explorer.search} className="pl-10" autoComplete="off" /></label>
       {query ? (
         <ul className="-mx-1">{hits.map((o) => <li key={o.eco + o.name + o.moves.length}><button type="button" className={row} onClick={() => open(o.moves)}><span className="min-w-0 flex-1 truncate font-medium">{openingName(o.name, locale)}</span><span className="tabular shrink-0 text-small text-ink-2">{o.eco}</span></button></li>)}{book && !hits.length && <li className="px-3 py-3 text-ink-2">{t.explorer.noResult}</li>}</ul>
       ) : (
@@ -146,14 +146,14 @@ function Explorer({ line: initial, side: from, cards }: { line: string[]; side: 
           )}
           {at > 0 && (
             <div className="flex flex-wrap gap-2">
-              {saved ? <><ButtonLink variant="primary" href={`/openings?train=${encodeURIComponent(saved.id)}`}>{t.explorer.train}</ButtonLink><span className="flex h-10 items-center gap-2 px-1 text-small font-medium text-accent"><Check size={17} strokeWidth={2.4} />{t.explorer.inRepertoire}</span></>
-                : <Button variant="primary" icon={<Plus size={18} strokeWidth={2.2} />} onClick={() => void add()}>{t.explorer.addAs[side]}</Button>}
+              {saved ? <><ButtonLink variant="primary" href={`/openings?train=${encodeURIComponent(saved.id)}`}>{t.explorer.train}</ButtonLink><span className="flex h-10 items-center gap-2 px-1 text-small font-medium text-accent"><Check size={16} />{t.explorer.inRepertoire}</span></>
+                : <Button variant="primary" icon={<Plus size={20} />} onClick={() => void add()}>{t.explorer.addAs[side]}</Button>}
               <Button onClick={() => router.push(`/play/computer?fen=${encodeURIComponent(position.toFen())}`)}>{t.explorer.full}</Button>
             </div>
           )}
           {at === 0 && (
             <section><h3 className="mb-1 px-1 text-section">{t.explorer.repertoire}</h3>
-              {cards?.length ? <ul className="-mx-1">{cards.map((c) => { const d = c.data as LineData; return <li key={c.id} className="flex items-center"><button type="button" className={`${row} min-w-0 flex-1`} onClick={() => { setSide(d.side); open(d.moves); }}><span className="grid min-w-0 flex-1"><span className="truncate font-medium">{openingName(d.name, locale)}</span><span className="text-small text-ink-2">{t.explorer.addAs[d.side]}{c.due <= Date.now() && `, ${t.training.grade.again.toLowerCase()}`}</span></span></button><IconButton label={t.explorer.removeLine} side="end" onClick={() => void removeCard(c.id)}><Trash2 size={18} strokeWidth={1.8} /></IconButton><ButtonLink variant="soft" size="sm" className="ml-1" href={`/openings?train=${encodeURIComponent(c.id)}`}>{t.explorer.train}<ChevronRight size={16} /></ButtonLink></li>; })}</ul>
+              {cards?.length ? <ul className="-mx-1">{cards.map((c) => { const d = c.data as LineData; return <li key={c.id} className="flex items-center"><button type="button" className={`${row} min-w-0 flex-1`} onClick={() => { setSide(d.side); open(d.moves); }}><span className="grid min-w-0 flex-1"><span className="truncate font-medium">{openingName(d.name, locale)}</span><span className="text-small text-ink-2">{t.explorer.addAs[d.side]}{c.due <= Date.now() && `, ${t.training.grade.again.toLowerCase()}`}</span></span></button><IconButton label={t.explorer.removeLine} side="end" onClick={() => void removeCard(c.id)}><Trash2 size={20} /></IconButton><ButtonLink variant="soft" size="sm" className="ml-1" href={`/openings?train=${encodeURIComponent(c.id)}`}>{t.explorer.train}<ChevronRight size={16} /></ButtonLink></li>; })}</ul>
                 : <div className="px-1"><p className="font-medium">{t.explorer.repertoireEmpty}</p><p className="text-small text-ink-2">{t.explorer.repertoireEmptyHint}</p></div>}
             </section>
           )}
@@ -165,7 +165,7 @@ function Explorer({ line: initial, side: from, cards }: { line: string[]; side: 
     <GameLayout
       top={<div className="flex h-12 items-center px-4 min-[900px]:px-0"><h1 className="text-section min-[900px]:text-page">{t.explorer.title}</h1></div>}
       board={<PlayBoard position={position} orientation={side} movable={position.hasLegalMove() ? 'both' : null} onMove={play} lastMove={at ? path.moves[at - 1]! : null} drawable />}
-      bottom={<div className="flex h-12 items-center justify-between px-2 min-[900px]:px-0"><span className="px-2 text-small text-ink-2 min-[900px]:px-0">{t.training.turn[position.turn]}</span><IconButton label={t.board.flip} side="end" onClick={() => setSide((v) => (v === 'w' ? 'b' : 'w'))}><RotateCcw size={20} strokeWidth={1.9} /></IconButton></div>}
+      bottom={<div className="flex h-12 items-center justify-between px-2 min-[900px]:px-0"><span className="px-2 text-small text-ink-2 min-[900px]:px-0">{t.training.turn[position.turn]}</span><IconButton label={t.board.flip} side="end" onClick={() => setSide((v) => (v === 'w' ? 'b' : 'w'))}><RotateCcw size={20} /></IconButton></div>}
       bar={<div className="p-3">{body}</div>}
       side={<div className="scroll-slim -mx-2 min-h-0 flex-1 overflow-y-auto px-2 max-[899px]:hidden">{body}</div>}
     />

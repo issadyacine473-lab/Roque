@@ -31,7 +31,7 @@ export function Dialog({ open, onClose, title, children, footer, width = 420, hi
           {!hideTitle && !bleed && (
             <header className="flex items-center justify-between gap-4 py-3 pl-5 pr-3">
               <h2 className="headline text-[1.25rem]">{title}</h2>
-              <IconButton label={t.common.close} size="sm" side="bottom" onClick={onClose}><X size={16} strokeWidth={1.75} /></IconButton>
+              <IconButton label={t.common.close} size="sm" side="bottom" onClick={onClose}><X size={16} /></IconButton>
             </header>
           )}
           <div className={cx('scroll-slim min-h-0 flex-1 overflow-y-auto', !bleed && 'px-5 pb-5', hideTitle && 'pt-5')}>{children}</div>

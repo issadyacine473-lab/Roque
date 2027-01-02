@@ -8,9 +8,9 @@ import { progress, type Progress } from './training';
 export type MedalId = 'streak' | 'puzzles' | 'rush' | 'opponents' | 'wins' | 'lessons' | 'endgames' | 'history' | 'analyst' | 'accuracy' | 'brilliant';
 export const MEDALS: { id: MedalId; icon: IconName; steps: number[] }[] = [
   { id: 'streak', icon: 'flame', steps: [3, 7, 30] }, { id: 'puzzles', icon: 'puzzle', steps: [25, 100, 500] }, { id: 'rush', icon: 'blitz', steps: [10, 20, 30] },
-  { id: 'opponents', icon: 'ranking', steps: [1, 4, 8] }, { id: 'wins', icon: 'trophy', steps: [5, 25, 100] }, { id: 'lessons', icon: 'openings', steps: [5, 12, 18] },
-  { id: 'endgames', icon: 'training', steps: [3, 8, 13] }, { id: 'history', icon: 'classical', steps: [1, 4, 8] }, { id: 'analyst', icon: 'analysis', steps: [1, 10, 50] },
-  { id: 'accuracy', icon: 'medal', steps: [85, 90, 95] }, { id: 'brilliant', icon: 'coach', steps: [1, 5, 20] },
+  { id: 'opponents', icon: 'ranking', steps: [1, 4, 8] }, { id: 'wins', icon: 'trophy', steps: [5, 25, 100] }, { id: 'lessons', icon: 'learn', steps: [5, 12, 18] },
+  { id: 'endgames', icon: 'target', steps: [3, 8, 13] }, { id: 'history', icon: 'classical', steps: [1, 4, 8] }, { id: 'analyst', icon: 'analysis', steps: [1, 10, 50] },
+  { id: 'accuracy', icon: 'medal', steps: [85, 90, 95] }, { id: 'brilliant', icon: 'gem', steps: [1, 5, 20] },
 ];
 export interface Medal { id: MedalId; icon: IconName; value: number; /** Steps reached, 0 to 3. */ level: number; next: number | null }
 

@@ -96,7 +96,7 @@ export function ComputerSetup() {
               <label key={key} data-on={key === id} className="tile relative grid cursor-pointer justify-items-center gap-1 rounded-lg p-1.5 pb-2 has-focus-visible:outline-2 has-focus-visible:outline-ink">
                 <input type="radio" name="persona" className="absolute inset-0 z-10 cursor-pointer opacity-0" checked={key === id} onChange={(e) => { const from = e.target.parentElement!.querySelector('svg')!.getBoundingClientRect(); flushSync(() => set({ opponent: key })); const hero = document.querySelector<SVGElement>('.foe-hero'); flight(from, hero, hero?.parentElement ?? null); }} aria-label={`${PERSONAS[key].name}, ${t.personas[key].style}${beaten.has(key) ? `, ${r.beaten}` : ''}`} />
                 <span className="relative w-full overflow-hidden rounded-md min-[900px]:max-w-[92px]"><Portrait id={key} size="100%" className="hue" tone={beaten.has(key) ? 'salmon' : 'silver'} /></span>
-                <span className="flex max-w-full items-center gap-1 text-small font-semibold"><span className="truncate">{PERSONAS[key].name.replace('The ', '')}</span>{beaten.has(key) && <Check size={12} strokeWidth={4} className={cx('absolute bottom-3 right-1', key !== id && 'text-accent')} />}</span>
+                <span className="flex max-w-full items-center gap-1 text-small font-semibold"><span className="truncate">{PERSONAS[key].name.replace('The ', '')}</span>{beaten.has(key) && <Check size={12} className={cx('absolute bottom-3 right-1', key !== id && 'text-accent')} />}</span>
               </label>
             ))}
           </div>

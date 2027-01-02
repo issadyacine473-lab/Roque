@@ -158,6 +158,10 @@
   dialog { margin: auto; color: inherit; }
 }
 
+/* Line icons are for actions: one weight, straight ends and sharp corners, like the solid glyphs beside them. Ticks and crosses stand alone, so they weigh more. */
+.lucide { stroke-width: 2; stroke-linecap: square; stroke-linejoin: miter; }
+.lucide-check, .lucide-x { stroke-width: 2.8; }
+
 @utility tabular { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'zero' 0; }
 :root[data-palette='mono'] .hue { filter: grayscale(1); }
 
