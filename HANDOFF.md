@@ -2,7 +2,7 @@
 
 Mis à jour le 2 janvier 2027 par Claude Code. Règles et direction artistique : [AGENTS.md](AGENTS.md).
 
-Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone, et son accord (demandé deux fois) pour un projet Supabase gratuit. Couleurs tranchées : le noir et blanc domine, avec des touches de couleur ; les autres palettes restent dans les réglages. Tout ce qui suit est commité.
+Site de test en ligne : https://roque-echecs-h1tn.netlify.app (voir « Mise en ligne »). En attente de l'utilisateur : ses retours sur téléphone, et le choix d'une place pour Supabase : il a accepté un projet gratuit le 2 janvier, mais son compte a déjà atteint la limite de deux projets actifs. Ne mets en pause ni ne supprime aucun de ses projets sans qu'il l'ait désigné. Couleurs tranchées : le noir et blanc domine, avec des touches de couleur ; les autres palettes restent dans les réglages. Tout ce qui suit est commité.
 
 ## Lancer
 
